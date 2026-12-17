@@ -28,16 +28,22 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100vh;height:
 #hint{position:absolute;left:20px;bottom:14px;color:#9aa6a4;font-size:13px;pointer-events:none}
 #tip{position:absolute;pointer-events:none;transform:translate(14px,16px);background:#0d1416f2;color:#f3e7cf;border:1px solid var(--accent);border-radius:4px;padding:3px 9px;font:600 13px/1.4 Barlow,sans-serif;white-space:nowrap}
 #tip small{display:block;font-weight:400;color:#c7c0b0}
-#solo{position:absolute;left:20px;top:16px;width:min(360px,calc(100% - 40px));background:#0d1416e6;border:1px solid #f3e7cf44;border-radius:10px;padding:12px 14px 14px;color:#f3e7cf}
-#solo[hidden],#tip[hidden],#title[hidden]{display:none}
-#solo .nav{display:flex;gap:8px;align-items:center;margin-bottom:10px}
-#solo .nav span{margin-left:auto;font-size:13px;color:#c7c0b0}
-#solo button{min-height:40px;min-width:40px;padding:0 12px;border:1px solid #f3e7cf66;border-radius:8px;background:transparent;color:#f3e7cf;font:600 15px Barlow,sans-serif;cursor:pointer}
-#solo button:hover{background:#f3e7cf22}
-#solo h2{margin:0;font:700 28px/1.1 'Barlow Condensed',sans-serif}
-#solo h2 b{display:inline-block;min-width:34px;margin-right:8px;padding:0 8px;border-radius:99px;background:#e0592a;color:#fff;text-align:center}
-#solo .sz{margin:8px 0 0;font:600 20px/1.3 Barlow,sans-serif}
-#solo p{margin:6px 0 0;font-size:14px;color:#c7c0b0}
+.vcard{position:absolute;left:20px;top:16px;width:min(360px,calc(100% - 40px));background:#0d1416e6;border:1px solid #f3e7cf44;border-radius:10px;padding:12px 14px 14px;color:#f3e7cf}
+.vcard[hidden],#tip[hidden],#title[hidden]{display:none}
+.vcard .nav{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.vcard .nav span{margin-left:auto;font-size:13px;color:#c7c0b0}
+.vcard button{min-height:40px;min-width:40px;padding:0 12px;border:1px solid #f3e7cf66;border-radius:8px;background:transparent;color:#f3e7cf;font:600 15px Barlow,sans-serif;cursor:pointer}
+.vcard button:hover{background:#f3e7cf22}
+.vcard h2{margin:0;font:700 28px/1.1 'Barlow Condensed',sans-serif}
+.vcard h2 b{display:inline-block;min-width:34px;margin-right:8px;padding:0 8px;border-radius:99px;background:#e0592a;color:#fff;text-align:center}
+.vcard .sz{margin:8px 0 0;font:600 20px/1.3 Barlow,sans-serif}
+.vcard p{margin:6px 0 0;font-size:14px;color:#c7c0b0}
+#asm{width:min(400px,calc(100% - 40px));max-height:calc(100% - 60px);overflow-y:auto}
+#asm ol{margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.4}
+#asm li{margin-top:4px}
+#asm .need{color:#f3e7cf}
+#asm .chk{color:#f3e7cf;border-left:3px solid #e0592a;padding-left:9px;margin-top:10px}
+#asm button:disabled{opacity:.35;cursor:default}
 .dl.sd{border-color:#fff;background:#0b5cadf2;color:#fff;font-size:14px}
 aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px 18px 28px}
 h2{font:700 20px/1.1 'Barlow Condensed',sans-serif;margin:22px 0 8px}
@@ -81,9 +87,13 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:3px solid var(
   <div id="title"><h1 id="vt">Yamaha RA-200R</h1><p id="vs"></p></div>
   <div id="hint">Drag to orbit · scroll or pinch to zoom · click a part</div>
   <div id="tip" hidden></div>
-  <div id="solo" hidden>
+  <div id="solo" class="vcard" hidden>
     <div class="nav"><button type="button" id="solo-back">← Whole head</button><button type="button" id="solo-prev" aria-label="Previous piece">‹</button><button type="button" id="solo-next" aria-label="Next piece">›</button><span id="solo-n"></span></div>
     <h2 id="solo-t"></h2><p class="sz" id="solo-s"></p><p id="solo-m"></p><p id="solo-x"></p>
+  </div>
+  <div id="asm" class="vcard" hidden>
+    <div class="nav"><button type="button" id="asm-back">← Whole head</button><button type="button" id="asm-prev" aria-label="Previous step">‹</button><button type="button" id="asm-next" aria-label="Next step">›</button><span id="asm-n"></span></div>
+    <h2 id="asm-t"></h2><p class="need" id="asm-need"></p><ol id="asm-d"></ol><p class="chk" id="asm-c"></p>
   </div>
 </section>
 <aside>
@@ -120,7 +130,7 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:3px solid var(
     <button id="b-open" data-v="open" aria-pressed="false" title="Rear panel off and laid behind the head">Panel off</button>
     <button id="b-out" data-v="out" aria-pressed="false" title="Electronics board slid out of the back">Board out</button>
   </div>
-  <div class="tg one"><label><input type="checkbox" id="t-nums"> Piece numbers (cut list)</label><label><input type="checkbox" id="t-inspect"> Inspect pieces: hover, click to see one alone</label></div>
+  <div class="tg one"><label><input type="checkbox" id="t-nums"> Piece numbers (cut list)</label><label><input type="checkbox" id="t-inspect"> Inspect pieces: hover, click to see one alone</label><label><input type="checkbox" id="t-assembly"> Assembly steps: build it one step at a time</label></div>
   </div>
   <h2>Show</h2>
   <div class="tg">
@@ -1227,16 +1237,18 @@ diy.traverse(o=>{
 });
 
 /** ---------- State, UI ---------- */
-const S = Object.assign({mode:'original',speed:'chorus',shell:true,grille:true,explode:false,dims:true,sweep:false,wiring:true,hood:true,labels:true,cloth:'wem',darkIn:false,base:'closed',nums:false,inspect:false,solo:null,sel:null}, window.claude?.hot?.data||{});
+const S = Object.assign({mode:'original',speed:'chorus',shell:true,grille:true,explode:false,dims:true,sweep:false,wiring:true,hood:true,labels:true,cloth:'wem',darkIn:false,base:'closed',nums:false,inspect:false,solo:null,assembly:false,step:0,sel:null}, window.claude?.hot?.data||{});
 let ex = S.explode?1:0;
 /** Service view of the head's base: pv is how far the rear panel is laid down (0 to 1), tv how far the electronics board is out. */
 let pv = S.base!=='closed'?1:0, tv = S.base==='out'?1:0;
 const segs = (id,key) => document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S[key])));
+const TOGGLES=['shell','grille','hood','explode','dims','sweep','wiring','labels','darkIn','nums','inspect','assembly'];
 const CAM = {iso:[0.48,0.3,0.83],front:[0,0.12,1],rear:[0,0.12,-1],top:[0,1,0.02]};
 
 /** Fit the visible model in view. dirKey picks a camera preset; without it the current direction is kept. */
 function frame(dirKey){
   if(soloNow) return frameSolo(dirKey);
+  if(asmNow!==null) return frameAsm(dirKey);
   const both=S.mode==='both';
   orig.visible = S.mode!=='diy'; diy.visible = S.mode!=='original';
   orig.position.x = both?-650:0; diy.position.x = both?650:0;
@@ -1308,10 +1320,6 @@ function syncSolo(){
       if(camBack){camera.position.copy(camBack[0]); controls.target.copy(camBack[1]); camBack=null;}
     }
   }
-  orig.visible=!soloNow&&S.mode!=='diy'; diy.visible=!soloNow&&S.mode!=='original';
-  $('solo').hidden=!soloNow; $('title').hidden=!!soloNow;
-  if(soloNow||!S.inspect) setHover(null);
-  $('hint').textContent=soloNow?'Drag to orbit · scroll or pinch to zoom · Esc or Whole head to go back':S.inspect&&S.mode!=='original'?'Hover a wooden piece and click it to see it alone · turn on Exploded to reach the inner ones':HINT;
 }
 /** The piece under the pointer lights up and names itself. */
 function setHover(m,x,y){
@@ -1325,9 +1333,120 @@ $('solo-back').addEventListener('click',()=>goSolo(null));
 for(const [id,step] of [['solo-prev',-1],['solo-next',1]]) $(id).addEventListener('click',()=>{const k=Object.keys(KIT); soloSrc=null; goSolo(k[(k.indexOf(soloNow)+step+k.length)%k.length]);});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&soloNow) goSolo(null);});
 
+/** ---------- Assembly steps: the head built up one step at a time (docs/assembly.md) ---------- */
+/** Each step: t title, v how the work lies on the bench, cam where to look from, there the pieces already in place, add the pieces of this step, off where they come from (in the head's own axes), need, d what to do, c what to check. '1R' is the cheek that lies on the bench, '1L' the one that closes the case. */
+const ASM = (()=>{
+  const {W,D,baseH,rotH,wall:w,lip,topRet}=Q, iw=W-2*w, bay=rotH-2*w, post=baseH-w;
+  const BASE=[2,20,21,4,9,3,10], CASE=[...BASE,5,7,6,'1R','1L'], F1=[11,12,14,15], F2=[13,16,17,18];
+  return [
+    {t:'Before any glue',v:'front',cam:'iso',there:[...CASE,8,19,...F1,...F2],add:[],need:'All 28 pieces, cut.',
+     d:['Check every piece against the cut list and write its number on a face that will not show.','Make the holes and cut-outs now, while the pieces are flat: the slot in 4, the intake slots in 2, the holes and openings in 8, two holes in 19, the round corners of 1.','Pair the cheeks and mark INSIDE on the two faces that will face each other.','Try each step dry before you glue it.'],c:'Wipe glue off while it is wet: stain does not take over dried glue.'},
+    {t:'Batten and guides on the bottom',v:'front',cam:'iso',there:[2,19],add:[20,21],off:[0,130,0],need:'Bottom (2), electronics board (19) as a template, batten (20), two guides (21), two M5 inserts.',
+     d:['Lay the bottom flat, intake slots towards you. That edge is the front.',`Put the board (19) on it with no glue: ${(iw-670)/2} in from each end, its front edge ${D/2-100} from the front edge.`,'Glue the batten (20) tight against the front edge of the board, lip to the rear, over the board.','Glue a guide (21) along each side, with a piece of card as a spacer.','Mark through the two holes of the board, take it away, drill, and fit the two inserts.'],c:'The board slides and both thumbscrews turn in. This is the only moment a drill fits here.'},
+    {t:'Base front on the bottom',v:'front',cam:'iso',there:[2,20,21],add:[4],off:[0,150,0],need:'Base front (4).',
+     d:['Run glue along the bottom edge of the base front.','Stand it on the bottom, flush with the front edge and both ends. The slot is right of the middle.','Clamp it.'],c:'It stands at 90° to the bottom.'},
+    {t:'A post in each rear corner',v:'front',cam:'back',there:[2,20,21,4],add:[9],off:[0,150,0],need:'Two corner posts (9), and the rear panel (8) as a spacer.',
+     d:['Stand the rear panel (8) along the rear edge as a spacer. Do not glue it.','Glue a post in each rear corner: tight against the panel, flush with the end of the bottom.','Take the rear panel away before the glue grabs it.'],c:`Each post is ${w} in from the rear edge and stands straight.`},
+    {t:'Cleat under the shelf',v:'under',cam:'iso',there:[3],add:[10],off:[0,-130,0],need:'Rotor shelf (3), rear cleat (10).',
+     d:['Lay the shelf upside down.','Glue the cleat along its rear edge, flush with it, with 20 free at each end.'],c:'The posts fit into the two gaps at the ends.'},
+    {t:'Shelf on the base',v:'front',cam:'back',there:[2,20,21,4,9],add:[3,10],off:[0,170,0],need:'The base so far, and the shelf with its cleat.',
+     d:['Mesh behind the intake slots? Staple it over them now, on the inside.','Glue on top of both posts, on the ends of the cleat and along the front edge of the shelf.','Lower the shelf on: its rear on the posts, its front edge against the base front, tops level.','Clamp front to back.'],c:`The rear opening is ${post} high all along, and the rear panel (8) fits in it.`},
+    {t:'Front of the grille frame',v:'flat',cam:'high',there:[],add:F1,off:[0,0,110],need:'Rails (11, 12), outer stiles (14), inner stiles (15).',
+     d:['Lay the pieces flat on a level surface.','Glue the four stiles between the two rails: the 45-wide ones at the ends, the 40-wide ones 120 either side of the middle.','Clamp across.'],c:'Both diagonals measure the same: the frame is square.'},
+    {t:'Corner and top return of the frame',v:'front',cam:'iso',there:F1,add:F2,off:[0,110,-40],need:'Quarter-round (13), four return pieces (16, 17), back rail (18).',
+     d:['Glue the four short pieces to the back rail (18), each in line with a stile.','Glue the quarter-round (13) along the top of the front, its flat sides to the back and down.','Glue the return to the quarter-round, level, at 90° to the front. Hold it with tape while it dries.'],c:`The frame is ${iw-2} wide, 2 less than its opening.`},
+    {t:'Mark the cheeks',v:'side',cam:'high',there:[],add:['1R'],off:[-150,0,0],need:'Both cheeks (1), a pencil.',
+     d:[`On the INSIDE face of each cheek, draw a line ${lip} in from the edge, all the way round.`,'Every outside face of the case sits on this line: bottom, base front, back and top.'],c:'The two cheeks are marked as a mirrored pair.'},
+    {t:'Dry run',v:'side',cam:'high',there:['1R'],add:[],need:'Everything for steps 10 to 12, and no glue.',
+     d:['Do steps 10 to 12 once without glue.',`Keep the clamps or weights, the square, a ${bay} spacer and a damp cloth within reach.`],c:'Glue gives you about ten minutes, so know the moves first.'},
+    {t:'The base on the first cheek',v:'side',cam:'iso',there:['1R'],add:BASE,off:[-220,0,0],plain:true,need:'One cheek (1), the base.',
+     d:['Lay the cheek flat, INSIDE face up.','Glue one end of the base: the ends of the bottom, base front and shelf, and the side of the post.','Stand the base on the cheek inside the line: the bottom on the line along the bottom edge, the base front on the line along the front edge.'],c:'The base is square to the cheek.'},
+    {t:'Back panel, corner and top',v:'side',cam:'iso',there:['1R',...BASE],add:[5,7,6],off:[-220,0,0],need:'Back panel (5), top-back corner (7), top (6).',
+     d:['Back panel (5): on the line along the rear, against the rear edge of the shelf, its lower edge level with the underside of the shelf.','Corner (7): glued to the top edge of the back panel.',`Top (6): against the corner, on the line along the top. It ends ${topRet+2+lip} short of the front edge of the cheek.`,`Stand the ${bay} spacer between shelf and top near the front.`],c:'Do not wait: the second cheek goes on while this glue is wet.'},
+    {t:'The second cheek',v:'side',cam:'iso',there:['1R',...BASE,5,7,6],add:['1L'],off:[-260,0,0],need:'The other cheek (1).',
+     d:['Put glue on every end that faces up.','Lower the second cheek on, INSIDE face down.','With the square, check that the two cheeks sit exactly one above the other.','Clamp from cheek to cheek, or load it with weights. Wipe off the glue.'],c:`The bay is ${bay} high at both ends. Leave it overnight, then stand the head up.`},
+    {t:'Rear panel of the base',v:'front',cam:'back',there:CASE,add:[8],off:[0,0,-200],need:'Rear panel (8), six M5 inserts, six M5 screws with cup washers.',
+     d:['Hold the panel in its opening, flush with the back of the head.','Mark through its six holes: four land on the posts, two on the cleat.','Take it away, drill at the marks, and fit the six inserts.','Screw it on to try it.'],c:'Not glued. If it is tight, sand its top edge and its ends.'},
+    {t:'The electronics board',v:'front',cam:'back',there:CASE,add:[19],off:[0,0,-320],need:'Electronics board (19), two M5 thumbscrews.',
+     d:['Slide the board in from the back, between the guides, until its front edge is under the batten.','Turn in the two thumbscrews at the rear corners.'],c:'Not glued. It comes out again by hand.'},
+    {t:'The grille frame',v:'front',cam:'iso',there:[...CASE,8,19],add:[...F1,...F2],off:[0,70,220],need:'The grille frame.',
+     d:['Set the frame in the front opening. It stands on the base front and the shelf, and its top return meets the top.','It has about 1 free at each end and stands 2 back from the front, the room the cloth needs.','Decide how it stays: two dowel pins below and two magnetic catches above would do.'],c:'Not glued. The woodwork is done.'},
+    {t:'Finish and fit out',v:'front',cam:'iso',there:[...CASE,8,19,...F1,...F2],add:[],need:'Sandpaper, stain, varnish, and everything that is not wood.',
+     d:['Take the three removable parts off again.','Sand with 120, 180, then 240. Stain and varnish the outside.','Fit the feet, the cloth on the frame, and the plates and gasket on the rear panel.','Then the control plate, the rotors, and the electronics board, in that order.','Before mains goes on, follow docs/power-and-safety.md.'],c:'The full text of every step is in docs/assembly.md.'}
+  ];
+})();
+/** How the work lies for each v: the head upright, upside down, on its back, or on its right cheek. */
+const ASM_ROT={front:[0,0,0],under:[PI,0,0],flat:[-PI/2,0,0],side:[0,0,-PI/2]};
+const ASM_CAM={iso:[0.48,0.3,0.83],back:[-0.5,0.32,-0.8],high:[0.4,0.62,0.68]};
+const asmG=new THREE.Group(); scene.add(asmG);
+const asmTags=[], asmSize=new THREE.Vector3();
+/** asmNow is the step on show (null: none), asmT how far its new pieces have come in (0 to 1). */
+let asmNow=null, asmT=1;
+function frameAsm(dirKey){
+  const tv=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), th=tv*camera.aspect;
+  const dist=asmSize.length()/2/Math.sin(Math.atan(Math.min(tv,th)))*1.5;
+  controls.target.set(0,asmSize.y/2,0);
+  const dir=V(...(dirKey?CAM[dirKey]:ASM_CAM[ASM[asmNow].cam])).normalize();
+  camera.position.copy(controls.target).addScaledVector(dir,dist);
+}
+/** Builds the step S.step out of copies of the wooden pieces, or clears it when Assembly steps is off. */
+function syncAsm(){
+  const want=S.assembly&&S.mode!=='original'?Math.max(0,Math.min(ASM.length-1,S.step|0)):null;
+  if(want===null) S.assembly=false; else S.step=want;
+  if(want!==asmNow){
+    for(const t of asmTags) t.el.remove(); asmTags.length=0;
+    for(const o of [...asmG.children]){asmG.remove(o); o.material.dispose();}
+    if(want!==null){
+      if(asmNow===null) camBack=[camera.position.clone(),controls.target.clone()];
+      const bare=pieceMeshes.find(m=>m.userData.piece===20).material;
+      const st=ASM[want], has=(list,m)=>list.includes(m.userData.piece)||(m.userData.piece===1&&list.includes(m.userData.rest.min.x>0?'1R':'1L'));
+      asmG.rotation.set(...ASM_ROT[st.v]); asmG.position.set(0,0,0);
+      for(const m of pieceMeshes){
+        const isNew=has(st.add,m); if(!isNew&&!has(st.there,m)) continue;
+        /** Bare birch for every piece, as it is on the bench before the stain; the pieces of this step are tinted orange. */
+        const mat=bare.clone(); if(isNew){mat.color.setHex(0xff8a3a); mat.emissive.setHex(0x3a1604);}
+        const c=new THREE.Mesh(m.geometry,mat); c.quaternion.copy(m.quaternion); c.scale.copy(m.scale);
+        /** The rear panel hangs on its service pivot in the model; here it stands where it is screwed on. */
+        c.userData.to=m.userData.p0.clone(); if(m.parent===diyRear) c.userData.to.add(V(0,Q.feet+Q.wall,-Q.D/2));
+        c.userData.off=isNew&&st.off?V(...st.off):null; c.position.copy(c.userData.to);
+        asmG.add(c);
+        if(isNew&&!st.plain&&m.userData.tag){
+          const el=document.createElement('div'); el.className='dl pn'; el.textContent=m.userData.piece; $('labels').append(el);
+          asmTags.push({el,o:c,c:m.geometry.boundingBox.getCenter(new THREE.Vector3())});
+        }
+      }
+      /** Set the work down on the floor grid, in the middle. */
+      asmG.updateMatrixWorld(true);
+      const box=new THREE.Box3().setFromObject(asmG), ctr=box.getCenter(new THREE.Vector3()); box.getSize(asmSize);
+      asmG.position.set(-ctr.x,-box.min.y,-ctr.z);
+      asmT=reduce?1:0;
+      const n=ASM.length-2;
+      $('asm-n').textContent=want===0?'Before you start':want>n?'After the woodwork':`Step ${want} of ${n}`;
+      $('asm-t').innerHTML=(want>0&&want<=n?`<b>${want}</b>`:'')+st.t;
+      $('asm-need').textContent='You need: '+st.need; $('asm-d').innerHTML=st.d.map(x=>`<li>${x}</li>`).join(''); $('asm-c').textContent='Check: '+st.c;
+      $('asm-prev').disabled=want===0; $('asm-next').disabled=want===ASM.length-1;
+      $('asm').scrollTop=0;
+      asmNow=want; frameAsm();
+    } else {
+      asmNow=null;
+      if(camBack){camera.position.copy(camBack[0]); controls.target.copy(camBack[1]); camBack=null;}
+    }
+  }
+}
+const goStep=n=>{S.step=n; apply();};
+$('asm-back').addEventListener('click',()=>{S.assembly=false; apply();});
+$('asm-prev').addEventListener('click',()=>goStep(asmNow-1));
+$('asm-next').addEventListener('click',()=>goStep(asmNow+1));
+addEventListener('keydown',e=>{
+  if(asmNow===null||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if(e.key==='Escape'){S.assembly=false; apply();}
+  else if(e.key==='ArrowRight'&&asmNow<ASM.length-1) goStep(asmNow+1);
+  else if(e.key==='ArrowLeft'&&asmNow>0) goStep(asmNow-1);
+});
+
 function apply(){
   segs('mode','mode'); segs('speed','speed'); segs('cloth','cloth'); segs('base','base'); $('clothBox').hidden=S.mode==='original';
-  for(const k of ['shell','grille','hood','explode','dims','sweep','wiring','labels','darkIn','nums','inspect']) $('t-'+k).checked=S[k];
+  for(const k of TOGGLES) $('t-'+k).checked=S[k];
   /** The hood lifts off on its own: 'hood' is its cloth, 'hoodFrame' the bare frame under it. */
   const vis = L => L==='grille'?(S.grille&&S.shell):L==='hood'?(S.hood&&S.grille&&S.shell):L==='hoodFrame'?(S.hood&&S.shell):L==='shell'?S.shell:L==='sweep'?S.sweep:L==='wiring'?S.wiring:true;
   orig.traverse(o=>{if(o.isMesh&&o.userData.layer) o.visible=vis(o.userData.layer)});
@@ -1338,18 +1457,31 @@ function apply(){
     if(o.userData.alt) o.material=o.userData.alt[S.darkIn?1:0];
   });
   $('vt').textContent=titles[S.mode][0]; $('vs').textContent=titles[S.mode][1];
-  syncSolo();
+  syncSolo(); syncAsm();
+  /** A piece shown alone, or an assembly step, replaces both models in the view. */
+  const alone=!!soloNow||asmNow!==null;
+  orig.visible=!alone&&S.mode!=='diy'; diy.visible=!alone&&S.mode!=='original';
+  $('solo').hidden=!soloNow; $('asm').hidden=asmNow===null; $('title').hidden=alone;
+  viewShift();
+  if(alone||!S.inspect) setHover(null);
+  $('hint').textContent=asmNow!==null?'‹ › or the arrow keys to step · drag to orbit · Esc or Whole head to leave':soloNow?'Drag to orbit · scroll or pinch to zoom · Esc or Whole head to go back':S.inspect&&S.mode!=='original'?'Hover a wooden piece and click it to see it alone · turn on Exploded to reach the inner ones':HINT;
   renderList(); highlight();
   window.claude?.hot?.snapshot?.(()=>S);
 }
-function setMode(v,push=true){S.mode=v; S.solo=null; syncSolo(); if(S.sel&&!(S.sel.startsWith('kit:')?v!=='original':visibleIds().includes(S.sel))) S.sel=null; if(push&&location.hash!=='#'+v) history.replaceState(null,'','#'+v); frame(); apply();}
+function setMode(v,push=true){S.mode=v; S.solo=null; S.assembly=false; syncSolo(); syncAsm(); if(S.sel&&!(S.sel.startsWith('kit:')?v!=='original':visibleIds().includes(S.sel))) S.sel=null; if(push&&location.hash!=='#'+v) history.replaceState(null,'','#'+v); frame(); apply();}
 
 document.querySelectorAll('#mode button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.v)));
 document.querySelectorAll('#cam button').forEach(b=>b.addEventListener('click',()=>frame(b.dataset.v)));
 document.querySelectorAll('#speed button').forEach(b=>b.addEventListener('click',()=>{S.speed=b.dataset.v;apply()}));
 document.querySelectorAll('#cloth button').forEach(b=>b.addEventListener('click',()=>{S.cloth=b.dataset.v;apply()}));
 document.querySelectorAll('#base button').forEach(b=>b.addEventListener('click',()=>{S.base=b.dataset.v;apply()}));
-for(const k of ['shell','grille','hood','explode','dims','sweep','wiring','labels','darkIn','nums','inspect']) $('t-'+k).addEventListener('change',e=>{S[k]=e.target.checked;apply()});
+/** Inspect pieces and Assembly steps each take over the view, so turning one on turns the other off. */
+for(const k of TOGGLES) $('t-'+k).addEventListener('change',e=>{
+  S[k]=e.target.checked;
+  if(k==='assembly'&&S.assembly){S.inspect=false; S.solo=null;}
+  if(k==='inspect'&&S.inspect) S.assembly=false;
+  apply();
+});
 
 const visibleIds = () => Object.keys(PARTS).filter(id=>{const m=PARTS[id].m;return S.mode==='both'||m==='both'||m===S.mode});
 /** The parts list, split by status so what is in hand and what is still missing read apart. Each row is a disclosure button: the selected part opens in place with its size and notes, and closes when it is clicked again. */
@@ -1401,7 +1533,7 @@ renderer.domElement.addEventListener('pointerleave',()=>setHover(null));
 renderer.domElement.addEventListener('pointerup',e=>{
   const d0=down; down=null;
   if(!d0||Math.hypot(e.clientX-d0[0],e.clientY-d0[1])>5) return;
-  if(soloNow) return;
+  if(soloNow||asmNow!==null) return;
   if(S.inspect&&S.mode!=='original'){
     const [hit]=under(e,pieceMeshes);
     if(hit){soloSrc=hit.object; goSolo(String(hit.object.userData.piece)); $('p-'+S.sel)?.closest('li').scrollIntoView({block:'nearest'});}
@@ -1414,7 +1546,12 @@ renderer.domElement.addEventListener('pointerup',e=>{
   if(S.sel) $('p-'+S.sel)?.closest('li').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
 });
 
-function resize(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function resize(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();viewShift()}
+/** While a card lies over the top left of the view (a piece alone, an assembly step), the picture moves right and down so the work is not under it. */
+function viewShift(){
+  const w=view.clientWidth,h=view.clientHeight; if(!w||!h) return;
+  if(soloNow||asmNow!==null) camera.setViewOffset(w,h,-Math.min(170,w*0.16),-h*(asmNow!==null?0.1:0.04),w,h); else camera.clearViewOffset();
+}
 new ResizeObserver(resize).observe(view);
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1451,6 +1588,15 @@ function loop(){
     /** A group of several labels hides when its anchors come too close on screen; a single label has no neighbour to run into. */
     if(on){const n=pts.length-1, px=n?Math.hypot(pts[n][0]-pts[0][0],pts[n][1]-pts[0][1])/n:0; on=pts.every(q=>q[2]<1)&&(!n||(px*c.rows>=64&&px/c.step*c.rowGap>=19));}
     c.items.forEach((it,i)=>{it.l.visible=on; it.el.style.display=on?'':'none'; if(on){it.el.style.left=pts[i][0]+'px'; it.el.style.top=pts[i][1]+'px';}});
+  }
+  /** Assembly steps: the new pieces ease into place, and each carries its number. */
+  if(asmNow!==null){
+    if(asmT<1){asmT=Math.min(1,asmT+dt*1.5); const k=Math.pow(1-asmT,3); for(const o of asmG.children) if(o.userData.off) o.position.copy(o.userData.to).addScaledVector(o.userData.off,k);}
+    for(const t of asmTags){
+      tmp.copy(t.c); t.o.localToWorld(tmp); tmp.project(camera);
+      const ok=tmp.z<1; t.el.style.display=ok?'':'none';
+      if(ok){t.el.style.left=((tmp.x+1)/2*w)+'px'; t.el.style.top=((1-tmp.y)/2*h)+'px';}
+    }
   }
   /** Labels of the piece shown alone. On a slender piece two of them land on the same spot, so labels that overlap are pushed apart up and down. */
   const sp=soloDims.map(d=>{tmp.copy(d.mid); soloG.localToWorld(tmp); tmp.project(camera); return [(tmp.x+1)/2*w,(1-tmp.y)/2*h,tmp.z<1];});
