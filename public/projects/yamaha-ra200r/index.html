@@ -44,7 +44,16 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100vh;height:
 #asm .need{color:#f3e7cf}
 #asm .chk{color:#f3e7cf;border-left:3px solid #e0592a;padding-left:9px;margin-top:10px}
 #asm button:disabled{opacity:.35;cursor:default}
-#asm select{width:100%;min-height:40px;margin:0 0 10px;padding:0 8px;border:1px solid #f3e7cf66;border-radius:8px;background:#0d1416;color:#f3e7cf;font:500 15px Barlow,sans-serif}
+#asm .pick{display:grid;gap:6px;margin:0 0 8px}
+#asm select{width:100%;min-height:40px;margin:0;padding:0 8px;border:1px solid #f3e7cf66;border-radius:8px;background:#0d1416;color:#f3e7cf;font:500 15px Barlow,sans-serif}
+#asm .play{display:flex;gap:8px;align-items:center}
+#asm .play input{flex:1;min-width:0;height:32px;margin:0;accent-color:#e0592a;cursor:pointer}
+#asm .play button{padding:0 8px;min-width:48px}
+#asm .auto,#asm .fin label{display:flex;gap:8px;align-items:center;min-height:32px;font-size:14px;color:#c7c0b0;cursor:pointer}
+#asm .auto input,#asm .fin input{width:18px;height:18px;margin:0;accent-color:#2f8f6b}
+#asm .goal{margin:4px 0 10px;padding-top:8px;border-top:1px solid #f3e7cf33;font-size:13px;color:#9fd8c4}
+#asm .fin{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px solid #f3e7cf33}
+#asm .fin label{font-size:15px;color:#f3e7cf}
 #asm .ref{font-size:13px}
 #asm .warn{color:#fff;background:#8f2414;border-radius:6px;padding:6px 9px;margin-top:10px}
 #asm h3{margin:12px 0 0;font:700 17px/1.2 'Barlow Condensed',sans-serif}
@@ -93,7 +102,7 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:3px solid var(
 .note{color:var(--mute);font-size:13px;margin-top:18px}
 .note a{color:inherit}
 @media(max-width:860px){main{grid-template-columns:1fr;height:auto}#view{height:68vh;height:68dvh}aside{border-left:0;border-top:1px solid var(--line)}}
-@media(max-width:560px){#asm{max-height:50%}}
+@media(max-width:560px){#asm{max-height:54%}#asm .auto,#asm .goal{display:none}#asm .pick{margin-bottom:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -111,9 +120,13 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:3px solid var(
   </div>
   <div id="asm" class="vcard" hidden>
     <div class="nav"><button type="button" id="asm-back">← Whole head</button><button type="button" id="asm-prev" aria-label="Previous step">‹</button><button type="button" id="asm-next" aria-label="Next step">›</button><span id="asm-n"></span></div>
-    <select id="asm-go" aria-label="Go to a step"></select>
+    <div class="pick"><select id="asm-ch" aria-label="Module"></select><select id="asm-go" aria-label="Step of this module"></select></div>
+    <div class="play"><button type="button" id="asm-play" aria-label="Play this step">▶</button><input type="range" id="asm-seek" min="0" max="1000" value="1000" aria-label="Move the parts of this step by hand"><button type="button" id="asm-rate" aria-label="Playing speed">1×</button></div>
+    <label class="auto"><input type="checkbox" id="asm-auto"> Keep playing to the end of this module</label>
+    <p class="goal" id="asm-goal"></p>
     <h2 id="asm-t"></h2><p class="ref" id="asm-ref"></p><p class="warn" id="asm-w"></p><p class="need" id="asm-need"></p><ol id="asm-d"></ol>
     <div id="asm-kb"><h3 id="asm-kt"></h3><ul id="asm-k"></ul></div><p class="chk" id="asm-c"></p><div id="asm-figs"></div>
+    <div class="fin"><label><input type="checkbox" id="asm-done"> Done</label><button type="button" id="asm-fwd">Done, next step →</button></div>
   </div>
 </section>
 <aside>
@@ -150,7 +163,7 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:3px solid var(
     <button id="b-open" data-v="open" aria-pressed="false" title="Rear panel off and laid behind the head">Panel off</button>
     <button id="b-out" data-v="out" aria-pressed="false" title="Electronics board slid out of the back">Board out</button>
   </div>
-  <div class="tg one"><label><input type="checkbox" id="t-nums"> Piece numbers (cut list)</label><label><input type="checkbox" id="t-inspect"> Inspect pieces: hover, click to see one alone</label><label><input type="checkbox" id="t-assembly"> Build steps: wood, wiring and tests, one step at a time</label></div>
+  <div class="tg one"><label><input type="checkbox" id="t-nums"> Piece numbers (cut list)</label><label><input type="checkbox" id="t-inspect"> Inspect pieces: hover, click to see one alone</label><label><input type="checkbox" id="t-assembly"> Build steps: the whole build in ten modules, one step at a time</label></div>
   </div>
   <h2>Show</h2>
   <div class="tg">
@@ -1441,26 +1454,26 @@ for(const [id,step] of [['solo-prev',-1],['solo-next',1]]) $(id).addEventListene
 addEventListener('keydown',e=>{if(e.key==='Escape'&&soloNow) goSolo(null);});
 
 /** ---------- Build steps: the head built up one step at a time. Woodwork (docs/assembly.md), then the electronics on the desk and into the case (docs/bench-test.md, docs/fit-out.md) ---------- */
-/** Each step: ch its chapter, t title, v how the work lies on the bench, cam where to look from, there what is already in place, add what this step adds, off where that comes from (in the head's own axes), lay the loose parts set down on the desk, tags name labels, need, d what to do, k a list of meter checks or faults (kt its heading), c what to check, w a warning, ref where the full text is, img drawings. Wooden pieces go by their number, '1R' is the cheek that lies on the bench and '1L' the one that closes the case; everything else goes by its fit name. */
+/** Each step: ch its chapter, t title, v how the work lies on the bench, cam where to look from, there what is already in place, add what this step adds, off where that comes from (in the head's own axes; with out the step takes it away instead), lay the loose parts set down on the desk, tags name labels, need, d what to do, k a list of meter checks or faults (kt its heading), c what to check, w a warning, ref where the full text is, img drawings. Lists inside add come in one after the other. Wooden pieces go by their number, '1R' is the cheek that lies on the bench and '1L' the one that closes the case; everything else goes by its fit name. */
 const ASM = (()=>{
   const {W,D,baseH,rotH,wall:w,lip,topRet}=Q, iw=W-2*w, bay=rotH-2*w, post=baseH-w;
-  const BASE=[2,20,21,4,9,3,10], CASE=[...BASE,5,7,6,'1R','1L'], F1=[11,12,14,15], F2=[13,16,17,18];
+  const BASE=[2,20,21,4,9,3,10,'clips'], CASE=[...BASE,5,7,6,'1R','1L'], F1=[11,12,14,15], F2=[13,16,17,18];
   const wood=[
     {t:'Before any glue',v:'front',cam:'iso',there:[...CASE,8,19,...F1,...F2,22,23,24],add:[],need:'All 34 pieces, cut.',
      d:['Check every piece against the cut list and write its number on a face that will not show.','Make the holes and cut-outs now, while the pieces are flat: the slot in 4, the intake slots in 2, the holes and openings in 8, two holes in 19, the round corners of 1.','Pair the cheeks and mark INSIDE on the two faces that will face each other.','Try each step dry before you glue it.'],c:'Wipe glue off while it is wet: stain does not take over dried glue.'},
     {t:'Batten and guides on the bottom',v:'front',cam:'iso',there:[2,19],add:[20,21],off:[0,130,0],need:'Bottom (2), electronics board (19) as a template, batten (20), two guides (21), two M5 inserts.',
      d:['Lay the bottom flat, intake slots towards you. That edge is the front.',`Put the board (19) on it with no glue: ${(iw-670)/2} in from each end, its front edge ${D/2-100} from the front edge.`,'Glue the batten (20) tight against the front edge of the board, lip to the rear, over the board.','Glue a guide (21) along each side, with a piece of card as a spacer.','Mark through the two holes of the board, take it away, drill, and fit the two inserts.'],c:'The board slides and both thumbscrews turn in. This is the only moment a drill fits here.'},
-    {t:'Base front on the bottom',v:'front',cam:'iso',there:[2,20,21],add:[4],off:[0,150,0],need:'Base front (4).',
-     d:['Run glue along the bottom edge of the base front.','Stand it on the bottom, flush with the front edge and both ends. The slot is right of the middle.','Clamp it.'],c:'It stands at 90° to the bottom.'},
+    {t:'Base front on the bottom',v:'front',cam:'iso',there:[2,20,21],add:[4],off:[0,150,0],need:'Base front (4), a 2.5 mm bit with a depth stop.',
+     d:['First, while the base front still lies flat: the four pilot holes for the control plate, in its <b>inside</b> face. Each sits 7 out from a corner of the slot, both ways, so the four make a rectangle of 304 × 64 around it. Drill 2.5, <b>10 deep and no deeper</b>: the wood is 19. Is the control plate drilled already? Then hold it over the slot and mark through its corner holes instead.','Run glue along the bottom edge of the base front.','Stand it on the bottom, flush with the front edge and both ends. The slot is right of the middle.','Clamp it.'],c:'It stands at 90° to the bottom.'},
     {t:'A post in each rear corner',v:'front',cam:'back',there:[2,20,21,4],add:[9],off:[0,150,0],need:'Two corner posts (9), and the rear panel (8) as a spacer.',
      d:['Stand the rear panel (8) along the rear edge as a spacer. Do not glue it.','Glue a post in each rear corner: tight against the panel, flush with the end of the bottom.','Take the rear panel away before the glue grabs it.'],c:`Each post is ${w} in from the rear edge and stands straight.`},
-    {t:'Cleat under the shelf',v:'under',cam:'iso',there:[3],add:[10],off:[0,-130,0],need:'Rotor shelf (3), rear cleat (10).',
-     d:['Lay the shelf upside down.','Glue the cleat along its rear edge, flush with it, with 20 free at each end.'],c:'The posts fit into the two gaps at the ends.'},
-    {t:'Shelf on the base',v:'front',cam:'back',there:[2,20,21,4,9],add:[3,10],off:[0,170,0],need:'The base so far, and the shelf with its cleat.',
+    {t:'Cleat under the shelf',v:'under',cam:'iso',there:[3],add:[[10],['clips']],off:[0,-130,0],need:'Rotor shelf (3), rear cleat (10), eight screw-on cable clips with 3.5 × 12 screws.',
+     d:['Lay the shelf upside down.','Glue the cleat along its rear edge, flush with it, with 20 free at each end.','While the underside is easy to reach, screw on the cable clips that will carry the leads of the control plate to the back: two rows of four, running front to back.','Measure from the end of the shelf that will be on your right when you face the finished head. <b>Row 1</b>, for the mains loom: 40 from that end. <b>Row 2</b>, for the 12 V cable and the audio lead: 360 from it.','In each row the first clip is 60 from the front edge of the shelf, then one every 100.'],c:'The posts fit into the two gaps at the ends. The two rows are 320 apart, which keeps the audio lead away from the mains loom.'},
+    {t:'Shelf on the base',v:'front',cam:'back',there:[2,20,21,4,9],add:[3,10,'clips'],off:[0,170,0],need:'The base so far, and the shelf with its cleat.',
      d:['Mesh behind the intake slots? Staple it over them now, on the inside.','Glue on top of both posts, on the ends of the cleat and along the front edge of the shelf.','Lower the shelf on: its rear on the posts, its front edge against the base front, tops level.','Clamp front to back.'],c:`The rear opening is ${post} high all along, and the rear panel (8) fits in it.`},
     {t:'Front of the grille frame',v:'flat',cam:'high',there:[],add:F1,off:[0,0,110],need:'Rails (11, 12), outer stiles (14), inner stiles (15).',
      d:['Lay the pieces flat on a level surface.','Glue the four stiles between the two rails: the 45-wide ones at the ends, the 40-wide ones 120 either side of the middle.','Clamp across.'],c:'Both diagonals measure the same: the frame is square.'},
-    {t:'Corner and top return of the frame',v:'front',cam:'iso',there:F1,add:F2,off:[0,110,-40],need:'Quarter-round (13), four return pieces (16, 17), back rail (18).',
+    {t:'Corner and top return of the frame',v:'front',cam:'iso',there:F1,add:[[16,17,18],[13]],off:[0,110,-40],need:'Quarter-round (13), four return pieces (16, 17), back rail (18).',
      d:['Glue the four short pieces to the back rail (18), each in line with a stile.','Glue the quarter-round (13) along the top of the front, its flat sides to the back and down.','Glue the return to the quarter-round, level, at 90° to the front. Hold it with tape while it dries.'],c:`The frame is ${iw-2} wide, 2 less than its opening.`},
     {t:'Mark the cheeks',v:'side',cam:'high',there:[],add:['1R'],off:[-150,0,0],need:'Both cheeks (1), a pencil.',
      d:[`On the INSIDE face of each cheek, draw a line ${lip} in from the edge, all the way round.`,'Every outside face of the case sits on this line: bottom, base front, back and top.'],c:'The two cheeks are marked as a mirrored pair.'},
@@ -1468,7 +1481,7 @@ const ASM = (()=>{
      d:['Do steps 10 to 12 once without glue.',`Keep the clamps or weights, the square, a ${bay} spacer and a damp cloth within reach.`],c:'Glue gives you about ten minutes, so know the moves first.'},
     {t:'The base on the first cheek',v:'side',cam:'iso',there:['1R'],add:BASE,off:[-220,0,0],plain:true,need:'One cheek (1), the base.',
      d:['Lay the cheek flat, INSIDE face up.','Glue one end of the base: the ends of the bottom, base front and shelf, and the side of the post.','Stand the base on the cheek inside the line: the bottom on the line along the bottom edge, the base front on the line along the front edge.'],c:'The base is square to the cheek.'},
-    {t:'Back panel, corner and top',v:'side',cam:'iso',there:['1R',...BASE],add:[5,7,6],off:[-220,0,0],need:'Back panel (5), top-back corner (7), top (6).',
+    {t:'Back panel, corner and top',v:'side',cam:'iso',there:['1R',...BASE],add:[[5],[7],[6]],off:[-220,0,0],need:'Back panel (5), top-back corner (7), top (6).',
      d:['Back panel (5): on the line along the rear, against the rear edge of the shelf, its lower edge level with the underside of the shelf.','Corner (7): glued to the top edge of the back panel.',`Top (6): against the corner, on the line along the top. It ends ${topRet+2+lip} short of the front edge of the cheek.`,`Stand the ${bay} spacer between shelf and top near the front.`],c:'Do not wait: the second cheek goes on while this glue is wet.'},
     {t:'The second cheek',v:'side',cam:'iso',there:['1R',...BASE,5,7,6],add:['1L'],off:[-260,0,0],need:'The other cheek (1).',
      d:['Put glue on every end that faces up.','Lower the second cheek on, INSIDE face down.','With the square, check that the two cheeks sit exactly one above the other.','Clamp from cheek to cheek, or load it with weights. Wipe off the glue.'],c:`The bay is ${bay} high at both ends. Leave it overnight, then stand the head up.`},
@@ -1478,10 +1491,10 @@ const ASM = (()=>{
      d:['Slide the board in from the back, between the guides, until its front edge is under the batten.','Turn in the two thumbscrews at the rear corners.'],c:'Not glued. It comes out again by hand.'},
     {t:'The grille frame',v:'front',cam:'iso',there:[...CASE,8,19],add:[...F1,...F2],off:[0,70,220],need:'The grille frame.',
      d:['Set the frame in the front opening. It stands on the base front and the shelf, and its top return meets the top.','It has about 1 free at each end and stands 2 back from the front, the room the cloth needs.','Decide how it stays: two dowel pins below and two magnetic catches above would do.'],c:'Not glued. It lifts off to reach the rotors.'},
-    {t:'Mounts for the rotors',v:'front',cam:'high',there:[...CASE,'slots'],add:[22,23,24,'knobs1','knobs2','knobs3'],off:[0,120,0],need:'Two side guides (22), the rear catch (23), three retainers (24), six M5 inserts, six M5 knobs, felt strip, and your three rotor units as templates.',
+    {t:'Mounts for the rotors',v:'front',cam:'high',there:[...CASE,'slots'],add:[[22],[23],[24,'knobs1','knobs2','knobs3']],off:[0,120,0],need:'Two side guides (22), the rear catch (23), three retainers (24), six M5 inserts, six M5 knobs, felt strip, and your three rotor units as templates.',
      d:['Stick two strips of felt on the shelf under each rotor board.','Stand the three units on the shelf, side by side, pushed back until every tray clears the front by 20 or more.','Glue a guide (22) along each side wall, with a piece of card between guide and board.','Glue the catch (23) to the back panel, resting on card on top of the rear edges of the boards.','Stand a retainer (24) against the front of each board, mark through its holes, take the units out, and fit the six inserts.','Put the units back and screw the retainers down with the knobs.'],c:'Undo two knobs and a unit slides out of the front. Nothing is screwed into the original boards.'},
     {t:'Finish the wood',v:'front',cam:'iso',there:[...CASE,8,19,...F1,...F2,22,23,24,'feet'],add:[],need:'Sandpaper, stain, varnish, four feet, the cloth.',
-     d:['Take the removable parts off again.','Sand with 120, 180, then 240. Stain and varnish the outside.','Fit the feet and the cloth on the frame.','The woodwork is done. Everything that is not wood is built as modules and tested on the desk first: go on with the next chapters.','Before mains goes on, read docs/power-and-safety.md.'],c:'The full text of every woodwork step is in docs/assembly.md.'}
+     d:['Take the removable parts off again.','Sand with 120, 180, then 240. Stain and varnish the outside.','Fit the feet and the cloth on the frame.','The woodwork is done. The rear panel (8) and the electronics board (19) come out again: they are what the next two modules are built on.','Before mains goes on, read docs/power-and-safety.md.'],c:'The full text of every woodwork step is in docs/assembly.md.'}
   ];
   wood.forEach((st,i)=>{st.ch='wood'; st.x=i===0||i===wood.length-1;});
 
@@ -1496,7 +1509,7 @@ const ASM = (()=>{
   /** The case drawn without its right cheek (right as seen from the front), to look inside. */
   const CUT=CASE.filter(k=>k!=='1R');
   const INSIDE=[...MNT,...FIX,'clips',...CP,...PLEAD,...BRD,'thumbs'], FULL=[...CASE,...INSIDE,...ROT,...TAIL,...RET,...RP,'rearScrews','feet'];
-  /** On the desk: the control plate in front of the board, the three rotors in a row behind the rear panel; and for the quick tests, one rotor behind the loose supply and amp. */
+  /** On the desk: the control plate in front of the board, the three rotors in a row behind the rear panel; and for the part tests, one rotor behind the loose supply and amp. */
   const DESK=[[CP,[0,70]],[['rotor1'],[0,-470]],[['rotor2'],[0,-470]],[['rotor3'],[0,-470]]], QL=[[['psu'],[0,0]],[['amp'],[0,0]],[['rotor1'],[232,-430]]];
   const RIG=[...BRD,...RP,...CP,...ROT];
   const PT=[['pXM','XM'],['pXP','XP'],['pX3','X3'],['pX2','X2'],['pX1','X1'],['pXC','XC'],['pA1','A1'],['pA2','A2'],['pA3','A3']];
@@ -1504,65 +1517,110 @@ const ASM = (()=>{
   const F_ROTOR=['wiring-rotor','One rotor: motor and speed'], F_MAINS=['wiring-mains','Mains and earth'], F_LOW=['wiring-low-voltage','12 V: relays, toggles, footswitch'], F_QUICK=['bench-quick-tests','The two quick tests'];
   const OTHER='If something else happens';
 
-  const quick=[
-    {x:true,t:'Rules for the desk',cam:'iso',there:['rotor1'],add:[],ref:'docs/bench-test.md · do these as soon as the parts arrive, before any woodwork',
-     w:'The rotor motors and their speed boards run on mains voltage. With power on its 6-wire lead, the motor, the small circuit board beside it and all six wires are live.',
-     need:'A multimeter, six 2-way lever connectors, a mains lead with three bare ends, a closed in-line fuse holder with T1A fuses, the BrownBox II, the 27 V supply, the amp, 30 cm of red and of black 1.5 mm² wire, a second mains lead, a phone lead ending in an RCA plug, an insulated screwdriver, a wire stripper, tape and a pen.',
-     d:['<b>The plug comes out of the wall before a hand goes near a wire.</b> Switching off is not enough. After the supply has been on, wait a minute.','One change at a time. Change one thing, look at it twice, then plug in.','No bare wire ends: every end sits in a lever connector or a terminal, even the ones you are not using.','A cleared wooden desk. No metal under the parts, no drinks, no loose screws.','Hands off while it is plugged in. A fuse in every mains test, and a power strip with a switch within reach.','Keep clear of the rotor: at full speed it turns seven times a second. Weigh its base board down.','Smell, smoke, a loud hum or heat: plug out first, think afterwards.','Cut the old Yamaha plugs off 30 from the plug, keep each in a labelled bag, and strip 11 from each wire. Number the rotors 1, 2, 3 on tape.'],
-     c:'Never worked on mains wiring? Have someone who has look at your desk before the first plug goes in.'},
-    {t:'Test 0: the meter, nothing plugged in',cam:'iso',there:[],add:['rotor1'],ref:'For each rotor. Write every result down.',need:'The multimeter.',
-     d:['Wall voltage, meter on AC volts in the outlet you will use: about 127 V. If it reads 220 V, stop: the BrownBox II is not for 220 V.','Motor voltage: read the label on the motor, 100 V or 117 V, and write it on the tape.','Speaker, meter on ohms across the two wires of the audio lead: 6 to 8 Ω.','Sliding contacts: the same reading while you turn the rotor slowly through a full turn. It stays steady. If it jumps, clean the contacts at both ends of the axle.','Speaker to metal: from each audio wire to each bracket and to the motor frame. No connection (the meter shows OL). If there is one, write down where.','Speed wires to metal: from each of the six wires to the motor frame. No connection. Violet above all.','Turn the rotor by hand: it turns freely and the belt sits in both pulleys.'],
-     c:'The speaker-to-metal result decides later whether this rotor gets an earth wire.'},
-    {t:'Test 1: does the rotor turn?',cam:'iso',there:[],add:['rotor1'],img:[F_QUICK],w:'Mains. Plug out before every change.',
-     need:'One rotor with its 6-wire lead, the mains lead, the fuse holder with a T1A fuse, lever connectors, the BrownBox. No amp.',
-     d:['Mains lead, plug out. Brown into the fuse holder. From the other end of the holder into a lever connector, together with the <b>green</b> wire of the rotor.','Blue into a second connector, together with the <b>orange</b> wire.','Green/yellow to the metal frame that carries the motor, under one of its screws or with a crocodile clip. Only if test 0 showed no connection from the speaker wires to that frame. If it showed one, put green/yellow alone in a connector and ask a technician first.','<b>Red</b> and <b>white</b> together in a third connector: that is the slow speed.','<b>Yellow</b> alone in a connector, <b>violet</b> alone in a connector. They are live too.','Weigh the base board down. The tray must turn a full circle without touching a wire.','BrownBox to 100 V, mains lead into the BrownBox, BrownBox into the wall, switch on. The rotor starts within a few seconds and turns slowly and evenly.','Switch off, plug out, wait until it stops. Move <b>red</b> from white to <b>yellow</b>, and put white alone in its own connector. Plug in: the rotor at its fastest, about seven turns a second.','If the motor label says 117 V, repeat both speeds at 117 V. Read the current on the BrownBox at both speeds and write it down: it sizes the motor fuse later.'],
-     kt:OTHER,k:['Nothing at all: the fuse, the BrownBox switch, green and orange really in their connectors.','It hums but does not turn: plug out. Is the belt on, does the rotor turn freely by hand? A motor that only starts when pushed points to its 1.5 µF capacitor or to stiff bearings.','The fuse blows: stop. No bigger fuse. The unit needs a technician.','It runs fast with red on white: the colours of your unit differ. Note what you find and trust your unit.','It rattles or scrapes: plug out. Tray or counterweight touching, or loose counterweight nuts.'],
-     c:'Do all three rotors.'},
-    {t:'Test 2: the supply alone',cam:'iso',there:[],add:['psu'],need:'The 27 V supply, the second mains lead, the meter, the insulated screwdriver.',
-     d:['Set the input switch of the supply to <b>115 V</b>.','Mains lead, plug out: brown to the terminal marked L, blue to N, green/yellow to the earth symbol. Tighten, tug each wire, fit the terminal cover.','Nothing on the output terminals. Plug in.','Meter on DC volts across a <b>+V</b> and a <b>−V</b> terminal: about 27 V. If it reads more than 27.0, turn the small trimmer beside the terminals until it reads 27.0 or a little less. The amp is rated up to 27 V.','Note which terminal is + and which is −. Plug out. Wait a minute.'],
-     c:'27.0 V or just under, before the amp is ever connected.'},
-    {t:'Test 2: does the amp play?',cam:'high',there:['psu','rotor1'],add:['amp'],lay:QL,img:[F_QUICK],
-     need:'The supply as set, the amp, the red and the black wire, one rotor, the phone lead. The rotor is only a loudspeaker here: its motor lead stays unconnected.',
-     d:['Red from <b>+V</b> to the amp power terminal marked <b>VCC</b>. Black from <b>−V</b> to <b>GND</b>. Look twice: swapping the two destroys the amp.','Nothing else connected. Plug in: the amp light comes on and its fan runs. After five minutes the heatsink is barely warm. Plug out.','Audio lead of the rotor into <b>OUT1+</b> and <b>OUT1−</b>: white to +, black to −. The two wires touch nothing else.','Phone lead into the RCA jack <b>CH1</b>, phone volume at zero.','Plug in. Start some music and raise the volume slowly: music from the rotating speaker, clean at low volume.','Turn the rotor slowly by hand through a full turn while it plays. No crackle and no drop-out at any angle.'],
-     c:'Keep it quiet: these speakers are reported as 15 to 30 W and are not made for bass. Never join speaker wires of two channels, and never connect one to ground or to the case.'},
-    {t:'Test 3: turning and playing at once',cam:'high',there:['psu','amp'],add:['rotor1'],lay:QL,
-     d:['Run test 1 and test 2 at the same time on one rotor: the motor lead on the BrownBox through its fuse, the audio lead on the amp.','Mains side on the left of the desk, amp on the right, a hand width between them.'],
-     c:'A speaker that turns while it plays. Everything else in this project is three of these in a box, with knobs.'},
-    {t:'Test 4: a speed knob',cam:'iso',there:[],add:['rotor1'],img:[F_ROTOR],w:'The lugs of the pot are live in this test. The plastic knob is the only thing you touch.',
-     need:'A 5 kΩ linear pot (B5K), a 2.7 kΩ resistor, a plastic knob, heat-shrink, three wires 30 cm long. The first soldering of the project.',
-     d:['Find the lugs with the meter. The middle lug is the wiper. With the shaft fully clockwise, the end lug that reads about 0 Ω to the middle one is <b>lug 3</b>. The other end is lug 1.','Solder yellow to lug 3, any other colour to the middle lug, and the resistor to lug 1 with a violet wire on its free end. Heat-shrink over every joint and over the whole resistor.','Mount the pot in a hole in a piece of wood or a small plastic box and fit the knob.','Plug out: <b>yellow</b> of the rotor to the yellow wire, <b>violet</b> to the violet wire, <b>red</b> to the wire from the middle lug. White alone.','Plug in and turn the knob: the speed follows it, from one or two turns a second up to about seven.'],
-     c:'If it runs backwards, swap the wires on lugs 1 and 3 and keep the resistor on the violet side.'}
-  ];
-  quick.forEach(st=>{st.ch='quick';});
+  /** Loose on the desk: each part, or each little group of parts, set down on its own. */
+  const loose=(...k)=>k.map(x=>[[x].flat(),[0,0]]);
+  const DROP=[0,120,0];
 
-  const mod=[
-    {x:true,t:'Five modules, each ending in plugs',cam:'high',there:RIG,add:[],lay:DESK,img:[['wiring-overview','The modules and what joins them']],ref:'docs/fit-out.md',
+  const plan=[
+    {x:true,t:'The route',cam:'iso',there:[...FULL,...FR],add:[],ref:'Ten modules. Each is a job of its own and ends with a check, so you only ever have one thing on the desk.',
+     d:['<b>Plan and shopping.</b> How the head is split up, the earth plan, the tools, and the wire and plugs to order. Order early.','<b>Part tests.</b> Every electric part alone on the desk, as soon as it arrives: first with the meter only, then on low voltage, then on mains. A dead part shows up while it can still go back.','<b>Woodwork.</b> The case, from the cut pieces. Glue and varnish need days to dry, and the part tests fit into them. The rear panel (8) and the board (19) are fitted bare first and become modules afterwards.','<b>Rear panel.</b> Mains inlet, fuse and switch: three wires and one plug. The easiest module, and the board needs it for its first power.','<b>Rotor plugs.</b> New plugs on the three rotors. Crimping practice on wires you already know.','<b>Electronics board.</b> The big one, in eleven stages, each tested before the next.','<b>Control plate.</b> Knobs, toggles and jacks. Most of the soldering.','<b>Desk rig.</b> The four modules plugged together on the desk: fourteen checks.','<b>Into the case.</b> The fixed cables, then each module into its place, the earth check, first power.','<b>Service.</b> How each module comes out again.'],
+     c:'The two lists above pick a module and a step. ▶ plays a step, the slider moves its parts by hand, and Done keeps your place on this device.'},
+    {t:'Five modules, each ending in plugs',cam:'high',there:RIG,add:[],lay:DESK,img:[['wiring-overview','The modules and what joins them']],ref:'docs/fit-out.md',
      w:'Mains voltage kills. The motors, their speed boards, the three speed knobs and the relay contacts are all at mains potential.',
-     d:['<b>A</b> Electronics board: supply, amp, relays, 12 V, all the junctions. Slides out of the back.','<b>B</b> Control plate: two jacks, four knobs, two toggles.','<b>C</b> Rear panel: mains inlet with fuse, power switch, vent plate.','<b>D</b> The three rotor units, with new plugs and an earth wire.','<b>E</b> Fixed cables in the case, from the rotor bay down to the board.','Work only with the mains cable out of the inlet. After power, wait a minute.','Finish a module, check it with the meter, and only then power it.','Mains wiring at the supply end of the board, audio at the amp end, and they do not cross.','Earth is green/yellow and nothing else is. The green wire of Yamaha is <b>live</b>.'],
+     d:['The electrics are five modules. Each is built and checked alone, and they meet only at plugs.','<b>A</b> Electronics board: supply, amp, relays, 12 V, all the junctions. Slides out of the back.','<b>B</b> Control plate: two jacks, four knobs, two toggles.','<b>C</b> Rear panel: mains inlet with fuse, power switch, vent plate.','<b>D</b> The three rotor units, with new plugs and an earth wire.','<b>E</b> Fixed cables in the case, from the rotor bay down to the board.','They are built in the order C, D, A, B, from the easiest to the fiddliest, and E goes in with the case.','Work only with the mains cable out of the inlet. After power, wait a minute.','Finish a module, check it with the meter, and only then power it.','Mains wiring at the supply end of the board, audio at the amp end, and they do not cross.','Earth is green/yellow and nothing else is. The green wire of Yamaha is <b>live</b>.'],
      c:'Before the finished head is first plugged in, have a technician or an electrician look over modules A and C and the earth.'},
+    {t:'Earth and 0 V: the plan',cam:'high',there:RIG,add:['junc'],lay:DESK,tags:[['junc','earth junction']],img:[F_MAINS],
+     d:['<b>Earth</b> is for safety. Every piece of metal a hand can reach, and every metal case with mains inside, is joined to the earth pin of the inlet by a green/yellow wire.','Mains plate: the earth stud, directly from the inlet. Vent plate, if metal: a wire from the stud.','Supply case: from the earth junction to the earth terminal of the supply.','Control plate: plug XP pin 12 to its ring terminal.','Each motor frame: pin 9 of its X plug.','All of them meet at the <b>earth junction</b> on the board, one wire each. No earth wire is looped from one part on to the next.','<b>0 V</b> is the return of the 27 V, the 12 V and the audio. It is joined to earth in one place only: one wire from −V of the supply to the earth junction.','Everywhere else 0 V is kept off the metal: that is why the two jacks are the plastic kind and the amp stands on spacers.','<b>Not earthed:</b> the brackets and the axle of each rotor. The speaker signal runs through them.'],
+     c:'If it hums later with the volume at zero, do not remove any earth wire. Ask the technician for a loop breaker in place of the 0 V wire.'},
     {t:'Tools, and six things to practise',cam:'high',there:RIG,add:[],lay:DESK,
      need:'Multimeter with a beeper, soldering iron with a fine tip, wire stripper, side cutter, small pliers, a crimp tool for the plug contacts and one for insulated terminals and ferrules, heat-shrink and a hot-air gun, insulated screwdrivers, 7 and 8 mm spanners, a drill with bits 2.5, 3.2, 4.5 and 6.5 and a step bit to 12, a countersink, a centre punch, a file, label tape.',
      d:['<b>Stripping.</b> Only the insulation, no nicked strands. 11 mm for a lever connector, 8 for a ferrule, 4 for a plug contact, 5 for a solder lug.','<b>Lever connectors.</b> Lever up, wire in to the stop, lever down. Through the clear body the copper reaches the end. Tug it. One wire per hole.','<b>Screw terminals.</b> A stranded wire goes under a screw inside a ferrule, crimped. Never solder a wire end that goes under a screw.','<b>Plug contacts.</b> Front wings on the copper, rear wings on the insulation. Crimp, tug hard, push into the housing until it clicks. Make ten before the first real one, and buy the extraction tool.','<b>Soldering to a lug.</b> Heat-shrink on the wire first. Hook the wire through the lug, heat both for two seconds, feed solder into the joint, then shrink the sleeve over it.','<b>The continuity check.</b> Power off and unplugged, meter on the beeper: what should be joined beeps, what must not be joined is silent. After every stage.'],
      c:'Spend an evening on these with offcuts. Every fault in a build like this is a bad joint.'},
     {t:'Wire and plugs to buy',cam:'tb',there:BRD,add:PL,tags:PT,
      d:['Mains live and neutral: 0.75 or 1.0 mm², brown and blue. Earth: the same size, green/yellow, used for nothing else.','Motor AC: 0.5 or 0.75 mm², green and orange, as Yamaha.','Speed lines: 0.35 or 0.5 mm², yellow, white, red and violet as Yamaha, and grey for the middle lug of each knob.','27 V to the amp: 1.5 mm², red and black. Speakers: 2 × 0.75 mm² twin, red/black.','12 V and the switch lines: a 4-core signal cable. Audio input: a ready-made RCA cable, 1.5 m.','All single wires flexible and rated 300 V or more, the thin speed wires included. About 5 m of each colour, 10 m of yellow and violet.','<b>X1, X2, X3</b>: 9 positions, rotor to board, mains. <b>A1, A2, A3</b>: 2 positions, speaker to amp. <b>XP</b>: 12 positions, speed knobs to board, mains. <b>XM</b>: 3 positions, rear panel to board, mains. <b>XC</b>: 4 pins of a smaller, different family, 12 V.','X, A, XP and XM are one family of polarized, latching wire-to-wire plugs rated 250 V AC or more, with crimp contacts. TE Universal Mate-N-Lok is one such family.','The half that can be live when pulled apart gets the <b>socket</b> contacts: the board for X and XP, the rear-panel lead for XM.','To buy: twelve 9-position housings (six of each half), twelve 2-position, two 12-position, two 3-position, and a hundred of each contact.'],
-     c:'Each kind of plug has its own number of positions, so nothing fits where it does not belong. Label both halves of every plug.'},
-    {t:'Earth and 0 V: the plan',cam:'high',there:RIG,add:['junc'],lay:DESK,tags:[['junc','earth junction']],img:[F_MAINS],
-     d:['<b>Earth</b> is for safety. Every piece of metal a hand can reach, and every metal case with mains inside, is joined to the earth pin of the inlet by a green/yellow wire.','Mains plate: the earth stud, directly from the inlet. Vent plate, if metal: a wire from the stud.','Supply case: from the earth junction to the earth terminal of the supply.','Control plate: plug XP pin 12 to its ring terminal.','Each motor frame: pin 9 of its X plug.','All of them meet at the <b>earth junction</b> on the board, one wire each. No earth wire is looped from one part on to the next.','<b>0 V</b> is the return of the 27 V, the 12 V and the audio. It is joined to earth in one place only: one wire from −V of the supply to the earth junction.','Everywhere else 0 V is kept off the metal: that is why the two jacks are the plastic kind and the amp stands on spacers.','<b>Not earthed:</b> the brackets and the axle of each rotor. The speaker signal runs through them.'],
-     c:'If it hums later with the volume at zero, do not remove any earth wire. Ask the technician for a loop breaker in place of the 0 V wire.'},
-    {t:'Rear panel: plate, earth stud, switch, inlet',cam:'back',there:[8],add:['mains','ventPlate'],off:[0,0,-140],tags:[['mains','mains plate'],['ventPlate','vent plate']],ref:'Module C · fit-out.md part 1',
-     need:'Rear panel (8) with its cut-outs, the mains plate (metal, about 132 × 64), a fused IEC C14 inlet, a 2-pole rocker switch for 250 V AC and 6 A or more, the vent plate and its mesh, an M4 × 16 countersunk screw with two nuts and two star washers, four 3.5 × 16 screws.',
+     c:'Each kind of plug has its own number of positions, so nothing fits where it does not belong. Label both halves of every plug.'}
+  ];
+
+  const test=[
+    {x:true,t:'Rules for the desk',cam:'iso',there:['rotor1'],add:[],ref:'docs/bench-test.md · do these as soon as the parts arrive. They need no wood.',
+     w:'The rotor motors and their speed boards run on mains voltage. With power on its 6-wire lead, the motor, the small circuit board beside it and all six wires are live.',
+     need:'A multimeter with a beeper, six 2-way lever connectors, a mains lead with three bare ends, closed in-line fuse holders with T1A and 1 A fuses, the BrownBox II, 30 cm of red and of black 1.5 mm² wire, some thin red and black wire, a second mains lead, a phone lead ending in an RCA plug, a jack lead, an insulated screwdriver, a wire stripper, tape and a pen.',
+     d:['The ten tests run from the safest to the least safe: <b>1 to 3</b> with the meter only and nothing plugged in, <b>4 to 7</b> on the 27 V supply, <b>8 to 10</b> with mains on a rotor.','<b>The plug comes out of the wall before a hand goes near a wire.</b> Switching off is not enough. After the supply has been on, wait a minute.','One change at a time. Change one thing, look at it twice, then plug in.','No bare wire ends: every end sits in a lever connector or a terminal, even the ones you are not using.','A cleared wooden desk. No metal under the parts, no drinks, no loose screws.','Hands off while it is plugged in. A fuse in every mains test, and a power strip with a switch within reach.','Keep clear of the rotor: at full speed it turns seven times a second. Weigh its base board down.','Smell, smoke, a loud hum or heat: plug out first, think afterwards.','Cut the old Yamaha plugs off 30 from the plug, keep each in a labelled bag, and strip 11 from each wire. Number the rotors 1, 2, 3 on tape.'],
+     c:'Never worked on mains wiring? Have someone who has look at your desk before the first plug goes in.'},
+    {t:'Rotor: with the meter',cam:'iso',there:[],add:['rotor1'],off:DROP,ref:'bench-test.md, test 0 · nothing plugged in · for each rotor, and write every result down',need:'The multimeter.',
+     d:['Wall voltage, meter on AC volts in the outlet you will use: about 127 V. If it reads 220 V, stop: the BrownBox II is not for 220 V.','Motor voltage: read the label on the motor, 100 V or 117 V, and write it on the tape.','Speaker, meter on ohms across the two wires of the audio lead: 6 to 8 Ω.','Sliding contacts: the same reading while you turn the rotor slowly through a full turn. It stays steady. If it jumps, clean the contacts at both ends of the axle.','Speaker to metal: from each audio wire to each bracket and to the motor frame. No connection (the meter shows OL). If there is one, write down where.','Speed wires to metal: from each of the six wires to the motor frame. No connection. Violet above all.','Turn the rotor by hand: it turns freely and the belt sits in both pulleys.'],
+     c:'The speaker-to-metal result decides later whether this rotor gets an earth wire.'},
+    {t:'Knobs, toggles and jacks: with the meter',cam:'front',there:[],add:['ctl'],lay:loose('ctl'),off:DROP,ref:'bench-test.md, the small parts · nothing plugged in',
+     need:'The three B5K pots, the A50K pot, three 2.7 kΩ resistors, the two toggles, the mono and the stereo jack, a jack lead and the footswitch lead, the meter on ohms and on the beeper.',
+     d:['<b>Speed pots (B5K), three.</b> Across the two outer lugs: about 5 kΩ, and 4 to 6 is fine. From the middle lug to an outer one while you turn the shaft from end to end: a smooth sweep between about 0 and 5 kΩ, with no jumps and no gaps.','<b>Volume pot (A50K).</b> Across the outer lugs: about 50 kΩ. Middle to outer: a smooth sweep again. At half turn it reads far from half. That is the A taper, made for volume.','<b>Resistors.</b> Each reads 2.6 to 2.8 kΩ.','<b>Toggles.</b> Across the two lugs: beep in one position, silence in the other. From each lug to the metal collar: silence. A toggle with three lugs: use the middle one and one outer one.','<b>Mono jack.</b> Push a jack lead in. From the tip of the plug at the far end of the lead, one lug beeps: mark it <b>T</b>. From its sleeve: mark that lug <b>S</b>.','<b>Stereo jack.</b> The same with the footswitch lead, which has a third contact between tip and sleeve: the ring, <b>R</b>.','Both jacks are the insulated kind: no lug beeps to the mounting nut.'],
+     c:'A pot that jumps or reads open goes back. All eight parts of the control plate are known good before a hole is drilled for them.'},
+    {t:'Inlet, switch and fuses: with the meter',cam:'back',there:[],add:['mains'],lay:loose('mains'),off:DROP,ref:'bench-test.md, the small parts · nothing plugged in',
+     need:'The fused IEC inlet with its T4A fuse, the 2-pole rocker switch, the in-line fuse holders and their fuses, both mains leads, the meter on the beeper.',
+     d:['<b>Fuses.</b> Across each fuse: beep. Read what is stamped on its metal cap: T4A for the inlet, T1A for the motors, 1 A for the 12 V module.','<b>Fuse holders.</b> Fuse in, holder closed: beep from one wire to the other.','<b>Inlet.</b> Fuse in its drawer. Each of the three pins on the outside beeps to exactly one tab on the inside. The middle pin is earth. Mark the tabs L, N and earth as printed on the inlet.','Pull the fuse drawer out: the L pin no longer beeps to its tab. The fuse sits in the live side, as it must.','Pin to pin, all three pairs: silence.','<b>Switch.</b> It has two pairs of tabs, one pair for each pole. On: each pair beeps. Off: both are silent. From one pole to the other: silence, on and off. Mark which tabs belong together. A lit switch has extra tabs for its lamp: follow its data sheet.','<b>Mains leads.</b> Each pin of the plug beeps to one wire end, the earth pin to green/yellow, and no pin to another.'],
+     c:'These few parts are all that stands between the wall and your wiring. Any doubt about one: replace it.'},
+    {t:'Supply: set it to 27.0 V',cam:'iso',there:[],add:['psu'],lay:loose('psu'),off:DROP,ref:'bench-test.md, test 2 · the first test with power',w:'Mains on the input terminals of the supply. Terminal cover on before the plug goes in.',need:'The 27 V supply, the second mains lead, the meter, the insulated screwdriver.',
+     d:['Set the input switch of the supply to <b>115 V</b>.','Mains lead, plug out: brown to the terminal marked L, blue to N, green/yellow to the earth symbol. Tighten, tug each wire, fit the terminal cover.','Nothing on the output terminals. Plug in.','Meter on DC volts across a <b>+V</b> and a <b>−V</b> terminal: about 27 V. If it reads more than 27.0, turn the small trimmer beside the terminals until it reads 27.0 or a little less. The amp is rated up to 27 V.','Note which terminal is + and which is −. Plug out. Wait a minute.'],
+     c:'27.0 V or just under, before the amp is ever connected.'},
+    {t:'Amp: does it play?',cam:'high',there:['psu','rotor1'],add:['amp'],lay:QL,off:DROP,img:[F_QUICK],ref:'bench-test.md, test 2',
+     need:'The supply as set, the amp, the red and the black wire, one rotor, the phone lead. The rotor is only a loudspeaker here: its motor lead stays unconnected.',
+     d:['Red from <b>+V</b> to the amp power terminal marked <b>VCC</b>. Black from <b>−V</b> to <b>GND</b>. Look twice: swapping the two destroys the amp.','Nothing else connected. Plug in: the amp light comes on and its fan runs. After five minutes the heatsink is barely warm. Plug out.','Audio lead of the rotor into <b>OUT1+</b> and <b>OUT1−</b>: white to +, black to −. The two wires touch nothing else.','Phone lead into the RCA jack <b>CH1</b>, phone volume at zero.','Plug in. Start some music and raise the volume slowly: music from the rotating speaker, clean at low volume.','Turn the rotor slowly by hand through a full turn while it plays. No crackle and no drop-out at any angle.','Plug out and repeat with <b>OUT2</b> and CH2, then <b>OUT3</b> and CH3: all three channels play.'],
+     c:'Keep it quiet: these speakers are reported as 15 to 30 W and are not made for bass. Never join speaker wires of two channels, and never connect one to ground or to the case.'},
+    {t:'12 V module: set it to 12.0 V',cam:'high',there:['psu'],add:['12v','f12'],lay:[[['psu'],[90,0]],[['12v','f12'],[-40,70]]],off:DROP,tags:[['psu','27 V supply'],['12v','12 V module'],['f12','1 A fuse']],img:[F_LOW],ref:'bench-test.md, the small parts',
+     need:'The supply as set, the 12 V step-down module, a closed in-line fuse holder with a 1 A fuse, thin red and black wire, a small screwdriver.',
+     d:['Look at the large capacitor on the input side of the module. If it is marked less than 35 V, do not use this module.','Plug out. From <b>+V</b> of the supply, through the fuse holder with the <b>1 A fuse</b>, to <b>IN+</b> of the module. From <b>−V</b> to <b>IN−</b>.','Nothing on the output. Plug in.','Meter on DC volts across <b>OUT+</b> and <b>OUT−</b>. Turn the small screw of the trimmer until it reads <b>12.0 V</b>. They are delivered set to anything, and it can take many turns before the reading moves.','Plug out. Wait a minute. Leave these wires on: the next test uses them.'],
+     c:'12.0 V, before a relay ever sees this module.'},
+    {t:'Relays: contacts and click',cam:'high',there:['psu','12v','f12'],add:[['k1'],['k2']],lay:[[['psu'],[90,0]],[['12v','f12'],[-40,70]],[['k1'],[-110,-50]],[['k2'],[-40,-50]]],off:DROP,tags:[['k1','K1 · 4 poles'],['k2','K2 · 2 poles']],img:[F_LOW],ref:'bench-test.md, the small parts',
+     need:'Relays K1 and K2 pushed into their sockets, the module as set, two thin wires, the meter.',
+     d:['The terminal numbers are printed on the socket. On this type the coil is <b>13</b> and <b>14</b>. K2 has two poles: 9 with 1 and 5, and 12 with 4 and 8. K1 has four: 9, 10, 11 and 12, with 1 to 4 and 5 to 8. Compare with the diagram printed on your relay before you trust them.','<b>At rest, nothing connected.</b> 9 to 1 beeps and 9 to 5 is silent. The same for every pole: 12 with 4 and 8, and on K1 also 10 with 2 and 6, 11 with 3 and 7.','Across the coil, 13 to 14, meter on ohms: a steady reading of a hundred ohms or more. A relay with a built-in diode reads differently with the probes swapped.','Plug out. Module <b>OUT+</b> to terminal <b>14</b>, <b>OUT−</b> to terminal <b>13</b>. Plug in: the relay clicks.','<b>Pulled in.</b> Now 9 to 5 beeps and 9 to 1 is silent, and the same on every pole. Plug out: it clicks back.','The same for the other relay. Then take the wires off again.'],
+     kt:OTHER,k:['No click: + and − are swapped on a relay with a built-in diode (type ending -D2), which only works with + on 14. Or the module is not giving 12 V.','A pole that does not change over, or beeps both ways: that relay goes back.'],
+     c:'K1 will switch all three rotors between Slow and Fast, K2 will stop them.'},
+    {t:'Rotor: does it turn?',cam:'iso',there:[],add:['rotor1'],off:DROP,img:[F_QUICK],ref:'bench-test.md, test 1 · the first test with mains on a rotor',w:'Mains. Plug out before every change.',
+     need:'One rotor with its 6-wire lead, the mains lead, the fuse holder with a T1A fuse, lever connectors, the BrownBox. No amp.',
+     d:['Mains lead, plug out. Brown into the fuse holder. From the other end of the holder into a lever connector, together with the <b>green</b> wire of the rotor.','Blue into a second connector, together with the <b>orange</b> wire.','Green/yellow to the metal frame that carries the motor, under one of its screws or with a crocodile clip. Only if part test 1 showed no connection from the speaker wires to that frame. If it showed one, put green/yellow alone in a connector and ask a technician first.','<b>Red</b> and <b>white</b> together in a third connector: that is the slow speed.','<b>Yellow</b> alone in a connector, <b>violet</b> alone in a connector. They are live too.','Weigh the base board down. The tray must turn a full circle without touching a wire.','BrownBox to 100 V, mains lead into the BrownBox, BrownBox into the wall, switch on. The rotor starts within a few seconds and turns slowly and evenly.','Switch off, plug out, wait until it stops. Move <b>red</b> from white to <b>yellow</b>, and put white alone in its own connector. Plug in: the rotor at its fastest, about seven turns a second.','If the motor label says 117 V, repeat both speeds at 117 V. Read the current on the BrownBox at both speeds and write it down: it sizes the motor fuse later.'],
+     kt:OTHER,k:['Nothing at all: the fuse, the BrownBox switch, green and orange really in their connectors.','It hums but does not turn: plug out. Is the belt on, does the rotor turn freely by hand? A motor that only starts when pushed points to its 1.5 µF capacitor or to stiff bearings.','The fuse blows: stop. No bigger fuse. The unit needs a technician.','It runs fast with red on white: the colours of your unit differ. Note what you find and trust your unit.','It rattles or scrapes: plug out. Tray or counterweight touching, or loose counterweight nuts.'],
+     c:'Do all three rotors.'},
+    {t:'A speed knob',cam:'iso',there:[],add:['rotor1'],img:[F_ROTOR],ref:'bench-test.md, test 4',w:'The lugs of the pot are live in this test. The plastic knob is the only thing you touch.',
+     need:'A B5K pot and a 2.7 kΩ resistor that passed part test 2, a plastic knob, heat-shrink, three wires 30 cm long. The first soldering of the project.',
+     d:['Find the lugs with the meter. The middle lug is the wiper. With the shaft fully clockwise, the end lug that reads about 0 Ω to the middle one is <b>lug 3</b>. The other end is lug 1.','Solder yellow to lug 3, any other colour to the middle lug, and the resistor to lug 1 with a violet wire on its free end. Heat-shrink over every joint and over the whole resistor.','Mount the pot in a hole in a piece of wood or a small plastic box and fit the knob.','Plug out: <b>yellow</b> of the rotor to the yellow wire, <b>violet</b> to the violet wire, <b>red</b> to the wire from the middle lug. White alone.','Plug in and turn the knob: the speed follows it, from one or two turns a second up to about seven.'],
+     c:'If it runs backwards, swap the wires on lugs 1 and 3 and keep the resistor on the violet side.'},
+    {t:'Turning and playing at once',cam:'high',there:['psu','amp'],add:['rotor1'],lay:QL,off:DROP,ref:'bench-test.md, test 3',
+     d:['Run the turning test (8) and the amp test (5) at the same time on one rotor: the motor lead on the BrownBox through its fuse, the audio lead on the amp.','Mains side on the left of the desk, amp on the right, a hand width between them.'],
+     c:'A speaker that turns while it plays. Everything else in this project is three of these in a box, with knobs. And every electric part has now worked on its own.'}
+  ];
+
+  const modC=[
+    {t:'Rear panel: plate, earth stud, switch, inlet',cam:'back',there:[8],add:[['mains'],['ventPlate']],off:[0,0,-140],tags:[['mains','mains plate'],['ventPlate','vent plate']],ref:'Module C · fit-out.md part 1',
+     need:'Rear panel (8) with its cut-outs, stained and varnished, the mains plate (metal, about 132 × 64), a fused IEC C14 inlet, a 2-pole rocker switch for 250 V AC and 6 A or more, the vent plate and its mesh, an M4 × 16 countersunk screw with two nuts and two star washers, four 3.5 × 16 screws.',
      d:['Cut the mains plate for the switch and the inlet, to the sizes on their data sheets. Both snap or screw into thin metal: that is why they sit on a plate and not in the 19 mm wood.','<b>Earth stud.</b> Drill 4.5 in a free corner of the plate and countersink it on the outside. Scrape the paint or anodising off around the hole on the inside. Screw in, star washer, first nut, tight. This nut is never undone again.','Fit switch and inlet.','Screw the plate over its cut-out on the outside of the rear panel with four 3.5 × 16 screws.','Fit the vent plate with its mesh, and the foam gasket round the inside of the panel.'],
      c:'The mains plate ends up behind the supply, the vent plate behind the amp.'},
     {t:'Rear panel: wiring and plug XM',cam:'iso',there:[8,'mains','ventPlate'],add:['leadXM'],tags:[['leadXM','lead with plug XM']],img:[F_MAINS],ref:'Module C · fit-out.md part 1',
      need:'Brown, blue and green/yellow wire, six fully insulated push-on terminals for the tabs of inlet and switch (usually 6.3 mm), four M4 ring terminals, a 3-position socket housing, a P-clip.',
-     d:['Inlet <b>L</b> to the switch, first pole in. Brown. On a fused inlet the fuse is already in the live side.','Inlet <b>N</b> to the switch, second pole in. Blue.','Switch, first pole out: a brown wire 450 long. Second pole out: a blue wire 450 long.','Inlet <b>earth</b> to the earth stud with a ring terminal. Green/yellow, as short as it will go.','From the stud: a green/yellow wire 450 long. If the vent plate is metal, one more from the stud to a ring terminal under one of its screws.','On the stud: the ring terminals, a star washer, the second nut.','Plug <b>XM</b> on the three long wires, socket contacts: <b>1 brown, 2 blue, 3 green/yellow</b>.','Sleeve the three together and hold them to the inside of the panel with a P-clip, 60 from the plate.','Fuse <b>F1</b> in the inlet: T4A, time-lag, 250 V. If it blows at switch-on with nothing wrong, fit T6.3A. Nothing bigger.'],
-     kt:'With the meter, nothing plugged in',k:['Earth pin of the inlet to the mains plate, the stud, XM 3 and the vent plate: beep, under 0.5 Ω.','L pin to XM 1, switch on: beep. N pin to XM 2, switch on: beep.','The same two with the switch off: silence.','L pin to N pin, and L pin to earth pin, switch on: silence.']},
+     d:['Use the tabs you marked in part test 3. Inlet <b>L</b> to the switch, first pole in. Brown. On a fused inlet the fuse is already in the live side.','Inlet <b>N</b> to the switch, second pole in. Blue.','Switch, first pole out: a brown wire 450 long. Second pole out: a blue wire 450 long.','Inlet <b>earth</b> to the earth stud with a ring terminal. Green/yellow, as short as it will go.','From the stud: a green/yellow wire 450 long. If the vent plate is metal, one more from the stud to a ring terminal under one of its screws.','On the stud: the ring terminals, a star washer, the second nut.','Plug <b>XM</b> on the three long wires, socket contacts: <b>1 brown, 2 blue, 3 green/yellow</b>.','Sleeve the three together and hold them to the inside of the panel with a P-clip, 60 from the plate.','Fuse <b>F1</b> in the inlet: T4A, time-lag, 250 V. If it blows at switch-on with nothing wrong, fit T6.3A. Nothing bigger.'],
+     c:'Brown and blue only ever go through the switch. Green/yellow goes straight from the inlet to the stud and is never switched.'},
+    {t:'Rear panel: meter checks',cam:'back',there:RP,add:[],tags:[['mains','inlet · switch'],['leadXM','XM','s']],ref:'Module C · fit-out.md part 1',
+     d:['Nothing plugged in. Every line below, before this panel ever meets the board.','Then leave the switch off and put the panel aside. The board needs it at its stage 2.'],
+     kt:'With the meter, nothing plugged in',k:['Earth pin of the inlet to the mains plate, the stud, XM 3 and the vent plate: beep, under 0.5 Ω.','L pin to XM 1, switch on: beep. N pin to XM 2, switch on: beep.','The same two with the switch off: silence.','L pin to N pin, and L pin to earth pin, switch on: silence.'],
+     c:'The rear panel is done.'}
+  ];
+
+  const modD=[
+    {t:'Rotors: plug X on the 6-wire lead',cam:'iso',there:[],add:['rotor1'],off:DROP,img:[F_ROTOR],ref:'Module D · fit-out.md part 4 · one rotor at a time',
+     need:'For each rotor: a 9-position <b>pin</b> housing, pin contacts, green/yellow wire, an M4 ring terminal, a star washer, cable ties.',
+     d:['Crimp a pin contact to each of the six wires and push them into the 9-position housing: <b>1 green, 2 orange, 3 yellow, 4 white, 5 red, 6 violet.</b> Compare each with the list before it clicks in.','<b>The earth wire.</b> Only if part test 1 of this rotor showed no connection between either speaker wire and the metal frame of the motor. Cut green/yellow to the length of the lead. Ring terminal under a screw that is already in the motor frame, star washer between ring and metal. Pin contact on the other end, into position <b>9</b>. Tie it to the lead every 80.','If the meter did show a connection: no earth wire on this rotor for now, a note on its tape, and a question for the technician.','Positions 7 and 8 stay empty.'],
+     c:'Leave the brackets that carry the axle as they are. They are not earthed: the sound passes through that axle.'},
+    {t:'Rotors: plug A, labels and meter checks',cam:'iso',there:['rotor1'],add:[['rotor2'],['rotor3']],off:DROP,tags:[['rotor1','rotor 1'],['rotor2','rotor 2'],['rotor3','rotor 3']],ref:'Module D · fit-out.md part 4',
+     need:'For each rotor: a 2-position <b>pin</b> housing, pin contacts, labels, the meter.',
+     d:['<b>The 2-wire lead.</b> Pin contacts into the 2-position housing: <b>1 white, 2 black.</b>','Label both plugs with the number of the rotor.','Then the three lines below, and the same again for the other two rotors.'],
+     k:['Plug pin 9 to the motor frame: beep.','Pin 9 to pins 1 to 6: silence. Pin 9 to either speaker pin: silence.','The two speaker pins: 6 to 8 Ω.'],
+     c:'All three rotors end in a plug X and a plug A, and no plug fits the wrong socket.'}
+  ];
+
+  const modA=[
     {t:'Board: mark out and drill',cam:'tb',there:[19],add:[],img:[['electronics-board','Where everything goes on the board']],ref:'Module A · fit-out.md part 2',
      need:'The electronics board (19), every part that goes on it, a pencil, drill, countersink.',
      d:['The drawing shows the board from above as you see it standing behind the head: <b>rear edge towards you, supply on the left, amp on the right.</b> Sizes run from the left end and from the rear edge.','<b>Nothing may stick out under this board: it slides.</b> Machine screws with countersunk heads come up from below, flush, and the nuts are on top.','Amp: four holes 3.2, at 483 and 587 from the left end, 34 and 176 from the rear edge. Check against the amp itself (104.1 × 142.2 between centres).','Supply: four holes 4.5, taken from the part: rub a pencil over paper held on its underside and use that as a template. Its place: 87.5 from the left end, 82.5 from the rear edge.','Relay sockets and the 12 V module: two holes 3.2 each, from the part.','Set the real parts on their marks and look before drilling: every terminal reachable with a screwdriver, the amp fan free, 20 clear around the vents of the supply.','Drill, countersink the underside until each head sits just below the surface, and run a straight edge over the underside.'],
      c:'Mains at the supply end, relays and 12 V in the middle, audio at the amp end. Keep it that way.'},
-    {t:'Board: mount the parts',cam:'tb',there:[19],add:['psu','amp','k1','k2','12v'],off:[0,130,0],tags:[['psu','27 V supply'],['amp','amp'],['k1','K1'],['k2','K2'],['12v','12 V module']],ref:'Module A · fit-out.md part 2',
+    {t:'Board: mount the parts',cam:'tb',there:[19],add:[['psu'],['amp'],['k1','k2'],['12v']],off:[0,130,0],tags:[['psu','27 V supply'],['amp','amp'],['k1','K1'],['k2','K2'],['12v','12 V module']],ref:'Module A · fit-out.md part 2',
      need:'M3 × 25 countersunk screws with 10 mm spacers, nylon washers and self-locking nuts (amp, 4). M4 × 12 countersunk (supply, 4). M3 × 16 countersunk with washers and self-locking nuts (relay sockets and module, 6), and 5 mm nylon spacers under the module.',
      d:['<b>Supply:</b> M4 × 12 from below into its own threads. No longer: a screw that enters more than 5 touches what is inside. Terminals towards the mains end.','<b>Amp:</b> M3 × 25 from below, a 10 mm spacer, the amp, a nylon washer, a self-locking nut. Heatsink fins towards the rear, RCA jacks towards the middle.','<b>Relay sockets:</b> M3 × 16 from below, washer and self-locking nut. Turn both so the coil terminals (13, 14) are on the amp side. K1 is the 4-pole one.','<b>12 V module:</b> M3 × 16 from below, 5 mm nylon spacers, nuts.','Leave the relays out of their sockets for now.','Lever connectors, fuse holders, P-clips and tie mounts go on as the wiring reaches them, with 3 × 8 pan-head wood screws from above. 8 is the longest that does not come through 9 mm.'],
      c:'Run a straight edge over the underside again: nothing stands proud.'},
@@ -1572,14 +1630,14 @@ const ASM = (()=>{
      kt:'With the meter, unplugged',k:['XM 3 to the metal case of the supply: beep.','XM 1 to XM 2: silence.']},
     {t:'Stage 2: first power, and 27.0 V',cam:'high',there:[...B1,...RP],add:['psu'],tags:[['psu','+V · −V'],[8,'rear panel']],ref:'Module A · fit-out.md part 2',
      w:'First mains on the board. Hands off while it is plugged in.',need:'The finished rear panel, a mains cable, the BrownBox, the meter, the insulated screwdriver.',
-     d:['Plug the rear panel (module C) into XM, and a mains cable into the inlet, through the BrownBox.','Switch on. Measure across <b>+V</b> and <b>−V</b>: set the trimmer to 27.0 V or just under.','Switch off, pull the mains cable, wait a minute.'],
+     d:['Plug the rear panel (module C) into XM, and a mains cable into the inlet, through the BrownBox.','Switch on. Measure across <b>+V</b> and <b>−V</b>: still 27.0 V or just under, as set in part test 4. Trim it if not.','Switch off, pull the mains cable, wait a minute.'],
      c:'From here on, that is what "power off" means: switch off, cable out, one minute.'},
     {t:'Stage 3: the amp',cam:'tb',there:B1,add:['amp'],tags:[['amp','VCC · GND'],['psu','+V · −V']],ref:'Module A · fit-out.md part 2',need:'Red and black 1.5 mm² wire, ferrules.',
      d:['Red from <b>+V</b> to the amp power terminal <b>VCC</b>.','Black from <b>−V</b> to <b>GND</b>.','Read the print on both ends twice: the amp does not survive these two swapped.','Power on: the amp light and its fan. Power off.'],
      c:'Light and fan, and nothing warm.'},
     {t:'Stage 4: 12 V',cam:'tb',there:B1,add:['12v','f12'],tags:[['12v','12 V module'],['f12','1 A fuse']],img:[F_LOW],ref:'Module A · fit-out.md part 2',
      need:'The 12 V step-down module, a closed in-line fuse holder with a 1 A fuse, thin red and black wire.',
-     d:['From a second <b>+V</b> terminal, through the fuse holder with the <b>1 A fuse</b>, to <b>IN+</b> of the module. From a second <b>−V</b> to <b>IN−</b>.','Nothing on the output. Power on.','Turn the trimmer of the module until the output reads <b>12.0 V</b>. They are delivered set to anything. Power off.','If the input capacitor of the module is marked less than 35 V, do not use the module.'],
+     d:['From a second <b>+V</b> terminal, through the fuse holder with the <b>1 A fuse</b>, to <b>IN+</b> of the module. From a second <b>−V</b> to <b>IN−</b>.','Nothing on the output. Power on.','The output still reads <b>12.0 V</b>, as set in part test 6. Trim it if not. Power off.'],
      c:'12.0 V at the output before a relay is connected.'},
     {t:'Stage 5: relay coils and plug XC',cam:'tb',there:B4,add:['k1','k2','pXC'],tags:[['k1','K1'],['k2','K2'],['pXC','XC']],img:[F_LOW],ref:'Module A · fit-out.md part 2',
      need:'Relays K1 and K2, the board half of plug XC, thin wire, and two 1N4007 diodes if the relays have none built in.',
@@ -1589,14 +1647,14 @@ const ASM = (()=>{
      w:'From this stage on the relay sockets carry mains.',need:'A closed in-line fuse holder with a T1A fuse, two 5-way lever connectors, brown, blue, green and orange wire.',
      d:['Junction L, through the fuse holder (<b>fuse F2</b>, T1A to start), to K2 terminal <b>9</b>. Brown.','Junction N to K2 terminal <b>12</b>. Blue.','K2 terminal <b>1</b> to a 5-way lever connector: <b>motor bus A</b>. Green.','K2 terminal <b>4</b> to another: <b>motor bus B</b>. Orange.','At rest K2 joins 9 to 1 and 12 to 4, so the motors run. When the Stop toggle pulls it in, both wires to the motors are cut.'],
      c:'Building without the Stop relay? F2 goes straight to bus A and junction N straight to bus B.'},
-    {t:'Stage 7: the rotor plugs X1, X2, X3',cam:'tb',there:B6,add:['pX1','pX2','pX3'],tags:[['pX1','X1'],['pX2','X2'],['pX3','X3'],['k1','K1'],['bus','bus A · B']],img:[F_ROTOR],ref:'Module A · fit-out.md part 2',
+    {t:'Stage 7: the rotor plugs X1, X2, X3',cam:'tb',there:B6,add:[['pX1'],['pX2'],['pX3']],tags:[['pX1','X1'],['pX2','X2'],['pX3','X3'],['k1','K1'],['bus','bus A · B']],img:[F_ROTOR],ref:'Module A · fit-out.md part 2',
      need:'Three 9-position socket housings, socket contacts, and for each plug seven wires about 400 long: green, orange, yellow, white, red, violet, green/yellow.',
      d:['For each plug, a 9-position <b>socket</b> housing on seven wires, clipped to the board near the rear edge.','Pin <b>1</b> green: motor bus A. Pin <b>2</b> orange: motor bus B.','Pin <b>3</b> yellow: to plug XP. Pin 1 there for X1, pin 4 for X2, pin 7 for X3.','Pin <b>4</b> white: to K1. Terminal 1 for X1, 2 for X2, 3 for X3.','Pin <b>5</b> red: to K1. Terminal 9 for X1, 10 for X2, 11 for X3.','Pin <b>6</b> violet: to plug XP. Pin 3 there for X1, pin 6 for X2, pin 9 for X3.','Pin <b>9</b> green/yellow: earth junction. Pins 7 and 8 stay empty.','The yellow and violet wires stay loose at their far end until the next stage.'],
      c:'The speed wires of one rotor never touch those of another.'},
     {t:'Stage 8: plug XP',cam:'tb',there:B7,add:['pXP'],tags:[['pXP','XP'],['k1','K1']],img:[F_ROTOR],ref:'Module A · fit-out.md part 2',need:'A 12-position socket housing, three grey wires, one green/yellow.',
      d:['The yellow and violet wires of stage 7 end in this plug.','Speed 1: pin <b>1</b> yellow from X1 pin 3, pin <b>2</b> grey from K1 terminal <b>5</b>, pin <b>3</b> violet from X1 pin 6.','Speed 2: pin <b>4</b> yellow from X2 pin 3, pin <b>5</b> grey from K1 terminal <b>6</b>, pin <b>6</b> violet from X2 pin 6.','Speed 3: pin <b>7</b> yellow from X3 pin 3, pin <b>8</b> grey from K1 terminal <b>7</b>, pin <b>9</b> violet from X3 pin 6.','Pin <b>12</b> green/yellow: earth junction. Pins 10 and 11 stay empty.','The fourth pole of K1 (terminals 4, 8, 12) is spare.'],
      c:'Each rotor has its own little circuit, and they share nothing but the body of the relay.'},
-    {t:'Stage 9: audio',cam:'tb',there:B8,add:['pA1','pA2','pA3','yrca'],tags:[['pA1','A1'],['pA2','A2'],['pA3','A3'],['yrca','Y-adaptors']],ref:'Module A · fit-out.md part 2',
+    {t:'Stage 9: audio',cam:'tb',there:B8,add:[['pA1'],['pA2'],['pA3'],['yrca']],tags:[['pA1','A1'],['pA2','A2'],['pA3','A3'],['yrca','Y-adaptors']],ref:'Module A · fit-out.md part 2',
      need:'Three 2-position socket housings, red/black twin wire, two RCA Y-adaptors (one plug to two sockets, on short cables), two short RCA leads.',
      d:['For each of A1, A2, A3: a 2-position socket housing on 250 of twin wire to the amp outputs. A1 to <b>OUT1</b>, A2 to <b>OUT2</b>, A3 to <b>OUT3</b>. Red to +, black to −, pin 1 red.','One input has to feed three channels. Y-adaptor 1 into input <b>CH1</b>, Y-adaptor 2 into <b>CH2</b>.','A short RCA lead from a socket of adaptor 1 to a socket of adaptor 2.','A second short lead from the other socket of adaptor 2 into <b>CH3</b>.','The socket left free on adaptor 1 takes the lead from the volume knob. Keep the space between the amp and the relays free for them.'],
      c:'Never join two speaker outputs, and never connect one to 0 V or to earth.'},
@@ -1606,10 +1664,13 @@ const ASM = (()=>{
     {t:'Board: meter checks',cam:'tb',there:BRD,add:PL,tags:PT,ref:'Module A · fit-out.md part 2',
      d:['Power off and unplugged. Every line below, before the board meets the other modules.'],
      k:['XM 3 to the supply case, to pin 9 of X1, X2 and X3, and to XP 12: beep.','XM 1 to pin 1 of X1, X2 and X3: beep (through F2 and K2 at rest). XM 2 to pin 2 of the same three: beep.','X1 pin 5 to X1 pin 4: beep (K1 at rest: slow).','X1 pin 5 to XP 2: silence at rest, beep while you press the armature or test button of K1.','X1 pin 3 to XP 1, and X1 pin 6 to XP 3: beep, each. The same for X2 with XP 4, 5, 6 and for X3 with XP 7, 8, 9.','X1 pin 5 to X2 pin 5 and to X3 pin 5: silence.','Any of pins 1 to 6 of X1, X2, X3 to supply −V, amp GND and XC 3: silence. Mains and low voltage are separate.','OUT1+ to OUT1−, to amp GND and to earth: silence.'],
-     c:'The board is done.'},
+     c:'The electronics board is done.'}
+  ];
+
+  const modB=[
     {t:'Control plate: drill',cam:'iso',there:[],add:['plate'],img:[['control-plate','Control plate: the eight holes']],ref:'Module B · fit-out.md part 3',
      need:'Aluminium sheet 320 × 80 × 2, masking tape, a centre punch, a 3 mm bit, a step bit, a file.',
-     d:['Stick masking tape over the plate and mark it out on the tape: the centre line 40 from an edge, then eight centres 34 apart, the first 41 from the end.','Centre punch, drill 3 at every mark, then open each hole with the step bit to the thread of its part plus half a millimetre. Typical: 11 for a plastic jack, 10 for a 24 mm pot, 7.5 for a 16 mm pot, 6.5 for a mini toggle. Take it from the part.','Corner holes 4, 8 in from each edge. Earth hole 3.2 near one end, outside the slot area.','Pots have a small tab that stops them turning. Break it off with pliers, or drill a 3 mm hole for it.','File the burrs. Legends, if you want them, go on now.'],
+     d:['Stick masking tape over the plate and mark it out on the tape: the centre line 40 from an edge, then eight centres 34 apart, the first 41 from the end.','Centre punch, drill 3 at every mark, then open each hole with the step bit to the thread of its part plus half a millimetre. Typical: 11 for a plastic jack, 10 for a 24 mm pot, 7.5 for a 16 mm pot, 6.5 for a mini toggle. Take it from the part.','Corner holes 4, 8 in from each edge. Before you drill them, hold the plate behind the slot of the base front: they must land on the four pilot holes of woodwork step 2. Earth hole 3.2 near one end, outside the slot area.','Pots have a small tab that stops them turning. Break it off with pliers, or drill a 3 mm hole for it.','File the burrs. Legends, if you want them, go on now.'],
      c:'All eight holes sit on the centre line, inside the 290 × 50 slot of the base front.'},
     {t:'Control plate: the eight parts and the earth',cam:'iso',there:['plate'],add:['ctl'],off:[0,0,90],ref:'Module B · fit-out.md part 3',
      need:'A mono and a stereo 6.35 mm jack of the <b>insulated</b> kind (plastic body and nut), the A50K pot, three B5K pots, two toggles, an M3 × 8 screw with nut and star washer, a ring terminal, 900 of green/yellow wire.',
@@ -1621,110 +1682,138 @@ const ASM = (()=>{
      d:['Find lug 3 of each pot with the meter: with the shaft fully clockwise, it is the end lug that reads about 0 Ω to the middle lug.','Solder 900 of <b>yellow</b> to lug 3, 900 of <b>grey</b> to the middle lug, and a <b>2.7 kΩ</b> resistor to lug 1 with 900 of <b>violet</b> on its other end.','Heat-shrink over each of the three lugs and over the whole resistor and both its joints.','Bring the nine wires and the earth wire together into one loom, in spiral wrap or sleeving, and label it MAINS.','Plug <b>XP</b>, pin contacts. Speed 1: pins 1 yellow, 2 grey, 3 violet. Speed 2: 4, 5, 6. Speed 3: 7, 8, 9. Earth: 12.'],
      c:'You are looking at the back of the plate: Speed 1 is the third from the right.'},
     {t:'Control plate: toggles and footswitch jack',cam:'back',there:CP,add:[],img:[F_LOW],ref:'Module B · fit-out.md part 3',need:'A 4-core cable 900 long, two 0.1 µF capacitors, the plate half of plug XC.',
-     d:['XC pin <b>1</b>, line A, fast: one lug of the Slow/Fast toggle, and on to the <b>tip</b> lug of the footswitch jack.','XC pin <b>2</b>, line B, stop: one lug of the Stop toggle, and on to the <b>ring</b> lug of the jack.','XC pin <b>3</b>, 0 V: the other lug of both toggles, and the <b>sleeve</b> lug of the jack.','XC pin <b>4</b>, +12 V, spare: cut short and insulated with heat-shrink.','Find the lugs of the jack with the meter and a plug pushed in. Write down which colour of your cable is which line.','Solder a 0.1 µF capacitor from tip to sleeve and another from ring to sleeve, on the jack.'],
+     d:['XC pin <b>1</b>, line A, fast: one lug of the Slow/Fast toggle, and on to the <b>tip</b> lug of the footswitch jack.','XC pin <b>2</b>, line B, stop: one lug of the Stop toggle, and on to the <b>ring</b> lug of the jack.','XC pin <b>3</b>, 0 V: the other lug of both toggles, and the <b>sleeve</b> lug of the jack.','XC pin <b>4</b>, +12 V, spare: cut short and insulated with heat-shrink.','The lugs of the jack are the ones you marked T, R and S in part test 2. Write down which colour of your cable is which line.','Solder a 0.1 µF capacitor from tip to sleeve and another from ring to sleeve, on the jack.'],
      c:'A closed toggle pulls its relay in, and so does the footswitch. For the footswitch to do the work, leave the toggles on Slow and on Run.'},
     {t:'Control plate: input and volume',cam:'back',there:CP,add:[],ref:'Module B · fit-out.md part 3',need:'The RCA cable, two short wires, heat-shrink.',
      d:['Cut the RCA cable so that one plug keeps 1 m of cable. Strip 20 of the outer sheath, twist the screen into one wire, strip 4 of the core.','Volume pot, lugs found as before: <b>core to the middle lug, screen to lug 1.</b>','Input jack: <b>tip to lug 3</b> of the volume pot, <b>sleeve to lug 1</b>, with two short wires twisted together.','Heat-shrink where screen and core part, so no stray strand can touch.'],
      c:'The screen touches the plate nowhere: that is what the insulated jacks are for.'},
     {t:'Control plate: meter checks',cam:'iso',there:CP,add:[],ref:'Module B · fit-out.md part 3',
      d:['Every line below. Then fit the knobs: plastic ones, grub screws tight.'],
-     k:['Earth wire end (XP 12) to the plate: beep.','Every pin 1 to 9 of XP to the plate: silence.','Sleeve lug of each jack to the plate: silence.','XP 1 to XP 3: about 7.7 kΩ (5 k + 2.7 k).','XP 2 to XP 1: falls to about 0 as Speed 1 turns clockwise.','XC 1 to XC 3: beep only with Slow/Fast on Fast.','XC 2 to XC 3: beep only with Stop on Stop.','RCA plug tip to its shell: about 0 with Volume fully down, rising smoothly to about 50 kΩ at full, with nothing in the Input jack.']},
-    {t:'Rotors: new plugs and an earth wire',cam:'iso',there:[],add:['rotor1'],img:[F_ROTOR],ref:'Module D · fit-out.md part 4 · one rotor at a time',
-     need:'For each rotor: a 9-position and a 2-position <b>pin</b> housing, pin contacts, green/yellow wire, an M4 ring terminal, a star washer, cable ties.',
-     d:['<b>The 6-wire lead.</b> Crimp a pin contact to each wire and push them into the 9-position housing: <b>1 green, 2 orange, 3 yellow, 4 white, 5 red, 6 violet.</b> Compare each with the list before it clicks in.','<b>The earth wire.</b> Only if test 0 of this rotor showed no connection between either speaker wire and the metal frame of the motor. Cut green/yellow to the length of the lead. Ring terminal under a screw that is already in the motor frame, star washer between ring and metal. Pin contact on the other end, into position <b>9</b>. Tie it to the lead every 80.','If the meter did show a connection: no earth wire on this rotor for now, a note on its tape, and a question for the technician.','<b>The 2-wire lead.</b> Pin contacts into the 2-position housing: <b>1 white, 2 black.</b>','Label both plugs with the number of the rotor.'],
-     k:['Plug pin 9 to the motor frame: beep.','Pin 9 to pins 1 to 6: silence. Pin 9 to either speaker pin: silence.','The two speaker pins: 6 to 8 Ω.'],
-     c:'Leave the brackets that carry the axle as they are. They are not earthed: the sound passes through that axle.'}
+     k:['Earth wire end (XP 12) to the plate: beep.','Every pin 1 to 9 of XP to the plate: silence.','Sleeve lug of each jack to the plate: silence.','XP 1 to XP 3: about 7.7 kΩ (5 k + 2.7 k).','XP 2 to XP 1: falls to about 0 as Speed 1 turns clockwise.','XC 1 to XC 3: beep only with Slow/Fast on Fast.','XC 2 to XC 3: beep only with Stop on Stop.','RCA plug tip to its shell: about 0 with Volume fully down, rising smoothly to about 50 kΩ at full, with nothing in the Input jack.']}
   ];
-  mod.forEach(st=>{st.ch='mod';});
 
   const rig=[
-    {t:'Lay it out',cam:'high',there:[...BRD,...RP],add:[...CP,...ROT],lay:DESK,tags:[['rotor1','rotor 1'],['rotor2','rotor 2'],['rotor3','rotor 3'],['plate','control plate'],[8,'rear panel'],[19,'board']],ref:'docs/bench-test.md, stage 2 · when modules A, B, C and D have each passed their own checks',
+    {t:'Lay it out',cam:'high',there:[...BRD,...RP],add:[[...CP],['rotor1'],['rotor2'],['rotor3']],off:DROP,lay:DESK,tags:[['rotor1','rotor 1'],['rotor2','rotor 2'],['rotor3','rotor 3'],['plate','control plate'],[8,'rear panel'],[19,'board']],ref:'docs/bench-test.md, stage 2 · when the rear panel, the rotors, the board and the control plate have each passed their own checks',
      w:'The backs of the speed knobs are at mains potential: turn knobs only by the knob. Switch off and pull the mains plug before every change of plugs.',
      d:['Electronics board in the middle of the desk.','Rear panel standing at its rear edge, held by a clamp or between two books, mains inlet facing away from the board. Its plug XM into the board.','Control plate standing at the front edge, in a saw cut in a piece of wood or clamped to a block, knobs facing outwards.','Its three leads to the board: XP, XC, and the RCA plug into the free socket of the Y-adaptors.','Rotors in a row where their leads reach the board, each weighed down, each with room for its tray. <b>Not plugged in yet.</b>','The rotors plug straight into the board here, without the fixed cables of the case.'],
      c:'It lies as it will sit in the head, only flat on the desk.'},
     {t:'Checks 1 to 5: earth, power, relays',cam:'high',there:RIG,add:['k1','k2'],lay:DESK,tags:[['k1','K1'],['k2','K2']],
      d:['<b>1.</b> No rotor plugged in, volume at zero. Meter: from the earth pin of the mains inlet to the supply case, to the control plate, and to pin 9 of sockets X1, X2 and X3. Less than 0.5 Ω each.','<b>2.</b> Power on: the supply light, the amp light, the amp fan. No relay clicks.','<b>3.</b> Slow / Fast toggle up and down: relay K1 clicks each time.','<b>4.</b> Stop toggle up and down: relay K2 clicks each time.','<b>5.</b> Footswitch in, press each button: one works K1, the other K2. If they are the wrong way round, swap the two wires on the footswitch jack.'],
      kt:OTHER,k:['No relay click: 12 V at the output of the module, the fuse in its feed, plug XC.'],c:'All five pass before a rotor is plugged in.'},
-    {t:'Checks 6 to 10: the motors',cam:'high',there:RIG,add:ROT,lay:DESK,tags:[['rotor1','rotor 1 · X1'],['rotor2','rotor 2 · X2'],['rotor3','rotor 3 · X3']],w:'Power off and mains plug out before every change of plugs.',
+    {t:'Checks 6 to 10: the motors',cam:'high',there:RIG,add:[['rotor1'],['rotor2'],['rotor3']],lay:DESK,tags:[['rotor1','rotor 1 · X1'],['rotor2','rotor 2 · X2'],['rotor3','rotor 3 · X3']],w:'Power off and mains plug out before every change of plugs.',
      d:['<b>6.</b> Power off. Rotor 1 into X1 only, not into A1. Toggles on Slow and Run. Power on: rotor 1 turns slowly.','<b>7.</b> Slow / Fast to Fast, and turn Speed 1 through its range: the rotor speeds up and follows the knob, clockwise is faster. Speed 2 and Speed 3 do nothing.','<b>8.</b> Stop: the rotor coasts to a halt. Back to Run: it starts again.','<b>9.</b> Power off. Rotor 1 out, rotor 2 into X2, then rotor 3 into X3. Repeat 6 to 8: each rotor answers only to its own knob.','<b>10.</b> Power off. All three X plugs in. Power on, Fast, all knobs at maximum: all three run. Read the BrownBox ammeter and write the current down: the motor fuse F2 should be about twice this.'],
      kt:OTHER,k:['A rotor runs fast on Slow and slow on Fast: its red and white are swapped at the relay socket, or its colours differ from the list.','A knob works backwards: swap the wires on lugs 1 and 3 of that pot. The resistor stays on the violet side.','A knob controls the wrong rotor: two rows of plug XP are swapped.','Two rotors change speed with one knob: speed wires of two rotors are joined somewhere. They must never be.']},
     {t:'Checks 11 to 14: sound, hum, heat',cam:'high',there:RIG,add:['amp','pA1','pA2','pA3'],lay:DESK,tags:[['amp','amp'],['pA1','A1'],['pA3','A3']],
      d:['<b>11.</b> Power off. Rotor 1 into A1 as well. Phone or the F-2B into Input. Power on, volume up slowly: sound from rotor 1 only.','<b>12.</b> The same with A2 and then A3: sound from all three, about equally loud.','<b>13.</b> Everything in, playing quietly. Listen close to each rotor, and with the volume at zero: no hum that changes with the speed knobs, no crackle at a fixed point of the turn.','<b>14.</b> Leave it running for half an hour and feel the supply case and the amp heatsink: warm at most.'],
-     kt:OTHER,k:['No sound from one rotor: swap two audio plugs. If the fault moves with the rotor, it is the rotor (its axle contacts). If it stays with the socket, it is the wiring or that amp channel.','One rotor sounds thin when all three play: its speaker wires are reversed. All three the same way round: white to +.','Hum that is there with the volume at zero: go through the earth and 0 V plan in Modules.','The amp shuts off when loud: too much level or too much bass for the speakers.'],
+     kt:OTHER,k:['No sound from one rotor: swap two audio plugs. If the fault moves with the rotor, it is the rotor (its axle contacts). If it stays with the socket, it is the wiring or that amp channel.','One rotor sounds thin when all three play: its speaker wires are reversed. All three the same way round: white to +.','Hum that is there with the volume at zero: go through the earth and 0 V plan in Plan and shopping.','The amp shuts off when loud: too much level or too much bass for the speakers.'],
      c:'When all fourteen pass, the electronics are done. What is left is routing.'}
   ];
-  rig.forEach(st=>{st.ch='rig';});
 
   const NOTE_CUT='Drawn without the right cheek and the rear panel, so you can see inside.';
   const fitIn=[
-    {t:'Clips under the shelf',v:'under',cam:'iso',there:[3,10],add:['clips'],ref:'fit-out.md part 6 · easiest at woodwork step 4, with the shelf upside down. Later they go in through the rear opening.',need:'Eight screw-on cable clips, 3.5 × 12 screws.',
-     d:['Two rows of clips under the rotor shelf carry the leads of the control plate to the back, clear of everything on the board.','Left and right as seen from behind the head. <b>Row 1</b>, for the XP loom (mains): 40 from the left cheek.','<b>Row 2</b>, for the XC cable and the RCA lead: under the middle of the shelf, 360 from the left cheek.','Four clips in each row, running front to back: the first 60 behind the base front, then every 100.'],
-     c:'The two rows are 320 apart, which keeps the audio lead well away from the mains loom.'},
-    {t:'Pilot holes for the control plate',cam:'back',there:[2,20,21,4],add:CP,off:[0,0,-90],ref:'fit-out.md part 6 · easiest before the shelf goes on (woodwork step 2)',need:'The finished control plate, a 2.5 mm bit with a depth stop, a pencil.',
-     d:['Hold the plate behind the slot in the base front, centred, and mark its four corner holes.','Drill 2.5, <b>10 deep and no deeper</b>: the wood is 19.','Later it is still possible, with a short drill through the rear opening.'],
-     c:'The knobs come through the slot and the plate covers it all round.'},
-    {t:'Fixed cables: make and hang the six leads',cam:'front',there:[...CASE,...MNT],add:FIX,tags:LT,img:[['bay-harness','Cables on the back wall of the bay']],ref:'Module E · fit-out.md part 6',
+    {t:'Fixed cables: make and hang the six leads',cam:'front',there:[...CASE,...MNT],add:[['pclips'],LX,LA],tags:LT,img:[['bay-harness','Cables on the back wall of the bay']],ref:'Module E · fit-out.md part 6',
      need:'Six socket housings (three 9-position, three 2-position), wire as for the plugs of the board, P-clips with 3.5 × 12 screws, cable ties, a string.',
      d:['Six extension leads, each with a <b>socket</b> housing at the top and, later, a <b>pin</b> housing at the bottom.','<b>X1, X2, X3</b>: the seven wires of plug X, same colours, same pins. About 1.5, 1.2 and 1.0 m. They use the slot by the <b>right</b> wall, seen from the front.','<b>A1, A2, A3</b>: red/black twin, pin 1 red. About 1.0, 1.2 and 1.5 m. They use the slot by the <b>left</b> wall.','Rotor 1 is on the left seen from the front, under Speed 1. Lay a string along each route before you cut wire: the lengths depend on your case and on where your motors sit.','Make up each lead on the desk: socket housing on one end, wires tied together every 100, the other end bare for now.','Screw P-clips to the back panel along two lines: the X leads at about 200 above the shelf, the A leads at about 250. Take the heights from your rotors: both lines clear the highest part of the motors by 30 or more, and nothing hangs into the circle a rotor sweeps.','Lay each lead in its clips so that its socket ends on a <b>free tail of 250</b> behind its rotor.'],
      c:'Red: the motor and speed leads, at mains potential. Green: the speaker leads.'},
-    {t:'Fixed cables: down through the slots',cam:'cut',there:[...CUT,...MNT,'pclips'],add:[...LX,...LA],ref:NOTE_CUT,need:'Pin housings and pin contacts for the six leads, P-clips, the meter, labels.',
+    {t:'Fixed cables: down through the slots',cam:'cut',there:[...CUT,...MNT,'pclips'],add:[LX,LA],ref:NOTE_CUT,need:'Pin housings and pin contacts for the six leads, P-clips, the meter, labels.',
      d:['Take the bare ends along the back panel to the corner, down the corner, and through the slot in the shelf. Two clips on the way down.','Through the rear opening, pull the ends down to the bottom of the base. Leave <b>350</b> below the shelf.','Crimp the <b>pin</b> contacts and push them into their housings. X leads as plug X: 1 green, 2 orange, 3 yellow, 4 white, 5 red, 6 violet, 9 green/yellow. A leads: pin 1 red, pin 2 black.','Check each lead end to end with the meter, pin by pin, and that no pin beeps to its neighbour.','Label both ends.'],
      c:'The motor leads come down on the mains side of the board and the speaker leads on the amp side. They never share a slot.'},
     {t:'Control plate in',cam:'cut',there:[...CUT,...MNT,...FIX,'clips'],add:[...CP,...PLEAD],off:[0,0,-70],ref:'fit-out.md part 7 · '+NOTE_CUT,w:'Mains cable nowhere near.',need:'Four 3.5 × 16 pan-head screws, a stubby screwdriver.',
-     d:['Through the rear opening, hold the plate behind its slot, knobs through, and drive the four screws into the pilot holes.','Lay the <b>XP loom</b> in row 1 of the clips under the shelf.','Lay the <b>XC cable</b> and the <b>RCA lead</b> in row 2.','Let the three ends hang at the back.'],
+     d:['No clips under the shelf, or no pilot holes yet? They were woodwork steps 4 and 2. Both still go in through the rear opening: the clips with a stubby screwdriver, the holes with a short 2.5 mm bit, 10 deep and no deeper.','Through the rear opening, hold the plate behind its slot, knobs through, and drive the four screws into the pilot holes.','Lay the <b>XP loom</b> in row 1 of the clips under the shelf.','Lay the <b>XC cable</b> and the <b>RCA lead</b> in row 2.','Let the three ends hang at the back.'],
      c:'Red: the XP loom. Blue: the XC cable. Green: the RCA lead.'},
     {t:'Board in, and every plug',cam:'cut',there:[...CUT,...MNT,...FIX,'clips',...CP,...PLEAD],add:[...BRD,'thumbs'],off:[0,0,-330],ref:'fit-out.md part 7 · '+NOTE_CUT,need:'The finished electronics board, two M5 thumbscrews.',
      d:['Slide the board in under the batten and turn in the two thumbscrews.','Plug in at the board: <b>XP</b>, <b>XC</b>, and the RCA plug into the free Y-adaptor socket.','Then <b>X1 to X3</b> and <b>A1 to A3</b> from the fixed cables.','Each one clicks. Tug each housing, not the wires.'],
      c:'Every plug has only one place it fits.'},
-    {t:'Rotors in',cam:'iso',there:[...CASE,...INSIDE],add:[...ROT,...TAIL,...RET],off:[0,0,300],ref:'fit-out.md part 7',need:'The three rotor units, felt, the three retainers (24), six M5 knobs, reusable ties.',
+    {t:'Rotors in',cam:'iso',there:[...CASE,...INSIDE],add:[['rotor1','tail1','ret1','knobs1'],['rotor2','tail2','ret2','knobs2'],['rotor3','tail3','ret3','knobs3']],off:[0,0,300],ref:'fit-out.md part 7',need:'The three rotor units, felt, the three retainers (24), six M5 knobs, reusable ties.',
      d:['One at a time: felt on the shelf, rear edge of the base board under the catch, the unit pushed back until it stops.','Plug in its X and its A.','Retainer in front, two knobs, hand tight.','Coil the spare length of each rotor lead and hold it to the back panel with a reusable tie, clear of the tray.','Turn each rotor a full circle by hand.'],
      c:'Rotor 1 on the left, under Speed 1. Nothing touches anywhere in the turn.'},
-    {t:'Rear panel on',cam:'back',there:[...CASE,...INSIDE,...ROT,...TAIL,...RET],add:[...RP,'rearScrews'],off:[0,0,-220],ref:'fit-out.md part 7',need:'The rear panel (module C), six M5 screws with cup washers.',
+    {t:'Rear panel on',cam:'back',there:[...CASE,...INSIDE,...ROT,...TAIL,...RET],add:[...RP,'rearScrews'],off:[0,0,-220],ref:'fit-out.md part 7',need:'The finished rear panel, six M5 screws with cup washers.',
      d:['Plug in <b>XM</b>.','Lay its lead in the base, away from the amp.','Fit the panel with its six screws.'],
      c:'The vent plate is behind the amp, the mains inlet behind the supply.'},
     {t:'Earth check, then the technician',cam:'back',there:FULL,add:['mains'],tags:[['mains','earth pin of the inlet']],ref:'fit-out.md part 7',w:'Before the first power. Mains cable still out.',
-     d:['Meter on the beeper, one probe on the earth pin of the mains inlet.','The other probe in turn on everything in the list below. All beep, all under 0.5 Ω.','<b>This is the moment for the technician to look over modules A and C and the earth.</b>'],
+     d:['Meter on the beeper, one probe on the earth pin of the mains inlet.','The other probe in turn on everything in the list below. All beep, all under 0.5 Ω.','<b>This is the moment for the technician to look over the electronics board, the rear panel and the earth.</b>'],
      k:['The mains plate.','The control plate: touch the metal collar of a toggle.','The metal frame of each motor.','The supply case, through the rear vent, or before the panel closes.']},
     {t:'First power in the case',cam:'iso',there:FULL,add:FR,off:[0,70,220],ref:'fit-out.md part 8',need:'Volume at zero, toggles on Slow and Run, the BrownBox set to the motor voltage.',
      d:['Power on. Supply and amp lights through the vent, three rotors turning slowly.','Fast, and each speed knob in turn. Stop, and Run.','Footswitch.','Signal in, volume up slowly. Sound from all three.','Grille frame on. Play for half an hour, then measure the air in the base as docs/power-and-safety.md says.'],
      c:'Anything wrong: the fault lists of the desk rig apply here too.'}
   ];
-  fitIn.forEach(st=>{st.ch='fit';});
 
   const OPEN=FULL.filter(k=>!['rotor2','tail2','ret2','knobs2'].includes(k)&&k!==24);
   const svc=[
-    {t:'A rotor out',cam:'iso',there:[...OPEN,'ret1','ret3'],add:['rotor2','tail2','ret2','knobs2'],off:[0,0,300],ref:'fit-out.md, Service',w:'Mains cable out of the inlet first. Always.',
+    {t:'A rotor out',cam:'iso',there:[...OPEN,'ret1','ret3'],add:['rotor2','tail2','ret2','knobs2'],off:[0,0,300],out:true,ref:'fit-out.md, Service',w:'Mains cable out of the inlet first. Always.',
      d:['Lift off the grille frame.','Undo the two knobs of the retainer of that rotor and take the retainer away.','Free the coiled lead from its tie.','Slide the unit forward about 200. Reach behind it and pull its two plugs: press the latch, pull the housing, never the wires.','Slide the unit out and carry it by its base board.','While it is out: clean the two contacts on the axle, a drop of light oil on the bearings, look at the belt, check the counterweight nuts.'],
      c:'Nothing else is touched, and the other two stay playable: the head runs on any number of rotors.'},
     {t:'A rotor in',cam:'iso',there:[...OPEN,'ret1','ret3'],add:['rotor2','tail2','ret2','knobs2'],off:[0,0,300],ref:'fit-out.md, Service',
      d:['Set the unit on the shelf about 200 short of its place and plug in X and A.','Slide it back until the rear edge of its base board is under the catch and it stops.','Retainer, two knobs, hand tight.','Coil and tie the lead.','Turn the rotor a full circle by hand before the grille frame goes on.'],
      c:'The unit sits between its neighbours and the catch holds its rear edge.'},
-    {t:'The board out',cam:'back',there:FULL.filter(k=>!RP.includes(k)&&k!=='rearScrews'),add:[...BRD,'thumbs'],off:[0,0,-330],ref:'fit-out.md, Service',w:'Mains cable out of the inlet first.',
+    {t:'The board out',cam:'back',there:FULL.filter(k=>!RP.includes(k)&&k!=='rearScrews'),add:[...BRD,'thumbs'],off:[0,0,-330],out:true,ref:'fit-out.md, Service',w:'Mains cable out of the inlet first.',
      d:['Rear panel off: six screws. Lay it flat behind the head and pull <b>XM</b>.','Wait a minute.','Pull XP, XC, the RCA plug, X1 to X3, A1 to A3.','Two thumbscrews out. Slide the board out of the back.','On the bench a rotor plugs straight into the X and A sockets of the board.'],
      c:'Going back in, every plug has only one place it fits.'},
-    {t:'The control plate out',cam:'cut',there:[...CUT,...MNT,...FIX,'clips',...ROT,...TAIL,...RET],add:[...CP,...PLEAD],off:[0,0,-70],ref:'fit-out.md, Service · '+NOTE_CUT,
+    {t:'The control plate out',cam:'cut',there:[...CUT,...MNT,...FIX,'clips',...ROT,...TAIL,...RET],add:[...CP,...PLEAD],off:[0,0,-110],out:true,ref:'fit-out.md, Service · '+NOTE_CUT,
      d:['Board out first.','Lift the three leads out of their clips under the shelf.','Undo the four screws and bring the plate out through the back.'],
      c:'The pilot holes are in 19 mm wood: do not overtighten when the plate goes back.'}
   ];
-  svc.forEach(st=>{st.ch='svc';});
-  return [...wood,...quick,...mod,...rig,...fitIn,...svc];
+  const chap=(c,a)=>{a.forEach(x=>{x.ch=c;}); return a;};
+  return [...chap('plan',plan),...chap('test',test),...wood,...chap('c',modC),...chap('d',modD),...chap('a',modA),...chap('b',modB),...chap('rig',rig),...chap('fit',fitIn),...chap('svc',svc)];
 })();
 /** How the work lies for each v: the head upright, upside down, on its back, or on its right cheek. */
 const ASM_ROT={front:[0,0,0],under:[PI,0,0],flat:[-PI/2,0,0],side:[0,0,-PI/2]};
 /** Where to look from. tb looks down on the electronics board with its rear edge towards you, as its drawing does; cut looks in from the right, where a step leaves the right cheek out. */
 const ASM_CAM={iso:[0.48,0.3,0.83],back:[-0.5,0.32,-0.8],high:[0.4,0.62,0.68],front:[0.1,0.2,0.97],tb:[0.02,0.8,-0.6],cut:[0.9,0.27,-0.34]};
-const CHAP={wood:'Woodwork',quick:'Quick tests',mod:'Modules',rig:'Desk rig',fit:'Into the case',svc:'Service'};
-/** The steps are numbered inside each chapter; a step marked x is a page without a number. The list in the card jumps to any of them. */
+/** The ten modules, in building order: name, and what is true when the module is done. */
+const CHAP={
+  plan:['Plan and shopping','You know the route, the tools are on the desk, and the wire and plugs are ordered.'],
+  test:['Part tests','Every electric part has worked on its own, loose on the desk, before anything is mounted.'],
+  wood:['Woodwork','The case stands, stained and varnished, and its three removable parts fit.'],
+  c:['Rear panel','The panel passes its meter checks and ends in plug XM.'],
+  d:['Rotor plugs','Each rotor ends in a plug X and a plug A and passes its meter checks.'],
+  a:['Electronics board','The board is wired, labelled, and passes its meter checks.'],
+  b:['Control plate','The plate passes its meter checks and ends in three leads.'],
+  rig:['Desk rig','All fourteen checks pass with the modules plugged together on the desk.'],
+  fit:['Into the case','Everything is in the case, the earth is checked, and it plays.'],
+  svc:['Service','You know how each module comes out again and goes back.']
+};
+const CHK=Object.keys(CHAP);
+/** The steps are numbered inside each module; a step marked x is a page without a number. */
 {
   const of={}, n={};
   for(const st of ASM) if(!st.x) of[st.ch]=(of[st.ch]||0)+1;
-  for(const st of ASM){st.of=of[st.ch]; st.num=st.x?0:(n[st.ch]=(n[st.ch]||0)+1);}
-  $('asm-go').innerHTML=Object.keys(CHAP).map(c=>`<optgroup label="${CHAP[c]}">`+ASM.map((st,i)=>st.ch===c?`<option value="${i}">${st.num?st.num+'. ':''}${st.t}</option>`:'').join('')+'</optgroup>').join('');
+  for(const st of ASM){st.of=of[st.ch]; st.num=st.x?0:(n[st.ch]=(n[st.ch]||0)+1); st.id=st.ch+'/'+st.t;}
+}
+/** Steps ticked as done are kept in this browser, so the lists show how far the build is. */
+const DONE_KEY='ra200r-build-done';
+let asmDone=new Set();
+try{asmDone=new Set(JSON.parse(localStorage.getItem(DONE_KEY)||'[]'));}catch(e){}
+const saveDone=()=>{try{localStorage.setItem(DONE_KEY,JSON.stringify([...asmDone]));}catch(e){}};
+/** The two lists of the card: the modules with how many of their steps are done, and the steps of the module on show. */
+function asmLists(){
+  const cur=ASM[asmNow].ch;
+  $('asm-ch').innerHTML=CHK.map((c,i)=>{
+    const all=ASM.filter(st=>st.ch===c), d=all.filter(st=>asmDone.has(st.id)).length;
+    return `<option value="${c}">${d===all.length?'✓ ':''}${i+1} · ${CHAP[c][0]}${d&&d<all.length?` · ${d} of ${all.length} done`:''}</option>`;
+  }).join('');
+  $('asm-ch').value=cur;
+  $('asm-go').innerHTML=ASM.map((st,i)=>st.ch===cur?`<option value="${i}">${asmDone.has(st.id)?'✓ ':''}${st.num?st.num+'. ':''}${st.t}</option>`:'').join('');
+  $('asm-go').value=asmNow;
+  $('asm-done').checked=asmDone.has(ASM[asmNow].id);
 }
 const asmG=new THREE.Group(); scene.add(asmG);
 const asmTags=[], asmObjs=[], asmSize=new THREE.Vector3(), ASM_NEW=new THREE.Color(0xff8a3a);
-/** asmNow is the step on show (null: none), asmT how far its new pieces have come in (0 to 1). */
-let asmNow=null, asmT=1;
+/** asmNow is the step on show (null: none), asmT how far its parts have moved (0 to 1), asmPlay whether that is running, asmDur how long it takes in seconds, asmN how many groups come in one after the other. */
+let asmNow=null, asmT=1, asmPlay=false, asmDur=1, asmN=1, asmRate=1, asmHold=0, asmKeep=false, asmSeen=false;
+/** Puts every part of the step where asmT says. Each group has its own stretch of the time. A part with a way to go moves along it; one that stays where it is turns orange instead. */
+function poseAsm(){
+  const out=ASM[asmNow].out, wd=1.4;
+  for(const o of asmObjs){
+    const u=o.userData; if(u.g<0) continue;
+    let k=Math.max(0,Math.min(1,(asmT*(asmN-1+wd)-u.g)/wd)); k=k*k*(3-2*k);
+    if(u.off) o.position.copy(u.to).addScaledVector(u.off,out?k:1-k);
+    else {o.material.color.copy(u.c0).lerp(u.c1,k); if(u.e1) o.material.emissive.copy(u.e0).lerp(u.e1,k);}
+  }
+  $('asm-seek').value=Math.round(asmT*1000);
+}
+const playUi=()=>{$('asm-play').textContent=asmPlay?'❚❚':'▶'; $('asm-play').setAttribute('aria-label',asmPlay?'Pause':'Play this step');};
+const togglePlay=()=>{asmPlay=!asmPlay; asmHold=0; if(asmPlay&&asmT>=1) asmT=0; poseAsm(); playUi();};
 function frameAsm(dirKey){
   const tv=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), th=tv*camera.aspect;
   /** The woodwork is framed with room around it. The other chapters come closer, and closest where the board is seen from above. */
@@ -1741,7 +1830,9 @@ const asmKeys=m=>{
 const asmHas=(list,m)=>asmKeys(m).some(k=>k!==null&&list.includes(k));
 /** Builds the step S.step out of copies of the head's meshes, or clears it when Build steps is off. */
 function syncAsm(){
-  const want=S.assembly&&S.mode!=='original'?Math.max(0,Math.min(ASM.length-1,S.step|0)):null;
+  let want=S.assembly&&S.mode!=='original'?Math.max(0,Math.min(ASM.length-1,S.step|0)):null;
+  /** The first time the mode opens it goes to the first step that is not ticked as done. */
+  if(want!==null&&!asmSeen){asmSeen=true; const i=ASM.findIndex(st=>!asmDone.has(st.id)); if(asmDone.size&&i>0&&want===0) want=i;}
   if(want===null) S.assembly=false; else S.step=want;
   if(want!==asmNow){
     for(const t of asmTags) t.el.remove(); asmTags.length=0;
@@ -1750,19 +1841,24 @@ function syncAsm(){
     if(want!==null){
       if(asmNow===null) camBack=[camera.position.clone(),controls.target.clone()];
       const bare=pieceMeshes.find(m=>m.userData.piece===20).material;
-      const st=ASM[want], lay=st.lay||[];
+      const st=ASM[want], lay=st.lay||[], addAll=st.add.flat(), seq=st.add.some(Array.isArray);
       asmG.rotation.set(...ASM_ROT[st.v||'front']); asmG.position.set(0,0,0);
       /** One group for each loose part that the step lays out on the desk (lay), and a last one for everything else. */
       const subs=[...lay,0].map(()=>{const g=new THREE.Group(); asmG.add(g); return g;});
       for(const m of headMeshes){
-        const isNew=asmHas(st.add,m); if(!isNew&&!asmHas(st.there,m)) continue;
-        /** Wood is bare birch, as it is on the bench before the stain. Everything else keeps its own look. What this step adds is tinted orange. */
+        const isNew=asmHas(addAll,m); if(!isNew&&!asmHas(st.there,m)) continue;
+        /** Wood is bare birch, as it is on the bench before the stain. Everything else keeps its own look. What this step adds is tinted orange: c0 and e0 are its plain colours, c1 and e1 the orange ones. */
         let mat=m.material;
-        if(m.userData.piece){mat=bare.clone(); if(isNew){mat.color.setHex(0xff8a3a); mat.emissive.setHex(0x3a1604);}}
-        else if(isNew){mat=m.material.clone(); mat.color.lerp(ASM_NEW,0.55); if(mat.emissive) mat.emissive.setHex(0x4a1c05);}
-        const c=new THREE.Mesh(m.geometry,mat); c.userData.own=mat!==m.material; c.userData.src=m;
+        if(m.userData.piece||isNew) mat=(m.userData.piece?bare:m.material).clone();
+        const c=new THREE.Mesh(m.geometry,mat), u=c.userData; u.own=mat!==m.material; u.src=m; u.g=-1;
+        if(isNew){
+          u.g=seq?st.add.findIndex(e=>asmHas([e].flat(),m)):0;
+          u.c0=mat.color.clone(); u.c1=m.userData.piece?ASM_NEW.clone():mat.color.clone().lerp(ASM_NEW,0.55);
+          if(mat.emissive){u.e0=mat.emissive.clone(); u.e1=new THREE.Color(m.userData.piece?0x3a1604:0x4a1c05);}
+          mat.color.copy(u.c1); if(u.e1) mat.emissive.copy(u.e1);
+        }
         m.userData.restM.decompose(c.position,c.quaternion,c.scale);
-        c.userData.to=c.position.clone(); c.userData.off=isNew&&st.off?V(...st.off):null;
+        u.to=c.position.clone(); u.off=isNew&&st.off?V(...st.off):null;
         const li=lay.findIndex(l=>asmHas(l[0],m));
         subs[li<0?lay.length:li].add(c); asmObjs.push(c);
         if(isNew&&!st.plain&&m.userData.piece&&m.userData.tag){
@@ -1793,20 +1889,23 @@ function syncAsm(){
       asmG.updateMatrixWorld(true);
       const box=new THREE.Box3().setFromObject(asmG), ctr=box.getCenter(new THREE.Vector3()); box.getSize(asmSize);
       asmG.position.set(-ctr.x,-box.min.y,-ctr.z);
-      asmT=reduce?1:0;
+      /** A step plays as soon as it opens, unless the system asks for reduced motion. Each further group adds to the time. */
+      asmN=seq?st.add.length:1; asmDur=addAll.length?(st.off?1.3:0.9)+0.8*(asmN-1):0.05;
+      $('asm-seek').disabled=!addAll.length;
+      asmT=reduce&&!asmKeep?1:0; asmPlay=asmT<1; asmHold=0; asmKeep=false;
       const put=(id,txt)=>{const e=$(id); e.hidden=!txt; e.innerHTML=txt||'';};
-      $('asm-n').textContent=CHAP[st.ch]+(st.num?` ${st.num}/${st.of}`:'');
+      $('asm-n').textContent=st.num?`Step ${st.num} of ${st.of}`:'Read first';
+      $('asm-goal').innerHTML=`<b>Module ${CHK.indexOf(st.ch)+1} of ${CHK.length}.</b> Done when: ${CHAP[st.ch][1]}`;
       $('asm-t').innerHTML=(st.num?`<b>${st.num}</b>`:'')+st.t;
       put('asm-ref',st.ref); put('asm-w',st.w); put('asm-need',st.need&&'You need: '+st.need); put('asm-c',st.c&&'Check: '+st.c);
       $('asm-d').innerHTML=st.d.map(x=>`<li>${x}</li>`).join('');
       $('asm-kb').hidden=!st.k; $('asm-kt').textContent=st.kt||'With the meter'; $('asm-k').innerHTML=(st.k||[]).map(x=>`<li>${x}</li>`).join('');
       $('asm-figs').innerHTML=(st.img||[]).map(([f,cap])=>`<button type="button" data-f="${f}" data-c="${cap}"><img src="drawings/${f}.svg" alt="">${cap} · open the drawing</button>`).join('');
-      $('asm-go').value=want;
-      $('asm-prev').disabled=want===0; $('asm-next').disabled=want===ASM.length-1;
+      $('asm-prev').disabled=want===0; $('asm-next').disabled=$('asm-fwd').disabled=want===ASM.length-1;
       $('asm').scrollTop=0;
-      asmNow=want; frameAsm();
+      asmNow=want; asmLists(); poseAsm(); playUi(); frameAsm();
     } else {
-      asmNow=null;
+      asmNow=null; asmPlay=false;
       if(camBack){camera.position.copy(camBack[0]); controls.target.copy(camBack[1]); camBack=null;}
     }
   }
@@ -1815,8 +1914,21 @@ const goStep=n=>{S.step=n; apply();};
 $('asm-back').addEventListener('click',()=>{S.assembly=false; apply();});
 $('asm-prev').addEventListener('click',()=>goStep(asmNow-1));
 $('asm-next').addEventListener('click',()=>goStep(asmNow+1));
-/** The list jumps to a step, and gives the keyboard back so the arrow keys go on stepping. */
+/** The lists jump to a module or a step, and give the keyboard back so the arrow keys go on stepping. A module opens at its first step that is not done. */
 $('asm-go').addEventListener('change',e=>{e.target.blur(); goStep(+e.target.value);});
+$('asm-ch').addEventListener('change',e=>{
+  e.target.blur(); const c=e.target.value, i=ASM.findIndex(st=>st.ch===c&&!asmDone.has(st.id));
+  goStep(i<0?ASM.findIndex(st=>st.ch===c):i);
+});
+/** Playing: the button plays or pauses the step, the slider moves its parts by hand, and the speed button goes round 1×, 2×, ½×. */
+$('asm-play').addEventListener('click',togglePlay);
+$('asm-seek').addEventListener('input',e=>{asmPlay=false; asmT=e.target.value/1000; poseAsm(); playUi();});
+$('asm-seek').addEventListener('pointerup',e=>e.target.blur());
+$('asm-rate').addEventListener('click',e=>{asmRate=asmRate===1?2:asmRate===2?0.5:1; e.target.textContent=asmRate===0.5?'½×':asmRate+'×';});
+/** Done marks. */
+const markDone=on=>{const id=ASM[asmNow].id; if(on) asmDone.add(id); else asmDone.delete(id); saveDone(); asmLists();};
+$('asm-done').addEventListener('change',e=>markDone(e.target.checked));
+$('asm-fwd').addEventListener('click',()=>{markDone(true); goStep(asmNow+1);});
 /** A drawing of a step opens large over the page. */
 let zoomFrom=null;
 const zoomOff=()=>{if($('zoom').hidden) return; $('zoom').hidden=true; zoomFrom?.focus?.(); zoomFrom=null;};
@@ -1833,6 +1945,7 @@ addEventListener('keydown',e=>{
   /** Keys typed into a text field or the step list are left alone. A checkbox is not one: the mode's own checkbox has the focus right after it is ticked. */
   if(asmNow===null||(e.target.matches&&e.target.matches('textarea,select,input:not([type=checkbox])'))) return;
   if(e.key==='Escape'){S.assembly=false; apply();}
+  else if(e.key===' '&&!e.target.closest('button,input,a,label')){e.preventDefault(); togglePlay();}
   else if(e.key==='ArrowRight'&&asmNow<ASM.length-1) goStep(asmNow+1);
   else if(e.key==='ArrowLeft'&&asmNow>0) goStep(asmNow-1);
 });
@@ -1857,7 +1970,7 @@ function apply(){
   $('solo').hidden=!soloNow; $('asm').hidden=asmNow===null; $('title').hidden=alone;
   viewShift();
   if(alone||!S.inspect) setHover(null);
-  $('hint').textContent=asmNow!==null?'‹ › or the arrow keys to step · drag to orbit · Esc or Whole head to leave':soloNow?'Drag to orbit · scroll or pinch to zoom · Esc or Whole head to go back':S.inspect&&S.mode!=='original'?'Hover a wooden piece and click it to see it alone · turn on Exploded to reach the inner ones':HINT;
+  $('hint').textContent=asmNow!==null?'‹ › or the arrow keys to step · space to play · drag to orbit · Esc to leave':soloNow?'Drag to orbit · scroll or pinch to zoom · Esc or Whole head to go back':S.inspect&&S.mode!=='original'?'Hover a wooden piece and click it to see it alone · turn on Exploded to reach the inner ones':HINT;
   renderList(); highlight();
   window.claude?.hot?.snapshot?.(()=>S);
 }
@@ -1874,6 +1987,8 @@ for(const k of TOGGLES) $('t-'+k).addEventListener('change',e=>{
   if(k==='assembly'&&S.assembly){S.inspect=false; S.solo=null;}
   if(k==='inspect'&&S.inspect) S.assembly=false;
   apply();
+  /** The step card has just opened: the keyboard goes to its play button. */
+  if(k==='assembly'&&asmNow!==null) $('asm-play').focus({preventScroll:true});
 });
 
 const visibleIds = () => Object.keys(PARTS).filter(id=>{const m=PARTS[id].m;return S.mode==='both'||m==='both'||m===S.mode});
@@ -1986,7 +2101,12 @@ function loop(){
   }
   /** Build steps: what a step adds eases into place, and carries its number or name. */
   if(asmNow!==null){
-    if(asmT<1){asmT=Math.min(1,asmT+dt*1.5); const k=Math.pow(1-asmT,3); for(const o of asmObjs) if(o.userData.off) o.position.copy(o.userData.to).addScaledVector(o.userData.off,k);}
+    if(asmPlay){
+      const next=ASM[asmNow+1];
+      if(asmT<1){asmT=Math.min(1,asmT+dt*asmRate/asmDur); poseAsm();}
+      else if($('asm-auto').checked&&next&&next.ch===ASM[asmNow].ch){asmHold+=dt*asmRate; if(asmHold>2.5){asmKeep=true; goStep(asmNow+1);}}
+      else {asmPlay=false; playUi();}
+    }
     for(const t of asmTags){
       tmp.copy(t.c); t.o.localToWorld(tmp); tmp.project(camera);
       const ok=tmp.z<1; t.el.style.display=ok?'':'none';
