@@ -225,7 +225,8 @@ const PARTS = {
   vent:{n:'Base ventilation',m:'diy',s:'9 intake slots 140 × 10 in the bottom, slotted plate ≈ 170 × 110 on the rear',st:'need',t:'The heat is in the base. From the datasheets: about 22 W idling, 25 to 30 W at playing level, and 55 to 65 W with three channels flat out. Neither fan moves air through the case: the amp fan and the supply fan only stir the air inside. So the air changes by convection alone: in through nine slots in the bottom panel near the front (126 cm², the feet leave 20 mm under the case), across the supply and the amp, and out through a slotted plate on the rear (105 cm²) that faces the ends of the heatsink fins. With only about 8 cm of height between the two, that flow carries a few watts, and the plywood walls carry most of the rest. Estimate: the base runs about 11 °C above the room at playing level and about 20 °C above it flat out. That is fine for playing. Flat out in a 30 °C room it reaches about 50 °C, the limit for the supply at full load (here it runs at about two thirds). An 80 mm 12 V fan behind the rear plate would cut both rises to less than half. Back both openings with fine mesh. The rotor bay has no vents: it is open at the front and top, and the original has none there. Working in docs/power-and-safety.md.'},
   diyRear:{n:'Removable rear panel of the base',m:'diy',s:`${Q.W-2*Q.wall} × ${Q.baseH-Q.wall} × ${Q.wall}, six M5 screws`,st:'need',t:'The way into the base. It is screwed, not glued: four screws into a 20 × 20 post in each rear corner and two into a cleat under the rotor shelf, all into threaded inserts so it can come off many times. It carries the mains plate and the vent plate, and their wires have a loop long enough to lay it flat behind the head (the loop is not drawn). It closes on a thin foam gasket so it cannot buzz. Unplug the mains cable before taking it off. Base → Panel off shows it laid down. The bottom is not the way in: the head would have to be turned over with the rotors in it.'},
   tray:{n:'Slide-out electronics board',m:'diy',s:'670 × 300 × 9 plywood, two thumbscrews at the rear',st:'need',t:'The amp board, the power supply, the relay board and the plug strip all sit on this one board, which lies on the bottom of the base. Nothing holds it deep inside, where a screwdriver would not fit. Its front edge slides under a rebated batten that stops it and holds it down, two strips guide its sides, and a knurled thumbscrew in each rear corner locks it into a threaded insert in the bottom. Both thumbscrews are just inside the rear opening and turn by hand. For a look or a clean, the rear panel off is enough. For a repair: pull the plugs, undo the two thumbscrews and slide the board out onto the bench (Base → Board out). It is 670 wide to pass between the two corner posts (682 clear), and it stops short of the intake slots in the bottom.'},
-  plugs:{n:'Plugs for rotors and controls',m:'diy',s:'3 × 6P, 3 × 2P, 2 for the control loom',st:'need',t:'Just inside the rear opening. Each rotor has a white 6P plug for motor and speed, rated for mains, and a black 2P plug for audio; the types differ so they cannot be swapped. Two more plugs carry the loom to the control plate at the front: one for the speed pots, which are at mains potential, and one for the input, volume, toggles and footswitch. The leads from the rotors come down through the shelf at the rear. With all of these pulled, the electronics board is free. See docs/wiring.md.'},
+  rotorMount:{n:'Rotor mounts',m:'diy',s:'two side guides, a rear catch, three retainers with two M5 knobs each',st:'need',t:'How a rotor unit comes out for service. Each unit stands on its own factory base board, on felt. The three boards lie side by side between a guide along each side wall. Their rear edges slide under a catch on the back panel, and a retainer stands in front of each board and reaches over its edge, held by two M5 knobs into threaded inserts in the shelf. Lift the grille frame off, undo two knobs, and the unit slides out of the front with its leads still plugged in; then pull its two plugs. Nothing is screwed into the original boards. The cables reach the base through a slot in the shelf behind each guide: motor and speed leads on one side, speaker leads on the other. Steps in docs/fit-out.md.'},
+  plugs:{n:'Plugs for rotors and controls',m:'diy',s:'3 × 9P, 3 × 2P, one 12P, one 3P, one 4P',st:'need',t:'Every module ends in plugs, and each kind has its own number of positions, so nothing fits where it does not belong. Per rotor: a white 9-position plug for motor, speed and earth, rated for mains, and a black 2-position plug for the speaker, at the amp end of the board. A 12-position plug carries the three speed knobs, which are at mains potential, a 3-position plug the mains from the rear panel, and a small 4-pin plug of another family the 12 V switch lines. The rotor leads meet fixed cables on the back wall of the bay, which come down through two slots in the shelf: motor leads on the supply side, speaker leads on the amp side. With all plugs pulled, the electronics board is free. See docs/wiring.md and docs/fit-out.md.'},
 };
 /** The wooden pieces of the DIY head, numbered as in docs/cut-list.md and cad/diy-head-pieces.obj (both written by cad/make_cut_list.py from the same sizes). 19 mm birch plywood unless a piece says otherwise. n name, q quantity, s size, t notes. */
 const KIT = (()=>{
@@ -233,7 +234,7 @@ const KIT = (()=>{
   return {
     1:{n:'Side cheek',q:2,s:`${H-feet+2*lip} × ${D+2*lip} × ${w}`,t:`All four corners rounded to radius ${cornerR}. Every other piece sits ${lip} mm inside its edge. One left, one right: mark the inside faces as a mirrored pair.`},
     2:{n:'Bottom',q:1,s:`${iw} × ${D} × ${w}`,t:'Nine intake slots 140 × 10 near the front, two M5 threaded inserts for the thumbscrews near the rear, four feet underneath. Drawing in docs/cut-list.md.'},
-    3:{n:'Rotor shelf',q:1,s:`${iw} × ${D-2*w} × ${w}`,t:'Carries the three rotor units. Sits between the base front and the back panel. Drill the three holes for the rotor leads at the rear once the units are in place.'},
+    3:{n:'Rotor shelf',q:1,s:`${iw} × ${D-2*w} × ${w}`,t:'Carries the three rotor units. Sits between the base front and the back panel. Two cable slots at the rear, one against each end, and six M5 threaded inserts near the front for the retainer knobs. Drawing in docs/cut-list.md.'},
     4:{n:'Base front',q:1,s:`${iw} × ${baseH} × ${w}`,t:`A rounded slot ${Q.slot[0]} × ${Q.slot[1]} for the controls, its centre ${iw/2+Q.slot[2]} from the left end and 72 above the bottom edge. Covers the front edge of the shelf.`},
     5:{n:'Back panel',q:1,s:`${iw} × ${H-rb-(feet+baseH)} × ${w}`,t:'Closes the back of the rotor bay. Its lower edge covers the rear edge of the shelf; below it is the opening for the removable rear panel.'},
     6:{n:'Top',q:1,s:`${iw} × ${D-topRet-2-rb} × ${w}`,t:`Stops ${topRet+2} short of the front, where the grille frame takes over.`},
@@ -251,13 +252,16 @@ const KIT = (()=>{
     18:{n:'Grille frame, top return, back rail',q:1,s:`${iw-2} × 28 × ${w}`,t:'Lies flat on top, against the front edge of the top panel.'},
     19:{n:'Electronics board',q:1,s:'670 × 300 × 9',t:'9 mm plywood. Slides out of the back. Two holes for the M5 thumbscrews in its rear corners.'},
     20:{n:'Front batten',q:1,s:'640 × 24 × 18',t:'With a rebate 8 deep and 9 high along one edge, to catch the front edge of the electronics board. Or two strips glued together: 640 × 16 × 9 and 640 × 24 × 9.'},
-    21:{n:'Side guide',q:2,s:'280 × 10 × 9',t:'Glued to the bottom, one along each side of the electronics board.'}
+    21:{n:'Side guide',q:2,s:'280 × 10 × 9',t:'Glued to the bottom, one along each side of the electronics board.'},
+    22:{n:'Rotor side guide',q:2,s:`300 × ${(iw-3*R.board[0])/2-1} × 12`,t:'Glued on the shelf along each side wall. It ends short of the back, where the cable slot is. Set its width from your own rotor boards.'},
+    23:{n:'Rotor rear catch',q:1,s:`${iw} × 20 × 9`,t:'Glued to the back panel just above the rear edges of the rotor boards, which slide under it.'},
+    24:{n:'Rotor retainer',q:3,s:'200 × 30 × 29',t:'Stands in front of a rotor board and reaches over its edge. A rebate 10 deep and 20 high along one edge, or two strips glued together: 200 × 20 × 20 and 200 × 30 × 9. Two 5.5 holes for the M5 knobs. Not glued.'}
   };
 })();
 /** What each piece is cut from, and for some a label on a feature of it when the piece is shown alone (Inspect pieces): [text, x, y, z] with x, y, z from 0 to 1 across the piece as it stands in the head (x to the right, y up, z to the front). */
 {
-  const mat={7:'Kerf-bent plywood, a laminated block or a solid moulding',9:'Strip 20 × 20',10:'Strip 20 × 20',13:'Solid quarter-round moulding',19:'9 mm birch plywood',20:'Strip 9 thick, or one rebated strip',21:'Strip 9 thick'};
-  const feat={1:[`corners R ${Q.cornerR}`,0.5,0.99,0.01],4:[`slot ${Q.slot[0]} × ${Q.slot[1]}`,0.5+Q.slot[2]/(Q.W-2*Q.wall),0.45,1],7:[`outside R ${Q.cornerR-Q.lip} · inside R ${Q.cornerR-Q.lip-Q.wall}`,0.5,1,0],13:[`R ${Q.cornerR-Q.lip-2}`,0.5,1,1],20:['rebate 8 × 9',0.5,0,0]};
+  const mat={7:'Kerf-bent plywood, a laminated block or a solid moulding',9:'Strip 20 × 20',10:'Strip 20 × 20',13:'Solid quarter-round moulding',19:'9 mm birch plywood',20:'Strip 9 thick, or one rebated strip',21:'Strip 9 thick',22:'Strip 12 × 12',23:'Strip 9 thick',24:'Strip 20 × 20 and strip 9 thick, or one rebated strip'};
+  const feat={1:[`corners R ${Q.cornerR}`,0.5,0.99,0.01],4:[`slot ${Q.slot[0]} × ${Q.slot[1]}`,0.5+Q.slot[2]/(Q.W-2*Q.wall),0.45,1],7:[`outside R ${Q.cornerR-Q.lip} · inside R ${Q.cornerR-Q.lip-Q.wall}`,0.5,1,0],13:[`R ${Q.cornerR-Q.lip-2}`,0.5,1,1],20:['rebate 8 × 9',0.5,0,0],24:['rebate 10 × 20',0.5,0,0]};
   for(const i in KIT){KIT[i].m=mat[i]||'19 mm birch plywood'; KIT[i].f=feat[i]||null;}
 }
 
@@ -1026,7 +1030,22 @@ let diyRear=null, diyTray=null;
   pc(box(g,iw,bh,w,wood(1,1,0.05,0.65),0,byc,-D/2+w/2,'diyCase','shell',EXB),5);
   dk(box(g,iw-3,rotH-2*w,1.5,'birch',0,bayY+(rotH-2*w)/2,-D/2+w+0.75,'diyCase','shell',EXB),1,1.05,0.8,0.45);
   const za=D/2-10-R.sweepR-10;
-  [-1,0,1].forEach((i,n)=>rotorUnit(g,i*bay,bayY,za,[1,0.93,1.08][n],[0.2,2.5,4.4][n],{motorZ:(-D/2+w+75)-za}));
+  /** The three units stand board to board on 2 mm felt, the outer ones against a guide along each side wall. Nothing is screwed into the factory boards: their rear edges slide under a catch on the back panel, and a retainer with two M5 knobs stands in front of each. Knobs off, and a unit slides out of the front. The cables go down to the base through a slot in the shelf behind each guide. */
+  const felt=2, rbw=R.board[0], gw=(iw-3*rbw)/2-1, rzf=za+R.brBase/2+2, rcy=bayY+felt+R.board[2]+1;
+  [-1,0,1].forEach((i,n)=>rotorUnit(g,i*rbw,bayY+felt,za,[1,0.93,1.08][n],[0.2,2.5,4.4][n],{motorZ:(-D/2+w+75)-za}));
+  for(const sx of [-1,1]){
+    pc(dk(box(g,gw,12,300,'birch',sx*(iw/2-gw/2),bayY+6,20,'rotorMount'),0.1,0.5,0.3,sx>0?0.2:0.6,true),22);
+    box(g,gw,0.4,40,'hole',sx*(iw/2-gw/2),bayY+0.2,-D/2+w+45,'rotorMount');
+  }
+  pc(dk(box(g,iw,20,9,'birch',0,rcy+10,-D/2+w+4.5,'rotorMount'),1,0.06,0.2,0.4),23);
+  [-1,0,1].forEach(i=>{
+    pc(dk(box(g,200,20,20,'birch',i*rbw,bayY+10,rzf+10,'rotorMount'),0.3,0.06,0.3+i*0.2,0.7),24,false);
+    pc(dk(box(g,200,9,30,'birch',i*rbw,bayY+24.5,rzf+5,'rotorMount'),0.3,0.08,0.5+i*0.2,0.2),24);
+    for(const sx of [-1,1]){
+      cyl(g,9.5,9.5,10,'knobSkirt',i*rbw+sx*70,bayY+34,rzf+10,'y','rotorMount',undefined,undefined,false,18);
+      cyl(g,6,6,2,'knobSkirt',i*rbw+sx*70,bayY+40,rzf+10,'y','rotorMount');
+    }
+  });
   /** The base board under each rotor unit, grain front to back. */
   let nb=0; g.traverse(o=>{if(o.userData.board) dk(o,0.55,0.68,0.1,0.21+0.31*nb++,true);});
 
@@ -1204,13 +1223,14 @@ let diyRear=null, diyTray=null;
   /** Relay board, in the rear half where a hand reaches it. */
   box(tray,100,8,70,'green',-40,fy+12,-150,'relay');
   for(const x of [-65,-40,-15]) box(tray,20,26,30,'black',x,fy+29,-150,'relay');
-  /** Plug strip just inside the rear opening: per rotor a white 6P (motor and speed, mains-rated) and a black 2P (audio), then two plugs for the loom to the control plate. Pull these and the board is free. */
-  box(tray,168,3,30,'aluDark',96,fy+1.5,-176,'plugs');
+  /** Plugs just inside the rear opening, as in docs/drawings/electronics-board.svg: a white 9P per rotor (motor, speed and earth, mains-rated), a 12P for the speed knobs and a 3P for the mains at the supply end; a black 2P per rotor at the amp end; a small black 4-pin plug for the 12 V switch lines. Pull these and the board is free. */
+  box(tray,222,3,30,'aluDark',180,fy+1.5,-176,'plugs');
   [0,1,2].forEach(i=>{
-    box(tray,21,15,17,'ceramic',28+i*40,fy+10.5,-176,'plugs');
-    box(tray,10,12,12,'black',49+i*40,fy+9,-176,'plugs');
+    box(tray,24,15,22,'ceramic',85+i*50,fy+10.5,-176,'plugs');
+    box(tray,10,12,12,'black',-288,fy+6,-140+i*34,'plugs');
   });
-  box(tray,16,13,16,'ceramic',150,fy+9.5,-176,'plugs'); box(tray,16,13,16,'black',168,fy+9.5,-176,'plugs');
+  box(tray,30,15,22,'ceramic',230,fy+10.5,-176,'plugs'); box(tray,14,13,16,'ceramic',275,fy+9.5,-176,'plugs');
+  box(tray,16,10,10,'black',-118,fy+5,-188,'plugs');
   /** Dimensions. */
   dim(g,V(-W/2,0,D/2+70),V(W/2,0,D/2+70),`${W} W`,true);
   dim(g,V(W/2+70,0,D/2+lip),V(W/2+70,H+lip,D/2+lip),`${H+lip} H`,true);
@@ -1339,7 +1359,7 @@ const ASM = (()=>{
   const {W,D,baseH,rotH,wall:w,lip,topRet}=Q, iw=W-2*w, bay=rotH-2*w, post=baseH-w;
   const BASE=[2,20,21,4,9,3,10], CASE=[...BASE,5,7,6,'1R','1L'], F1=[11,12,14,15], F2=[13,16,17,18];
   return [
-    {t:'Before any glue',v:'front',cam:'iso',there:[...CASE,8,19,...F1,...F2],add:[],need:'All 28 pieces, cut.',
+    {t:'Before any glue',v:'front',cam:'iso',there:[...CASE,8,19,...F1,...F2],add:[],need:'All 34 pieces, cut.',
      d:['Check every piece against the cut list and write its number on a face that will not show.','Make the holes and cut-outs now, while the pieces are flat: the slot in 4, the intake slots in 2, the holes and openings in 8, two holes in 19, the round corners of 1.','Pair the cheeks and mark INSIDE on the two faces that will face each other.','Try each step dry before you glue it.'],c:'Wipe glue off while it is wet: stain does not take over dried glue.'},
     {t:'Batten and guides on the bottom',v:'front',cam:'iso',there:[2,19],add:[20,21],off:[0,130,0],need:'Bottom (2), electronics board (19) as a template, batten (20), two guides (21), two M5 inserts.',
      d:['Lay the bottom flat, intake slots towards you. That edge is the front.',`Put the board (19) on it with no glue: ${(iw-670)/2} in from each end, its front edge ${D/2-100} from the front edge.`,'Glue the batten (20) tight against the front edge of the board, lip to the rear, over the board.','Glue a guide (21) along each side, with a piece of card as a spacer.','Mark through the two holes of the board, take it away, drill, and fit the two inserts.'],c:'The board slides and both thumbscrews turn in. This is the only moment a drill fits here.'},
@@ -1370,9 +1390,11 @@ const ASM = (()=>{
     {t:'The electronics board',v:'front',cam:'back',there:CASE,add:[19],off:[0,0,-320],need:'Electronics board (19), two M5 thumbscrews.',
      d:['Slide the board in from the back, between the guides, until its front edge is under the batten.','Turn in the two thumbscrews at the rear corners.'],c:'Not glued. It comes out again by hand.'},
     {t:'The grille frame',v:'front',cam:'iso',there:[...CASE,8,19],add:[...F1,...F2],off:[0,70,220],need:'The grille frame.',
-     d:['Set the frame in the front opening. It stands on the base front and the shelf, and its top return meets the top.','It has about 1 free at each end and stands 2 back from the front, the room the cloth needs.','Decide how it stays: two dowel pins below and two magnetic catches above would do.'],c:'Not glued. The woodwork is done.'},
-    {t:'Finish and fit out',v:'front',cam:'iso',there:[...CASE,8,19,...F1,...F2],add:[],need:'Sandpaper, stain, varnish, and everything that is not wood.',
-     d:['Take the three removable parts off again.','Sand with 120, 180, then 240. Stain and varnish the outside.','Fit the feet, the cloth on the frame, and the plates and gasket on the rear panel.','Then the control plate, the rotors, and the electronics board, in that order.','Before mains goes on, follow docs/power-and-safety.md.'],c:'The full text of every step is in docs/assembly.md.'}
+     d:['Set the frame in the front opening. It stands on the base front and the shelf, and its top return meets the top.','It has about 1 free at each end and stands 2 back from the front, the room the cloth needs.','Decide how it stays: two dowel pins below and two magnetic catches above would do.'],c:'Not glued. It lifts off to reach the rotors.'},
+    {t:'Mounts for the rotors',v:'front',cam:'high',there:CASE,add:[22,23,24],off:[0,120,0],need:'Two side guides (22), the rear catch (23), three retainers (24), six M5 inserts, six M5 knobs, felt strip, and your three rotor units as templates.',
+     d:['Stick two strips of felt on the shelf under each rotor board.','Stand the three units on the shelf, side by side, pushed back until every tray clears the front by 20 or more.','Glue a guide (22) along each side wall, with a piece of card between guide and board.','Glue the catch (23) to the back panel, resting on card on top of the rear edges of the boards.','Stand a retainer (24) against the front of each board, mark through its holes, take the units out, and fit the six inserts.','Put the units back and screw the retainers down with the knobs.'],c:'Undo two knobs and a unit slides out of the front. Nothing is screwed into the original boards.'},
+    {t:'Finish and fit out',v:'front',cam:'iso',there:[...CASE,8,19,...F1,...F2,22,23,24],add:[],need:'Sandpaper, stain, varnish, and everything that is not wood.',
+     d:['Take the removable parts off again.','Sand with 120, 180, then 240. Stain and varnish the outside.','Fit the feet and the cloth on the frame.','Build the electronics as modules and test them on the desk first: docs/bench-test.md and docs/fit-out.md.','Before mains goes on, follow docs/power-and-safety.md.'],c:'The full text of every step is in docs/assembly.md.'}
   ];
 })();
 /** How the work lies for each v: the head upright, upside down, on its back, or on its right cheek. */
@@ -1438,7 +1460,8 @@ $('asm-back').addEventListener('click',()=>{S.assembly=false; apply();});
 $('asm-prev').addEventListener('click',()=>goStep(asmNow-1));
 $('asm-next').addEventListener('click',()=>goStep(asmNow+1));
 addEventListener('keydown',e=>{
-  if(asmNow===null||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  /** Keys typed into a text field are left alone. A checkbox is not one: the mode's own checkbox has the focus right after it is ticked. */
+  if(asmNow===null||(e.target.matches&&e.target.matches('textarea,select,input:not([type=checkbox])'))) return;
   if(e.key==='Escape'){S.assembly=false; apply();}
   else if(e.key==='ArrowRight'&&asmNow<ASM.length-1) goStep(asmNow+1);
   else if(e.key==='ArrowLeft'&&asmNow>0) goStep(asmNow-1);
