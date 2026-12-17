@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yamaha RA-200R in 3D</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="An interactive 3D model of the Yamaha RA-200R rotary combo amplifier and a planned DIY rotating-speaker head built from three JA1701A rotors. Orbit the cabinet, spin the rotors at chorus or tremolo speed, hide the shell to see inside, explode the panels and click any part for its size and notes. Looks like a dark workshop viewer with the amp's beige and teal grilles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0ee,#101619);--panel:light-dark(#ffffff,#172024);--ink:light-dark(#14201f,#e9e4d8);--mute:light-dark(#55615f,#9aa6a4);--line:light-dark(#d5dbd9,#26343a);--beige:#c9a978;--teal:#1f4450;--accent:#e0592a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100vh;height:100dvh}
+#view{position:relative;background:radial-gradient(120% 90% at 40% 30%,#2a3a40 0%,#121a1d 70%);overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.dl{position:absolute;transform:translate(-50%,-50%);background:#0d1416e6;color:#f3e7cf;border:1px solid var(--beige);padding:1px 7px;border-radius:4px;font:600 13px/1.4 Barlow,sans-serif;white-space:nowrap}
+.dl.est{border-style:dashed}
+.dl.cl{border-color:#f3e7cf99;font-size:12px;padding:0 6px}
+.dl.pn{min-width:24px;text-align:center;border-radius:99px;background:#e0592a;border-color:#fff;color:#fff;padding:0 6px}
+#title{position:absolute;left:20px;top:16px;right:20px;color:#f3e7cf;pointer-events:none}
+#title h1{font:700 clamp(32px,4vw,48px)/1.05 'Barlow Condensed',sans-serif;margin:0}
+#title p{margin:6px 0 0;color:#c7c0b0;max-width:52ch;font-size:15px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:#c7c0b0}
+#hint{position:absolute;left:20px;bottom:14px;color:#9aa6a4;font-size:13px;pointer-events:none}
+#tip{position:absolute;pointer-events:none;transform:translate(14px,16px);background:#0d1416f2;color:#f3e7cf;border:1px solid var(--accent);border-radius:4px;padding:3px 9px;font:600 13px/1.4 Barlow,sans-serif;white-space:nowrap}
+#tip small{display:block;font-weight:400;color:#c7c0b0}
+#solo{position:absolute;left:20px;top:16px;width:min(360px,calc(100% - 40px));background:#0d1416e6;border:1px solid #f3e7cf44;border-radius:10px;padding:12px 14px 14px;color:#f3e7cf}
+#solo[hidden],#tip[hidden],#title[hidden]{display:none}
+#solo .nav{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+#solo .nav span{margin-left:auto;font-size:13px;color:#c7c0b0}
+#solo button{min-height:40px;min-width:40px;padding:0 12px;border:1px solid #f3e7cf66;border-radius:8px;background:transparent;color:#f3e7cf;font:600 15px Barlow,sans-serif;cursor:pointer}
+#solo button:hover{background:#f3e7cf22}
+#solo h2{margin:0;font:700 28px/1.1 'Barlow Condensed',sans-serif}
+#solo h2 b{display:inline-block;min-width:34px;margin-right:8px;padding:0 8px;border-radius:99px;background:#e0592a;color:#fff;text-align:center}
+#solo .sz{margin:8px 0 0;font:600 20px/1.3 Barlow,sans-serif}
+#solo p{margin:6px 0 0;font-size:14px;color:#c7c0b0}
+.dl.sd{border-color:#fff;background:#0b5cadf2;color:#fff;font-size:14px}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px 18px 28px}
+h2{font:700 20px/1.1 'Barlow Condensed',sans-serif;margin:22px 0 8px}
+h2:first-child{margin-top:0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button{font:600 15px Barlow,sans-serif;min-height:44px;border:0;background:transparent;color:var(--ink);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+button:focus-visible,input:focus-visible,li:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.tg.one{grid-template-columns:1fr;margin-top:6px}
+.tg label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
+.tg input{width:20px;height:20px;accent-color:var(--teal)}
+.pill{font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--line)}
+.pill.have{background:#2f6b4f;color:#fff}.pill.need{background:var(--accent);color:#fff}.pill.ref{background:var(--teal);color:#fff}
+#parts h3{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 0;padding:0 4px 7px;font:700 17px/1.2 'Barlow Condensed',sans-serif;border-bottom:2px solid var(--line)}
+#parts h3:first-child{margin-top:4px}
+#parts ul{list-style:none;margin:0;padding:0}
+#parts li{border-bottom:1px solid var(--line)}
+#parts button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:9px 4px;border:0;background:transparent;color:var(--ink);font:500 15px/1.35 Barlow,sans-serif;text-align:start;cursor:pointer}
+#parts button::after{content:'';flex:none;width:8px;height:8px;margin:0 7px 4px 0;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .15s}
+#parts button[aria-expanded=true]::after{transform:rotate(-135deg);margin-bottom:-4px}
+#parts li.open{background:color-mix(in srgb,var(--beige) 22%,transparent);box-shadow:inset 4px 0 var(--accent)}
+#parts li.open button{font-weight:600;padding-left:14px}
+#parts .det{padding:0 12px 12px 14px}
+#parts .det .pill{display:inline-block;border-radius:10px;padding:2px 9px}
+#parts .det p{margin:6px 0 0;font-size:15px}
+.note{color:var(--mute);font-size:13px;margin-top:18px}
+.note a{color:inherit}
+@media(max-width:860px){main{grid-template-columns:1fr;height:auto}#view{height:68vh;height:68dvh}aside{border-left:0;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="view" aria-label="3D view">
+  <div id="loading">Loading the 3D engine…</div>
+  <div id="labels"></div>
+  <div id="title"><h1 id="vt">Yamaha RA-200R</h1><p id="vs"></p></div>
+  <div id="hint">Drag to orbit · scroll or pinch to zoom · click a part</div>
+  <div id="tip" hidden></div>
+  <div id="solo" hidden>
+    <div class="nav"><button type="button" id="solo-back">← Whole head</button><button type="button" id="solo-prev" aria-label="Previous piece">‹</button><button type="button" id="solo-next" aria-label="Next piece">›</button><span id="solo-n"></span></div>
+    <h2 id="solo-t"></h2><p class="sz" id="solo-s"></p><p id="solo-m"></p><p id="solo-x"></p>
+  </div>
+</section>
+<aside>
+  <h2>View</h2>
+  <div class="seg" id="mode">
+    <button id="m-original" data-v="original" aria-pressed="true">Original</button>
+    <button id="m-diy" data-v="diy" aria-pressed="false">My head</button>
+    <button id="m-both" data-v="both" aria-pressed="false">Both</button>
+  </div>
+  <h2>Camera</h2>
+  <div class="seg four" id="cam">
+    <button id="c-iso" data-v="iso">3/4</button>
+    <button id="c-front" data-v="front">Front</button>
+    <button id="c-rear" data-v="rear">Rear</button>
+    <button id="c-top" data-v="top">Top</button>
+  </div>
+  <h2>Rotors</h2>
+  <div class="seg" id="speed">
+    <button id="s-stop" data-v="stop" aria-pressed="false">Stop</button>
+    <button id="s-chorus" data-v="chorus" aria-pressed="true">Chorus</button>
+    <button id="s-tremolo" data-v="tremolo" aria-pressed="false">Tremolo</button>
+  </div>
+  <div id="clothBox">
+  <h2>Head cloth</h2>
+  <div class="seg" id="cloth">
+    <button id="k-wem" data-v="wem" aria-pressed="true" title="WEM Starfinder cloth">WEM</button>
+    <button id="k-grey" data-v="grey" aria-pressed="false" title="Plain grey cloth">Grey</button>
+    <button id="k-tweed" data-v="tweed" aria-pressed="false" title="Fender tweed">Tweed</button>
+  </div>
+  <div class="tg one"><label><input type="checkbox" id="t-darkIn"> Dark wood inside and under the rotors</label></div>
+  <h2>Base</h2>
+  <div class="seg" id="base">
+    <button id="b-closed" data-v="closed" aria-pressed="true" title="Rear panel screwed on">Closed</button>
+    <button id="b-open" data-v="open" aria-pressed="false" title="Rear panel off and laid behind the head">Panel off</button>
+    <button id="b-out" data-v="out" aria-pressed="false" title="Electronics board slid out of the back">Board out</button>
+  </div>
+  <div class="tg one"><label><input type="checkbox" id="t-nums"> Piece numbers (cut list)</label><label><input type="checkbox" id="t-inspect"> Inspect pieces: hover, click to see one alone</label></div>
+  </div>
+  <h2>Show</h2>
+  <div class="tg">
+    <label><input type="checkbox" id="t-shell" checked> Cabinet shell</label>
+    <label><input type="checkbox" id="t-grille" checked> Grilles</label>
+    <label><input type="checkbox" id="t-hood" checked> Rotor hood</label>
+    <label><input type="checkbox" id="t-explode"> Exploded</label>
+    <label><input type="checkbox" id="t-dims" checked> Dimensions</label>
+    <label><input type="checkbox" id="t-sweep"> Rotor sweep</label>
+    <label><input type="checkbox" id="t-wiring" checked> Wiring</label>
+    <label><input type="checkbox" id="t-labels" checked> Control labels</label>
+  </div>
+  <h2>Parts</h2>
+  <div id="parts"></div>
+  <p class="note">Sizes in mm. Solid labels are sourced; dashed labels (≈) are estimated from photos. Outer size from sale listings (45.5″ tall, 29″ × 20″, 110 × 75 × 50 cm); panel legend and nameplate from photos of serial 1037. The rotor geometry is scaled from photos: measure your own JA1701A units and update the <code>R</code> object in <code>model/index.html</code>. Tremolo speed: RA-100 service check (6.5–7.3 rev/s); chorus speed is assumed. Sources: <code>docs/dimensions.md</code>.</p>
+</aside>
+</main>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="assets/sure-amp.js"></script>
+<script>
+{
+/**
+ * Dimensions in mm. Sources and confidence for every number are in docs/dimensions.md.
+ * P = original RA-200R cabinet, R = one JA1701A rotor unit, Q = the DIY head.
+ */
+const P = {
+  W:740, H:1156, D:505,     /** Outer size on casters (listings). */
+  caster:56,                /** Floor to cabinet bottom. */
+  side:18,                  /** Side panel thickness. */
+  trim:34,                  /** Width of the aluminium edge extrusion seen from the front. */
+  cornerR:34,               /** Radius of the side panel corners. */
+  lid:22,                   /** Top lid thickness. */
+  hoodF:240,                /** Height of the beige grille on the front. */
+  hoodT:120,                /** Depth of the beige grille where it wraps onto the top. */
+  hoodR:32,                 /** Radius of the hood's front-top corner. */
+  shelfDrop:150,            /** Rotor shelf below the front split line. */
+  panelH:156, panelInset:45,/** Rear control panel height, and how far it sits under the lid. */
+  handleY:560               /** Centre of the side handles above the floor. */
+};
+const R = {
+  trayW:165, trayH:232, trayD:45, /** Cream speaker tray: face width (along the axle), face height, depth. */
+  magD:88, magH:30,               /** Magnet can between the axle and the tray. */
+  axleH:152,                      /** Axle centre above the unit's own base board. Three side-on photos give about 0.62 of the bracket base (146 to 155); one build photo suggests 170. It must exceed the sweep radius, because the board is solid under the tray. */
+  span:206,                       /** Bracket to bracket, along the axle. */
+  brBase:240, brTopR:40,          /** Bracket: base length across the axle, radius of its rounded top. Scaled from RA-50 photos (cabinet 577 mm wide). */
+  board:[232,400,18],             /** Factory base board under each unit: width, depth (about 400, drawn to reach behind the motor), thickness. Plywood with black edges; one owner gives 3/4 inch for a BK-20B unit. */
+  pulleyD:128,                    /** Spoked rotor pulley. */
+  cwRod:105, cwPlate:105          /** Counterweight: rod length from the axle, square plate size. */
+};
+/** Radius the tray corners sweep around the axle: the clearance every bay needs. */
+R.faceR = 10 + R.magH + R.trayD + 4;
+R.sweepR = Math.round(Math.hypot(R.faceR, R.trayH/2));
+const Q = {W:760,D:450,baseH:160,rotH:400,wall:19,feet:20,
+  lip:10, cornerR:34,             /** Side cheeks stand this far proud of the box all round; their corners have the original's radius. */
+  topRet:110,                     /** How far the lift-off grille frame reaches back over the top. */
+  slot:[290,50,165]};             /** Control slot in the base front: width, height, centre offset to the right. */
+const SPEED = {stop:0,chorus:0.8,tremolo:6.9};
+
+const QH = Q.feet+Q.baseH+Q.rotH;
+/** Overall size over the side cheeks. */
+const QO = {H:QH+Q.lip, D:Q.D+2*Q.lip};
+const PARTS = {
+  cabinet:{n:'Cabinet sides and edge trim',m:'original',s:`${P.H} H × ${P.W} W × ${P.D} D on casters`,st:'ref',t:'Plywood sides in dark grey vinyl, each framed by a ribbed aluminium extrusion with rounded corners. The whole combo weighs 90–95 kg (175–205 lb) per listings.'},
+  handle:{n:'Side handles',m:'original',s:'≈ 160 × 200 recessed dish',st:'ref',t:'One recessed handle with a chrome bar on each side, a little below mid-height. Needed: the cabinet is a two-person lift.'},
+  hood:{n:'Upper grille hood (rotor bay)',m:'original',s:`≈ ${P.W-2*P.trim} wide, ${P.hoodF} down the front, ${P.hoodT} onto the top`,st:'ref',t:'Beige basket-weave cloth on an L-shaped frame that wraps over the front-top corner, with three openings on each face, one per rotor. It lifts off by its two recessed cups and takes the aluminium joint strip with it, leaving the rotors open to the room. Lift it off with Show → Rotor hood.'},
+  lid:{n:'Top lid',m:'original',s:`≈ ${P.W-2*P.trim} × ${P.D-P.hoodT-20}`,st:'ref',t:'Grey vinyl lid behind the hood, with two recessed cups near the rear corners. The aluminium strip on the hood covers the joint at its front edge. Its rear edge is rolled, about 30 mm thick, and overhangs the rear control panel.'},
+  grilleBottom:{n:'Lower grille (4×12)',m:'original',s:`≈ ${P.W-2*P.trim} × ${P.H-P.hoodF-P.caster-50}`,st:'ref',t:'Dark teal cloth with fine blue double pinstripes and the YAMAHA badge at top left, between two aluminium strips. The badge is a metal plate about 160 × 46: a bright frame, a black field, the three-tuning-fork emblem in a ring and raised letters.'},
+  panel:{n:'Rear control panel',m:'original',s:`≈ ${P.W-2*P.side} × ${P.panelH}, recessed ≈ ${P.panelInset}`,st:'ref',t:'Seen from behind, left to right: caution label, EXT. SPEAKER (8-pin octal), INPUT HIGH and LOW, VOLUME, BASS, TREBLE, REVERB., TREMOLO SPEED, a small blanked window held by two screws, REMOTE (footswitch), red pilot lamp, POWER (on / off / on). The knobs have a flared black skirt and a brushed aluminium cap. The tremolo, remote and power legends are slanted; the others are upright. The window is probably the blanked AC-outlet position: the RA-50 has an outlet there, and the RA-100 schematic says only general-market models got one. The two ON positions swap the mains polarity; the service sheet says to use the one that hums less. Nameplate: RA-200R, 117 V 50–60 Hz, 300 W, Nippon Gakki, Hamamatsu.'},
+  preamp:{n:'Preamp chassis',m:'original',s:'≈ 690 × 150 × 95',st:'ref',t:'Steel chassis behind the control panel: preamp, tone and reverb circuit, and the Voice and Tremolo/Chorus relays. Gilmour bypassed it with an Alembic F-2B.'},
+  back:{n:'Rear grille and cord cubby',m:'original',s:`≈ ${P.W-2*P.trim} × ${P.H-3-P.lid-P.panelH-50-P.caster-26}, opening ≈ 150 × 95`,st:'ref',t:'Silver-grey woven grille on a removable frame, below a slanted metal ledge. It looks dark in some photos, but most units show a light cloth. The framed opening leads to a basket (Yamaha calls it the power cord housing) that stores the mains cord and the footswitch.'},
+  shelf:{n:'Rotor shelf',m:'original',s:`≈ ${P.W-2*P.side} × 465, ≈ 395 below the top`,st:'ref',t:'Board that carries the three rotor units, each on its own base board, and their motor boxes. It sits about 150 mm below the split line on the front, so the rotors hang partly behind the teal grille.'},
+  rotor:{n:'JA1701A rotating speaker',m:'both',s:`tray ≈ ${R.trayW} × ${R.trayH} × ${R.trayD}, sweep Ø ≈ ${2*R.sweepR}`,st:'have',t:`Flat polystyrene diaphragm in a cream plastic tray, 8 Ω. The tray is bolted by its magnet to a copper axle that runs left to right, so the face swings around the axle about ${R.faceR} mm out. Audio reaches it through two sprung contacts, one at each end of the axle under a translucent cover, with the wires running through the axle. The white lead goes to one bracket and the black one to the other. RA-200 and RA-50 units carry JA1701B on the back of the tray, and the RA-50 catalog lists JA-1701B. Each unit stands on its own plywood base board, which is solid under the tray, so the swept circle has to be smaller than the axle height. One such board is stamped October 1971. Sizes are scaled from photos, checked against an RA-50 of known width; expect ±10 %. Measure yours.`},
+  cw:{n:'Counterweight',m:'both',s:`≈ ${R.cwPlate} × ${R.cwPlate} plate on a ≈ ${R.cwRod} rod`,st:'have',t:'A threaded rod opposite the speaker carries a square steel plate that balances the tray. The nuts set the balance: mark their position before taking anything apart.'},
+  drive:{n:'Pulley and belt',m:'both',s:`pulley Ø ≈ ${R.pulleyD}, on the left of each rotor`,st:'have',t:'Cream spoked pulley on the axle, driven by a square-section rubber belt from a small stepped pulley on the motor shaft. Old belts stretch or crack: check them before the first run. With the belt off, a light push should keep the rotor turning.'},
+  motor:{n:'Motor and speed regulator',m:'both',s:'box ≈ 215 × 112 × 125 in the RA-200R',st:'have',t:'Open-frame induction motor (Yamaha JC00008) with a 1.5 µF capacitor on its second winding, on rubber mounts. The regulator board (LC0967) holds the speed by reading a pickup coil and throttling the motor through two power transistors. It is drawn for 100 V AC. Each board has its own trimmer for the slow (Chorus) speed. In the RA-200R each motor and board sits in a steel box on a rubber mat behind its rotor.'},
+  harness:{n:'Wiring harness',m:'original',s:'main looms, routed as photographed',st:'ref',t:'Each rotor has a white 6P plug (motor AC and speed) and a small 2P plug (audio) behind its motor box. On the 6P lead, green and orange carry the motor AC; yellow, white, red and violet are the speed network. All six are at mains potential. A loom runs along the foot of the motor boxes, up into the preamp chassis and down both side walls to terminal strips. A lead goes from a tag strip to the socket on each power module. The routes follow photos of open cabinets; individual connections are not traced. Hide it with Show → Wiring. See docs/wiring.md.'},
+  baffle:{n:'Speaker baffle',m:'original',s:`≈ ${P.W-2*P.side} × 670`,st:'ref',t:'Front baffle with four 12" cut-outs in a 2 × 2 block.'},
+  speaker:{n:'JA3052A 12" speaker',m:'original',s:'Ø 305 (12"), 8 Ω, 50 W on the label',st:'ref',t:'Four stationary speakers with cast four-spoke baskets, two per amp module. The magnet label reads 8 Ω 50 W, although listings often quote 60 W. Not part of the DIY head.'},
+  ampBoard:{n:'Amp board',m:'original',s:`≈ ${P.W-2*P.side} × 600`,st:'ref',t:'Removable plywood board behind the rear grille. It closes the back of the 4×12 enclosure and carries the three amp modules.'},
+  amp:{n:'Power amp module',m:'original',s:'≈ 125 × 405 × 100 each',st:'ref',t:'Three identical modules. By one seller\'s account, one drives the three rotors and two drive the 12" pairs. Each has a finned heatsink with two TO-3 transistors, a driver board, two filter capacitors and its own transformer. One chassis in the photos is stamped ND90083. The RA-100 service sheet tests this kind of module at 90 W into 4 Ω. The brochure gives 180 W of output in total; most sources round it to 200 W.'},
+  casters:{n:'Casters',m:'original',s:`≈ ${P.caster} high`,st:'ref',t:'Four swivel casters under the cabinet.'},
+  diyCase:{n:'DIY case',m:'diy',s:`${Q.W} W × ${QO.H} H × ${QO.D} D over the side cheeks (proposal)`,st:'need',t:`${Q.wall} mm Baltic birch with a dark walnut stain and varnish outside, and bare wood inside the bay. Dark wood inside and under the rotors shows the inside, the grille frame and the rotor base boards in the cabinet wood instead, to compare. The layout follows the build in reference/inspiration-build, which is black. The two side cheeks have rounded corners (radius ${Q.cornerR}, as on the original) and stand ${Q.lip} mm proud of the box all round, which gives the RA-200R outline without its aluminium trim. The grille frame has a matching rounded front-top corner, and the top bends into the back with the same radius, so no edge on top is sharp. The box between them is ${Q.W-2*Q.wall} × ${QH-Q.feet} × ${Q.D}. A rotor bay on top and an electronics base below. The top panel stops ${Q.topRet+2} mm short of the front so the rotors also radiate upward, as on the original. The bay is sized for the rotor sweep (Ø ≈ ${2*R.sweepR}) plus clearance. All sizes are parameters (object Q).`},
+  diyFrame:{n:'Lift-off grille frame',m:'diy',s:`${Q.W-2*Q.wall-2} × ${Q.rotH-Q.wall} front, ${Q.topRet} onto the top`,st:'need',t:'A birch frame that sits between the case sides, flush with the box front and top once the cloth is on, with a rounded front-top corner and three openings on the front and three on the top, one pair per rotor. Two stiles stand between the rotors. It follows build-open-front.jpeg and does the job of the original hood. Its reach over the top is an estimate. Lift it off with Show → Rotor hood.'},
+  diyGrille:{n:'Grille cloth',m:'diy',s:`${Q.W-2*Q.wall-2} wide, front, rounded corner and ${Q.topRet} on top`,st:'have',t:'Stretched over the lift-off frame: front, rounded corner and top. Head cloth picks between three. WEM Starfinder is the cloth on hand: a charcoal open mesh with rows of boxes outlined in red with a cream line just inside, a dark red bar with two cream rungs joining each box to the next, and one silver thread between the rows. Drawn from a close view of a WEM 4×12 cabinet photo, with estimated sizes, and it runs on unbroken from the top over the corner to the front. Plain grey is the cloth of the build in reference/inspiration-build. Tweed is the lacquered cotton twill that covers 1950s Fender amps, golden with fine diagonal ribs, drawn from a photo of a 1953 Champ. It is a cabinet covering, not a grille cloth: it is dense, and lacquer seals it, so it would dull the rotors unless it is left unlacquered and tested first.'},
+  diyPanel:{n:'Recessed control plate',m:'diy',s:`≈ 320 × 80 aluminium behind a ${Q.slot[0]} × ${Q.slot[1]} slot`,st:'need',t:'An aluminium plate behind a rounded slot in the base front, right of centre, so nothing sticks out of the case. Left to right: Input jack, Volume (A50K), Speed 1/2/3 (B5K), Slow/Fast toggle, Rotor-stop toggle, Footswitch (TRS). Each has a small printed legend; Show → Control labels names them in the view. The build this follows has three knobs in the same kind of slot; this plan adds Volume. See docs/front-panel-controls.md.'},
+  sure:{n:'Sure AA-AB33182 amp',m:'diy',s:'152 × 114 × 33 (spec), drawn from its CAD model',st:'have',t:'4×100 W class-D, one channel per rotor, channel 4 spare. 27 V DC. BTL outputs: never join the − sides. It draws about 10.6 W idling with its fan on, and is 92% efficient at full power (manual). The 60 mm fan sits on the heatsink and only stirs the air inside the base; it does not move air through the case. The board is turned so the heatsink fins point at the rear vent and the RCA inputs face the middle. Shape from cad/sure-aa-ab33182-amp-board.stl.'},
+  psu:{n:'27 V power supply',m:'diy',s:'215 × 115 × 50 (NES-350 spec)',st:'have',t:'Mean Well NES-350-27. Set the 115/230 V selector to match the wall. 88% efficient at full load. Its 6 cm fan, in the top cover, starts when the supply reaches about 55 °C and stops at 50 °C. Good for full load in air up to 50 °C, and for 60% at 60 °C (datasheet).'},
+  relay:{n:'Relay / control board',m:'diy',s:'≈ 100 × 70 × 30',st:'need',t:'12 V Tremolo/Chorus 4PDT relay (+ optional stop relay), flyback diodes, buck 27→12 V.'},
+  power:{n:'Mains inlet and power switch',m:'diy',s:'IEC C14 fused inlet and rocker switch on a 132 × 64 plate',st:'need',t:'On the rear of the base, behind the power supply and away from the input jack. The mains cable plugs into the IEC C14 inlet, which has its fuse in a drawer under the pins. The rocker switches the whole head; use a double-pole switch rated at least 250 VAC. Earth the plate to the inlet earth pin. The motor AC (≈100–117 V) comes from the BrownBox or a step-down transformer.'},
+  vent:{n:'Base ventilation',m:'diy',s:'9 intake slots 140 × 10 in the bottom, slotted plate ≈ 170 × 110 on the rear',st:'need',t:'The heat is in the base. From the datasheets: about 22 W idling, 25 to 30 W at playing level, and 55 to 65 W with three channels flat out. Neither fan moves air through the case: the amp fan and the supply fan only stir the air inside. So the air changes by convection alone: in through nine slots in the bottom panel near the front (126 cm², the feet leave 20 mm under the case), across the supply and the amp, and out through a slotted plate on the rear (105 cm²) that faces the ends of the heatsink fins. With only about 8 cm of height between the two, that flow carries a few watts, and the plywood walls carry most of the rest. Estimate: the base runs about 11 °C above the room at playing level and about 20 °C above it flat out. That is fine for playing. Flat out in a 30 °C room it reaches about 50 °C, the limit for the supply at full load (here it runs at about two thirds). An 80 mm 12 V fan behind the rear plate would cut both rises to less than half. Back both openings with fine mesh. The rotor bay has no vents: it is open at the front and top, and the original has none there. Working in docs/power-and-safety.md.'},
+  diyRear:{n:'Removable rear panel of the base',m:'diy',s:`${Q.W-2*Q.wall} × ${Q.baseH-Q.wall} × ${Q.wall}, six M5 screws`,st:'need',t:'The way into the base. It is screwed, not glued: four screws into a 20 × 20 post in each rear corner and two into a cleat under the rotor shelf, all into threaded inserts so it can come off many times. It carries the mains plate and the vent plate, and their wires have a loop long enough to lay it flat behind the head (the loop is not drawn). It closes on a thin foam gasket so it cannot buzz. Unplug the mains cable before taking it off. Base → Panel off shows it laid down. The bottom is not the way in: the head would have to be turned over with the rotors in it.'},
+  tray:{n:'Slide-out electronics board',m:'diy',s:'670 × 300 × 9 plywood, two thumbscrews at the rear',st:'need',t:'The amp board, the power supply, the relay board and the plug strip all sit on this one board, which lies on the bottom of the base. Nothing holds it deep inside, where a screwdriver would not fit. Its front edge slides under a rebated batten that stops it and holds it down, two strips guide its sides, and a knurled thumbscrew in each rear corner locks it into a threaded insert in the bottom. Both thumbscrews are just inside the rear opening and turn by hand. For a look or a clean, the rear panel off is enough. For a repair: pull the plugs, undo the two thumbscrews and slide the board out onto the bench (Base → Board out). It is 670 wide to pass between the two corner posts (682 clear), and it stops short of the intake slots in the bottom.'},
+  plugs:{n:'Plugs for rotors and controls',m:'diy',s:'3 × 6P, 3 × 2P, 2 for the control loom',st:'need',t:'Just inside the rear opening. Each rotor has a white 6P plug for motor and speed, rated for mains, and a black 2P plug for audio; the types differ so they cannot be swapped. Two more plugs carry the loom to the control plate at the front: one for the speed pots, which are at mains potential, and one for the input, volume, toggles and footswitch. The leads from the rotors come down through the shelf at the rear. With all of these pulled, the electronics board is free. See docs/wiring.md.'},
+};
+/** The wooden pieces of the DIY head, numbered as in docs/cut-list.md and cad/diy-head-pieces.obj (both written by cad/make_cut_list.py from the same sizes). 19 mm birch plywood unless a piece says otherwise. n name, q quantity, s size, t notes. */
+const KIT = (()=>{
+  const {W,D,baseH,wall:w,lip,cornerR,topRet,feet}=Q, iw=W-2*w, H=QH, rb=cornerR-lip, rc=rb-2, fh=H-2-(feet+baseH+w), st=fh-90, tl=topRet-rc-28;
+  return {
+    1:{n:'Side cheek',q:2,s:`${H-feet+2*lip} × ${D+2*lip} × ${w}`,t:`All four corners rounded to radius ${cornerR}. Every other piece sits ${lip} mm inside its edge. One left, one right: mark the inside faces as a mirrored pair.`},
+    2:{n:'Bottom',q:1,s:`${iw} × ${D} × ${w}`,t:'Nine intake slots 140 × 10 near the front, two M5 threaded inserts for the thumbscrews near the rear, four feet underneath. Drawing in docs/cut-list.md.'},
+    3:{n:'Rotor shelf',q:1,s:`${iw} × ${D-2*w} × ${w}`,t:'Carries the three rotor units. Sits between the base front and the back panel. Drill the three holes for the rotor leads at the rear once the units are in place.'},
+    4:{n:'Base front',q:1,s:`${iw} × ${baseH} × ${w}`,t:`A rounded slot ${Q.slot[0]} × ${Q.slot[1]} for the controls, its centre ${iw/2+Q.slot[2]} from the left end and 72 above the bottom edge. Covers the front edge of the shelf.`},
+    5:{n:'Back panel',q:1,s:`${iw} × ${H-rb-(feet+baseH)} × ${w}`,t:'Closes the back of the rotor bay. Its lower edge covers the rear edge of the shelf; below it is the opening for the removable rear panel.'},
+    6:{n:'Top',q:1,s:`${iw} × ${D-topRet-2-rb} × ${w}`,t:`Stops ${topRet+2} short of the front, where the grille frame takes over.`},
+    7:{n:'Top-back corner',q:1,s:`${iw} long, ${rb} × ${rb} section`,t:`A quarter-round that joins the top to the back: outer radius ${rb}, inner radius ${rb-w}. Kerf-bent ply, a laminated block or a solid moulding.`},
+    8:{n:'Rear panel of the base',q:1,s:`${iw} × ${baseH-w} × ${w}`,t:'Removable: not glued. Six holes for M5 screws, a cut-out behind the vent plate and two for the mains parts. Drawing in docs/cut-list.md.'},
+    9:{n:'Corner post',q:2,s:`${baseH-w} × 20 × 20`,t:'Glued into each rear corner of the base, flush behind the rear panel. Two M5 threaded inserts in each.'},
+    10:{n:'Rear cleat',q:1,s:`${iw-40} × 20 × 20`,t:'Glued under the shelf between the two posts. Two M5 threaded inserts.'},
+    11:{n:'Grille frame, bottom rail',q:1,s:`${iw-2} × 45 × ${w}`,t:'The frame is glued up on its own and lifts off. It is 2 mm narrower than the opening.'},
+    12:{n:'Grille frame, top rail',q:1,s:`${iw-2} × ${45-rc} × ${w}`,t:'Under the rounded corner piece.'},
+    13:{n:'Grille frame, corner',q:1,s:`${iw-2} long, ${rc} × ${rc} section`,t:`Quarter-round, radius ${rc}: the rounded front-top corner the cloth wraps over.`},
+    14:{n:'Grille frame, outer stile',q:2,s:`${st} × 45 × ${w}`,t:'One at each end of the front.'},
+    15:{n:'Grille frame, inner stile',q:2,s:`${st} × 40 × ${w}`,t:'Between the rotors, centred 120 either side of the middle.'},
+    16:{n:'Grille frame, top return, outer',q:2,s:`${tl} × 45 × ${w}`,t:'Lies flat on top, in line with an outer stile.'},
+    17:{n:'Grille frame, top return, inner',q:2,s:`${tl} × 40 × ${w}`,t:'Lies flat on top, in line with an inner stile.'},
+    18:{n:'Grille frame, top return, back rail',q:1,s:`${iw-2} × 28 × ${w}`,t:'Lies flat on top, against the front edge of the top panel.'},
+    19:{n:'Electronics board',q:1,s:'670 × 300 × 9',t:'9 mm plywood. Slides out of the back. Two holes for the M5 thumbscrews in its rear corners.'},
+    20:{n:'Front batten',q:1,s:'640 × 24 × 18',t:'With a rebate 8 deep and 9 high along one edge, to catch the front edge of the electronics board. Or two strips glued together: 640 × 16 × 9 and 640 × 24 × 9.'},
+    21:{n:'Side guide',q:2,s:'280 × 10 × 9',t:'Glued to the bottom, one along each side of the electronics board.'}
+  };
+})();
+/** What each piece is cut from, and for some a label on a feature of it when the piece is shown alone (Inspect pieces): [text, x, y, z] with x, y, z from 0 to 1 across the piece as it stands in the head (x to the right, y up, z to the front). */
+{
+  const mat={7:'Kerf-bent plywood, a laminated block or a solid moulding',9:'Strip 20 × 20',10:'Strip 20 × 20',13:'Solid quarter-round moulding',19:'9 mm birch plywood',20:'Strip 9 thick, or one rebated strip',21:'Strip 9 thick'};
+  const feat={1:[`corners R ${Q.cornerR}`,0.5,0.99,0.01],4:[`slot ${Q.slot[0]} × ${Q.slot[1]}`,0.5+Q.slot[2]/(Q.W-2*Q.wall),0.45,1],7:[`outside R ${Q.cornerR-Q.lip} · inside R ${Q.cornerR-Q.lip-Q.wall}`,0.5,1,0],13:[`R ${Q.cornerR-Q.lip-2}`,0.5,1,1],20:['rebate 8 × 9',0.5,0,0]};
+  for(const i in KIT){KIT[i].m=mat[i]||'19 mm birch plywood'; KIT[i].f=feat[i]||null;}
+}
+
+
+const $ = id => document.getElementById(id);
+const view = $('view');
+if (!window.THREE) { $('loading').textContent = 'The 3D engine could not load. Check the connection and reload.'; }
+else {
+$('loading').remove();
+const renderer = new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35,1,10,20000);
+camera.position.set(1500,1000,2600);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0,580,0);
+scene.add(new THREE.HemisphereLight(0xf6efe0,0x2a3236,0.5));
+const sun = new THREE.DirectionalLight(0xffffff,0.55); sun.position.set(900,1800,1400); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xbcd2e0,0.35); fill.position.set(-1200,700,-1300); scene.add(fill);
+const grid = new THREE.GridHelper(4000,40,0x3a4a50,0x24302f); scene.add(grid);
+const PI = Math.PI;
+
+/** ---------- Textures drawn on canvases ---------- */
+function canvasTex(w,h,draw){
+  const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.encoding=THREE.sRGBEncoding; t.anisotropy=8; return t;
+}
+/** Basket weave over the whole canvas, cell px per square. */
+function weave(g,w,h,cell,a,b){
+  g.fillStyle=a; g.fillRect(0,0,w,h);
+  for(let y=0,j=0;y<h;y+=cell,j++) for(let x=0,i=0;x<w;x+=cell,i++){
+    if((i+j)%2){g.fillStyle=b; g.fillRect(x,y,cell,cell);}
+    g.fillStyle='rgba(0,0,0,.22)'; g.fillRect(x,y+cell-1,cell,1); g.fillRect(x+cell-1,y,1,cell);
+  }
+}
+/** Seeded random numbers, so the drawn textures look the same on every load. */
+function rng(seed){let a=seed>>>0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+/** Smooth noise that repeats every nx × ny cells, so a texture built from it tiles. */
+function tileNoise(nx,ny,rnd){
+  const v=new Float32Array(nx*ny).map(()=>rnd()), at=(x,y)=>v[((y%ny)+ny)%ny*nx+((x%nx)+nx)%nx];
+  return (x,y)=>{
+    const xi=Math.floor(x), yi=Math.floor(y), fx=x-xi, fy=y-yi, sx=fx*fx*(3-2*fx), sy=fy*fy*(3-2*fy);
+    const a=at(xi,yi), b=at(xi+1,yi), c=at(xi,yi+1), d=at(xi+1,yi+1);
+    return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy;
+  };
+}
+/** Dark varnished wood, plain-sawn: growth rings bent by slow noise into long arches and straight runs, a dark edge on each ring, fine fibre streaks and open pores. The grain runs along the canvas width, and the texture tiles both ways. */
+const WOOD = canvasTex(1024,512,(g,w,h)=>{
+  const rnd=rng(7), bend=tileNoise(2,3,rnd), wob=tileNoise(6,20,rnd), fibre=tileNoise(4,256,rnd), fine=tileNoise(9,128,rnd), tone=tileNoise(2,7,rnd), fig=tileNoise(48,3,rnd);
+  const img=g.createImageData(w,h), d=img.data, LO=[38,20,11], HI=[112,64,32], RINGS=30;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const u=x/w, v=y/h;
+    const t=v*RINGS+bend(u*2,v*3)*3.2+wob(u*6,v*20)*0.5, r=t-Math.floor(t);
+    /** Each ring lightens slowly, then ends in a thin dark line. */
+    const ring=Math.pow(r,7)*0.42+r*0.14;
+    const k=Math.min(1,Math.max(0,0.7-ring-(fibre(u*4,v*256)-0.5)*0.34-(fine(u*9,v*128)-0.5)*0.2+(tone(u*2,v*7)-0.5)*0.5+(fig(u*48,v*3)-0.5)*0.08));
+    const o=(y*w+x)*4; for(let c=0;c<3;c++) d[o+c]=LO[c]+(HI[c]-LO[c])*k; d[o+3]=255;
+  }
+  g.putImageData(img,0,0);
+  /** Pores: short dark dashes along the grain. */
+  g.lineCap='round';
+  for(let n=0;n<2600;n++){
+    const x=rnd()*w, y=rnd()*h, l=3+rnd()*11;
+    g.strokeStyle=`rgba(30,15,7,${0.10+rnd()*0.22})`; g.lineWidth=0.5+rnd()*0.6;
+    g.beginPath(); g.moveTo(x,y); g.lineTo(x+l,y+(rnd()-0.5)*0.6); g.stroke();
+  }
+});
+/** A varnished wood surface. rx, ry: repeats per UV unit; ox, oy: where on the board it starts, so no two panels show the same figure; turn: grain along v instead of u; satin: a duller finish, for wood inside the case. */
+function wood(rx=1,ry=1,ox=0,oy=0,turn=false,satin=false){
+  const m=WOOD.clone(); m.needsUpdate=true; m.repeat.set(rx,ry); m.offset.set(ox,oy); if(turn) m.rotation=PI/2;
+  return satin?new THREE.MeshPhysicalMaterial({map:m,roughness:0.7,specularIntensity:0.25}):new THREE.MeshPhysicalMaterial({map:m,roughness:0.36,clearcoat:0.55,clearcoatRoughness:0.16});
+}
+/** Grille cloths for the DIY head, drawn at s px per mm over a w × h canvas. off: how far down the cloth this panel starts, in px, so a pattern runs on from one panel to the next. */
+const CLOTH = {
+  grey:(g,w,h)=>weave(g,w,h,3,'#84878a','#6f7275'),
+  /** Fender tweed, from a photo of a 1953 Champ: a lacquered cotton twill with fine diagonal ribs, golden yellow and brown by turns, falling to the right. Rib pitch is an estimate. */
+  tweed:(g,w,h,s,off=0)=>{
+    const t=document.createElement('canvas'); t.width=8; t.height=7; const c=t.getContext('2d');
+    c.fillStyle='#d8a544'; c.fillRect(0,0,8,4); c.fillStyle='#9c601d'; c.fillRect(0,4,8,3);
+    /** Each rib is a row of short stitches. */
+    c.fillStyle='#e9bf66'; c.fillRect(0,1,3,2); c.fillRect(4,1,3,2);
+    c.fillStyle='#b9812e'; c.fillRect(3,0,1,4); c.fillRect(7,0,1,4);
+    c.fillStyle='#7c4712'; c.fillRect(1,4,1,3); c.fillRect(5,4,1,3);
+    c.fillStyle='rgba(60,32,6,.55)'; c.fillRect(0,6,8,1);
+    const R=w+h+off;
+    g.save(); g.translate(0,-off); g.rotate(PI/4); g.fillStyle=g.createPattern(t,'repeat'); g.fillRect(-R,-R,2*R,2*R); g.restore();
+    /** Lacquer: an uneven amber cast. */
+    const rnd=rng(23+Math.round(off));
+    for(let n=0;n<26;n++){
+      const x=rnd()*w, y=rnd()*h, r=(40+rnd()*110)*s, gr=g.createRadialGradient(x,y,0,x,y,r), d=rnd()<0.5;
+      gr.addColorStop(0,d?'rgba(120,64,10,.16)':'rgba(255,226,150,.12)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=gr; g.fillRect(x-r,y-r,2*r,2*r);
+    }
+  },
+  /** WEM Starfinder cloth, from a close view of a 4×12 cabinet photo: a charcoal open mesh, rows of boxes outlined in red with a cream line just inside, a dark red bar and two cream rungs joining each box to the next, and one silver thread between the rows. Sizes are estimates from that photo. */
+  wem:(g,w,h,s,off=0)=>{
+    weave(g,w,h,3,'#1f2126','#131417');
+    const PX=40*s, PY=52*s, BW=33.5*s, BH=22*s, RAD=4.5*s, RED='#c0443f', DARK='#7c2a2c', CREAM='#ecd2bd', rnd=rng(11);
+    g.lineJoin='round';
+    const k0=Math.floor((off-PY)/PY);
+    for(let k=k0;;k++){
+      const yc=PY/2+k*PY-off; if(yc>h+PY) break;
+      /** Silver thread, half way to the next row: a bright line that glints unevenly. */
+      const ys=yc+PY/2;
+      g.fillStyle='rgba(150,158,176,.35)'; g.fillRect(0,ys-0.9*s,w,1.8*s);
+      for(let x=0;x<w;){const l=(1.5+rnd()*5)*s; g.fillStyle=`rgba(${218+rnd()*37|0},${224+rnd()*31|0},255,${0.45+rnd()*0.55})`; g.fillRect(x,ys-0.45*s,l,0.9*s); x+=l+rnd()*0.8*s;}
+      for(let x=PX/2;x<w+PX;x+=PX){
+        /** The bar between this box and the next. */
+        const gx=x+BW/2-0.6*s, gw=PX-BW+1.2*s;
+        g.fillStyle=DARK; g.fillRect(gx,yc-BH/2+2*s,gw,BH-4*s);
+        g.fillStyle=RED; g.fillRect(gx,yc-4.2*s,gw,8.4*s);
+        g.fillStyle=CREAM; for(const dy of [-1.9,1.9]) g.fillRect(gx-1.6*s,yc+(dy-0.5)*s,gw+3.2*s,1*s);
+        g.strokeStyle=RED; g.lineWidth=1.9*s; rr(g,x-BW/2,yc-BH/2,BW,BH,RAD); g.stroke();
+        g.strokeStyle=CREAM; g.lineWidth=1*s; rr(g,x-BW/2+1.6*s,yc-BH/2+1.6*s,BW-3.2*s,BH-3.2*s,RAD-1.2*s); g.stroke();
+      }
+    }
+    /** The mesh shows through the threads, which makes them look woven in. */
+    g.fillStyle='rgba(0,0,0,.2)';
+    for(let x=2;x<w;x+=3) g.fillRect(x,0,1,h);
+    for(let y=2;y<h;y+=3) g.fillRect(0,y,w,1);
+  }
+};
+/** A cloth panel wmm × hmm with the frame openings shaded through it. off: mm of cloth above this panel. turn: draw it turned a quarter, for the strip that wraps the rounded corner. */
+function clothTex(kind,wmm,hmm,wins=[],off=0,turn=false){
+  const s=2, W=Math.round(wmm*s), H=Math.round(hmm*s);
+  return canvasTex(turn?H:W,turn?W:H,g=>{
+    if(turn){g.translate(H,0);g.rotate(PI/2);}
+    CLOTH[kind](g,W,H,s,off*s);
+    g.fillStyle={wem:'rgba(0,0,0,.28)',grey:'rgba(20,22,26,.13)',tweed:'rgba(50,28,6,.10)'}[kind];
+    for(const [x,y,ww,hh] of wins){rr(g,x*s,y*s,ww*s,hh*s,10);g.fill();}
+  });
+}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+const BEIGE=['#c8a877','#a5855a'];
+const weaveTile = (a,b) => canvasTex(32,32,(g,w,h)=>weave(g,w,h,16,a,b));
+/** Vinyl covering: flat colour with a fine grain. */
+const vinylTex = (base) => canvasTex(128,128,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<1400;i++){g.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'0,0,0'},${.03+Math.random()*.05})`;g.fillRect(Math.random()*w,Math.random()*h,2,2);}});
+/** One 38 mm repeat of the teal cloth: a pair of thin blue lines. */
+const pinTex = canvasTex(76,8,(g,w,h)=>{g.fillStyle='#16353c';g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.035)';for(let x=0;x<w;x+=2)g.fillRect(x,0,1,h);g.fillStyle='#6f8fc4';g.fillRect(35,0,2,h);g.fillRect(40,0,2,h);});
+/** Yamaha emblem: three tuning forks in a ring. R = outer radius of the ring in px. Each fork has two tines on one side of the centre and a stem with a pointed tip on the other, as on the badge in cabinet-front-5. */
+function forkLogo(g,cx,cy,R,fg,bg){
+  g.save();g.translate(cx,cy);g.lineCap='butt';g.lineJoin='round';
+  g.strokeStyle=fg;g.lineWidth=R*0.075;g.beginPath();g.arc(0,0,R*0.96,0,7);g.stroke();
+  const r=R*0.88;
+  const fork=(col,grow)=>{
+    g.strokeStyle=col;g.fillStyle=col;g.lineWidth=0.11*r+grow;
+    g.beginPath();g.moveTo(-0.115*r,0.7*r);g.lineTo(-0.115*r,-0.3*r);g.arc(0,-0.3*r,0.115*r,PI,PI*2,false);g.lineTo(0.115*r,0.7*r);g.stroke();
+    g.lineWidth=grow;g.beginPath();g.moveTo(0,-0.92*r);g.lineTo(0.085*r,-0.7*r);g.lineTo(0.04*r,-0.52*r);g.lineTo(0.04*r,-0.42*r);g.lineTo(-0.04*r,-0.42*r);g.lineTo(-0.04*r,-0.52*r);g.lineTo(-0.085*r,-0.7*r);g.closePath();g.fill();if(grow)g.stroke();
+  };
+  for(let i=0;i<3;i++){g.save();g.rotate(i*PI*2/3);fork(bg,0.09*r);fork(fg,0);g.restore();}
+  g.restore();
+}
+/** YAMAHA badge, 160 × 46 mm: a bright metal frame around a black field, with the emblem and raised letters. Proportions from cabinet-front-5 and cabinet-front-6-straight-on. */
+const badgeTex = canvasTex(1024,294,(g,w,h)=>{
+  const k=w/160, b=4.5*k, field='#08090a';
+  const metal=g.createLinearGradient(0,0,0,h);metal.addColorStop(0,'#e6e8e7');metal.addColorStop(0.5,'#c9cccb');metal.addColorStop(1,'#aeb2b1');
+  g.fillStyle=metal;g.fillRect(0,0,w,h);
+  /** Brushed grain. */
+  g.globalAlpha=0.07;for(let i=0;i<600;i++){g.fillStyle=Math.random()<.5?'#fff':'#000';g.fillRect(Math.random()*w,Math.random()*h,50+Math.random()*140,1);}g.globalAlpha=1;
+  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=3;g.strokeRect(1.5,1.5,w-3,h-3);
+  /** Recessed field with a shadow line along the frame's inner edge. */
+  g.fillStyle=field;g.fillRect(b,b,w-2*b,h-2*b);
+  g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=3;g.strokeRect(b-1.5,b-1.5,w-2*b+3,h-2*b+3);
+  g.fillStyle='rgba(255,255,255,.03)';for(let i=0;i<1800;i++)g.fillRect(b+Math.random()*(w-2*b),b+Math.random()*(h-2*b),2,2);
+  forkLogo(g,22.6*k,h/2,16.3*k,'#d2d5d4',field);
+  /** Letters: heavy, cap height about 26 mm, running from 42 to 151 mm. The outline stroke thickens the stems to match the cast letters. */
+  g.font=`bold ${24.5/0.716*k}px Arial, Helvetica, sans-serif`;g.textBaseline='alphabetic';g.textAlign='left';
+  const sx=107*k/g.measureText('YAMAHA').width;
+  const face=g.createLinearGradient(0,h/2-12*k,0,h/2+12*k);face.addColorStop(0,'#e9ebea');face.addColorStop(1,'#b9bdbc');
+  g.save();g.translate(43*k,h/2+12.25*k);g.scale(sx,1);g.fillStyle=face;g.strokeStyle=face;g.lineJoin='miter';g.lineWidth=1.5*k;g.strokeText('YAMAHA',0,0);g.fillText('YAMAHA',0,0);g.restore();
+});
+/** Hood cloth with the frame openings showing through as darker fields. wins = [x,y,w,h] in mm. */
+function hoodTex(wmm,hmm,wins,a=BEIGE[0],b=BEIGE[1],shade='rgba(40,26,12,.2)',cell=10){
+  const s=2;
+  return canvasTex(Math.round(wmm*s),Math.round(hmm*s),(g,w,h)=>{
+    weave(g,w,h,cell,a,b);
+    g.fillStyle=shade;
+    for(const [x,y,ww,hh] of wins){rr(g,x*s,y*s,ww*s,hh*s,10);g.fill();}
+  });
+}
+/** Rear panel legend, drawn as the panel looks from behind. Positions in mm from its top-left corner, scaled from cabinet-rear-4-straight-on and checked against close photos of serials 1024, 1037 and 1521. */
+const PANEL = {ext:138,high:187,low:217,knobs:[265,307,349,391,433],win:515,remote:563,lamp:599,power:626,cy:63,legend:94,arcR:17.2};
+function panelTex(wmm,hmm){
+  const s=4096/wmm;
+  return canvasTex(4096,Math.round(hmm*s),(g,w,h)=>{
+    const X=v=>v*s, white='#ecebe4', ink='#141516', silver='#c6c9ca', D=PI/180;
+    g.fillStyle=ink;g.fillRect(0,0,w,h);
+    g.fillStyle='rgba(255,255,255,.018)';for(let i=0;i<2600;i++)g.fillRect(Math.random()*w,Math.random()*h,5,1.5);
+    g.textBaseline='middle';g.lineCap='butt';
+    /** Condensed lettering. size = cap height in mm. it = slanted, as on the tremolo, remote and power legends. sq = horizontal squeeze. */
+    const txt=(t,x,y,size,{it=false,align='center',sq=0.8,color=white,weight='bold'}={})=>{
+      g.save();g.translate(X(x),X(y));g.transform(sq,0,it?-0.2:0,1,0,0);
+      g.font=`${weight} ${X(size/0.716)}px Arial, Helvetica, sans-serif`;g.textAlign=align;g.fillStyle=color;g.fillText(t,0,0);g.restore();
+    };
+    const line=(w)=>{g.strokeStyle=white;g.lineWidth=X(w);};
+    /** Caution box: the heading breaks the top border. */
+    line(0.6);rr(g,X(42),X(37),X(58),X(58),X(3));g.stroke();
+    g.fillStyle=ink;g.fillRect(X(58.5),X(35),X(25),X(4));
+    txt('CAUTION',71,37.2,2.9);
+    ['TO PREVENT ELECTRIC SHOCK,','DO NOT REMOVE COVER.','NO USER-SERVICEABLE PARTS','INSIDE.','REFER SERVICING TO','QUALIFIED SERVICE','PERSONNEL.'].forEach((t,i)=>txt(t,45,46.5+i*6.9,2.5,{align:'left',sq:0.74}));
+    /** Socket and input legends. A bracket joins HIGH and LOW to INPUT. */
+    txt('EXT. SPEAKER',PANEL.ext,PANEL.legend,2.6);
+    const hx=PANEL.high+2, lx=PANEL.low+2, mid=(hx+lx)/2, by=PANEL.legend-1;
+    txt('HIGH',hx,84,2.6);txt('LOW',lx,84,2.6);txt('INPUT',mid,by,2.6);
+    line(0.55);g.beginPath();
+    g.moveTo(X(hx),X(87));g.arcTo(X(hx),X(by),X(hx+3),X(by),X(2.2));g.lineTo(X(mid-6.5),X(by));
+    g.moveTo(X(lx),X(87));g.arcTo(X(lx),X(by),X(lx-3),X(by),X(2.2));g.lineTo(X(mid+6.5),X(by));g.stroke();
+    /** Knob scales: two arcs from 7 to 5 o'clock with a gap at 12, and a small index mark at 9 o'clock under the skirt. */
+    ['VOLUME','BASS','TREBLE','REVERB.','TREMOLO SPEED'].forEach((t,i)=>{
+      const x=PANEL.knobs[i];
+      txt(t,x,PANEL.legend,2.8,{it:i===4});
+      line(1.7);
+      g.beginPath();g.arc(X(x),X(PANEL.cy),X(PANEL.arcR),120*D,266.5*D);g.stroke();
+      g.beginPath();g.arc(X(x),X(PANEL.cy),X(PANEL.arcR),273.5*D,420*D);g.stroke();
+      g.fillStyle=white;g.fillRect(X(x-13.4),X(PANEL.cy-1.6),X(0.6),X(3.2));
+    });
+    txt('REMOTE',PANEL.remote,PANEL.legend,2.5,{it:true});txt('POWER',PANEL.power-2,PANEL.legend,2.5,{it:true});
+    ['ON','OFF','ON'].forEach((t,i)=>txt(t,PANEL.power+13,PANEL.cy-10+i*10,2.4,{it:true,align:'left'}));
+    /** Nameplate, 58 × 37, under TREBLE: bright border, black field, bright boxes for the stamped values. */
+    const nw=58,nh=37,nx=PANEL.knobs[2]-nw/2-1,ny=113, dark='#101112';
+    const sil=(t,x,y,size,o={})=>txt(t,nx+x,ny+y,size,Object.assign({color:silver},o));
+    const cell=(x,y,w2,h2)=>{g.fillStyle=silver;g.fillRect(X(nx+x),X(ny+y),X(w2),X(h2));};
+    cell(0,0,nw,nh);g.fillStyle=dark;g.fillRect(X(nx+0.9),X(ny+0.9),X(nw-1.8),X(nh-1.8));
+    forkLogo(g,X(nx+13.4),X(ny+5),X(2.1),silver,dark);
+    sil('YAMAHA',16.2,5.1,2.5,{align:'left'});sil('A M P L I F I E R',33,5.2,1.3,{align:'left',weight:'normal',sq:0.9});
+    sil('MODEL',4.3,9.7,1.15,{align:'left'});sil('SER. NO.',31.3,9.7,1.15,{align:'left'});
+    cell(4,11.6,22,4.6);cell(31,11.6,22,4.6);
+    txt('RA-200R',nx+15,ny+14,2.3,{color:'#161616',sq:0.9});
+    txt('1037',nx+42,ny+14,2.7,{color:'#4a4d4e',weight:'normal',it:true,sq:1.05});
+    cell(4,19.7,7,3.8);txt('117',nx+7.5,ny+21.7,1.9,{color:'#161616'});
+    sil('V   50-60 Hz',12.2,21.7,1.6,{align:'left'});
+    g.strokeStyle=silver;g.lineWidth=X(0.35);g.beginPath();g.moveTo(X(nx+27.6),X(ny+21.7));g.bezierCurveTo(X(nx+28.9),X(ny+20.1),X(nx+30.1),X(ny+23.3),X(nx+31.6),X(ny+21.7));g.stroke();
+    cell(34,19.7,11,3.8);txt('300',nx+39.5,ny+21.7,1.9,{color:'#161616'});sil('W',46.2,21.7,1.6,{align:'left'});
+    sil('1φ',5,25.7,1.25,{align:'left'});sil('PATENT PENDING',26,25.7,1.15);
+    sil('NIPPON GAKKI CO., LTD.',21.5,29.5,1.5);sil('HAMAMATSU   JAPAN',23,33.1,1.05);
+    g.fillStyle=silver;rr(g,X(nx+37),X(ny+25.3),X(16.5),X(7.6),X(3.8));g.fill();
+    /** Panel screws and three open holes, where the photos show them. */
+    const head=(x,y,open)=>{
+      g.fillStyle=open?'#040404':'#45494b';g.beginPath();g.arc(X(x),X(y),X(open?1.7:2.1),0,7);g.fill();
+      if(open){g.strokeStyle='#3a3d3f';g.lineWidth=X(0.4);g.stroke();return;}
+      g.strokeStyle='#17181a';g.lineWidth=X(0.5);g.beginPath();g.moveTo(X(x-1.3),X(y));g.lineTo(X(x+1.3),X(y));g.moveTo(X(x),X(y-1.3));g.lineTo(X(x),X(y+1.3));g.stroke();
+    };
+    for(const [x,y] of [[22,52],[22,84],[112,84],[206,15],[355,17],[503,22],[410,50],[410,77],[257,118],[257,hmm-6],[596,44],[594,86],[664,70],[663,91],[668,hmm-16],[40,hmm-8],[160,130]]) head(x,y,false);
+    for(const [x,y] of [[189,103],[307,105],[387,104]]) head(x,y,true);
+  });
+}
+/** Small printed label, black on a transparent ground. */
+function labelTex(lines,w=256,h=96,color='#1b1b1b',px=30){
+  return canvasTex(w,h,(g)=>{g.clearRect(0,0,w,h);g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';lines.forEach((t,i)=>{g.font=`bold ${i?px*0.72:px}px Arial, Helvetica, sans-serif`;g.fillText(t,w/2,h*(i+0.5)/lines.length+ (i?-2:2));});});
+}
+
+const M = {
+  sideVinyl:{map:vinylTex('#3a3d40'),roughness:0.9},
+  lidVinyl:{map:vinylTex('#5b5f61'),roughness:0.9},
+  alu:{color:0xc9ccce,metalness:0.5,roughness:0.4},
+  aluDark:{color:0x6d7275,metalness:0.6,roughness:0.5},
+  chrome:{color:0xe6e8ea,metalness:0.6,roughness:0.18},
+  black:{color:0x0e0f10,roughness:0.55},
+  blackSheet:{color:0x121314,metalness:0.1,roughness:0.6},
+  castGrey:{color:0x55595b,metalness:0.2,roughness:0.75},
+  wood:{color:0x9a6a3c,roughness:0.85},
+  woodDark:{color:0x2b2622,roughness:0.9},
+  birch:{color:0xc9a877,roughness:0.75},
+  white:{color:0xe8e8e4,roughness:0.6},
+  gold:{color:0xc4a646,metalness:0.5,roughness:0.38,side:THREE.DoubleSide},
+  goldCan:{color:0xb39a4c,metalness:0.7,roughness:0.4},
+  zinc:{color:0xb1b2a3,metalness:0.45,roughness:0.42},
+  copper:{color:0xb06c3a,metalness:0.5,roughness:0.4},
+  copperCoil:{color:0xb5622b,metalness:0.6,roughness:0.5},
+  steel:{color:0xa3a8ab,metalness:0.45,roughness:0.45},
+  steelBox:{color:0xc2c6c8,metalness:0.4,roughness:0.4,side:THREE.DoubleSide},
+  cream:{color:0xd9c9a0,roughness:0.65},
+  ivory:{color:0xe2dcc6,roughness:0.55},
+  hardboard:{color:0x9a6a44,roughness:0.85},
+  capClear:{color:0xd9d4a8,roughness:0.25,transparent:true,opacity:0.6},
+  foam:{color:0x1c1c1c,roughness:0.95},
+  styro:{color:0xf1eee4,roughness:0.5},
+  dustcap:{color:0x565b5e,roughness:0.75},
+  paper:{color:0x202224,roughness:0.9,side:THREE.DoubleSide},
+  pcb:{color:0x5e2d24,roughness:0.7},
+  green:{color:0x1f5a3c,roughness:0.6},
+  cap:{color:0xcfc9b6,metalness:0.2,roughness:0.5},
+  blueCap:{color:0x2f6fae,roughness:0.5},
+  ceramic:{color:0xe7e4da,roughness:0.6},
+  rubber:{color:0x202020,roughness:0.95},
+  red:{color:0xc22a1e,roughness:0.5},
+  lamp:{color:0x6a0707,emissive:0x240202,roughness:0.25},
+  knob:{color:0xdfe2e2,metalness:0.45,roughness:0.3},
+  /** Colours here are linear, so near-black parts need very low values to stay dark on screen. */
+  knobSkirt:{color:0x040405,metalness:0.1,roughness:0.3},
+  bakelite:{color:0x0c0907,roughness:0.6},
+  hole:{color:0x000000,roughness:1},
+  cage:{color:0x2a2c2d,metalness:0.5,roughness:0.6,side:THREE.BackSide},
+  pocket:{color:0x151617,roughness:0.7,side:THREE.BackSide},
+  sweep:{color:0xe0592a,transparent:true,opacity:0.5,side:THREE.DoubleSide,depthWrite:false},
+  wG:{color:0x2f9a4f,roughness:0.6}, wO:{color:0xe0792a,roughness:0.6}, wY:{color:0xe3c83a,roughness:0.6},
+  wW:{color:0xe8e6df,roughness:0.6}, wR:{color:0xc8322a,roughness:0.6}, wV:{color:0x7a4fb0,roughness:0.6}, wB:{color:0x2a5fb0,roughness:0.6}
+};
+const mat = k => new THREE.MeshStandardMaterial(M[k]);
+/** Material with its own texture and repeat. */
+function texMat(t,rx=1,ry=1,opt={}){const m=t.clone();m.needsUpdate=true;m.repeat.set(rx,ry);return new THREE.MeshStandardMaterial(Object.assign({map:m,roughness:0.95},opt));}
+const TILE = {beige:weaveTile(BEIGE[0],BEIGE[1]),back:weaveTile('#a39c8c','#6e695e'),diy:weaveTile('#3a3d3f','#2a2c2e')};
+
+const pickables = [];
+/** Add a mesh with part id, layer (shell | grille | hood | hoodFrame | inner | sweep | wiring) and an explode offset. mk = material key or material. */
+function add(parent,geo,mk,x,y,z,part,layer='inner',ex=null){
+  const m = new THREE.Mesh(geo,typeof mk==='string'?mat(mk):mk);
+  m.position.set(x,y,z);
+  m.userData = {part,layer,p0:m.position.clone(),ex:ex?new THREE.Vector3(...ex):null,e0:m.material.emissive?m.material.emissive.getHex():0};
+  parent.add(m); if(layer!=='sweep') pickables.push(m); return m;
+}
+const box = (p,w,h,d,mk,x,y,z,part,layer,ex) => add(p,new THREE.BoxGeometry(w,h,d),mk,x,y,z,part,layer,ex);
+function cyl(p,r1,r2,h,mk,x,y,z,axis,part,layer,ex,open=false,seg=32){
+  const m = add(p,new THREE.CylinderGeometry(r1,r2,h,seg,1,open),mk,x,y,z,part,layer,ex);
+  if(axis==='x') m.rotation.z=-PI/2; if(axis==='z') m.rotation.x=PI/2; return m;
+}
+/** Thin rod between two points, used for belts, wires and rods. */
+function rod(p,a,b,r,mk,part,layer,ex){
+  const d=new THREE.Vector3().subVectors(b,a),m=add(p,new THREE.CylinderGeometry(r,r,d.length(),8),mk,0,0,0,part,layer,ex);
+  m.position.copy(a).addScaledVector(d,0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); m.userData.p0=m.position.clone(); return m;
+}
+/** Rounded rectangle centred on (cx,cy). */
+function rrShape(w,h,r,cx=0,cy=0){
+  const s=new THREE.Shape(),x=cx-w/2,y=cy-h/2;
+  s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.absarc(x+w-r,y+r,r,-PI/2,0,false);s.lineTo(x+w,y+h-r);s.absarc(x+w-r,y+h-r,r,0,PI/2,false);
+  s.lineTo(x+r,y+h);s.absarc(x+r,y+h-r,r,PI/2,PI,false);s.lineTo(x,y+r);s.absarc(x+r,y+r,r,PI,PI*1.5,false);return s;
+}
+/** Extrude a shape. face: 'z' keeps the shape in the x-y plane; 'x' stands it in the z-y plane (shape x = world z), extruding toward -x. */
+function ext(p,shape,depth,mk,x,y,z,part,layer,ex,face='z'){
+  const m=add(p,new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:10}),mk,x,y,z,part,layer,ex);
+  if(face==='x') m.rotation.y=-PI/2; return m;
+}
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+/** Flexible wire through a list of points, on the wiring layer. */
+function wire(p,pts,r,mk,part='harness'){
+  const c=new THREE.CatmullRomCurve3(pts,false,'catmullrom',0.4);
+  return add(p,new THREE.TubeGeometry(c,pts.length*10,r,6,false),mk,0,0,0,part,'wiring');
+}
+/** A loom: several wires side by side along the same path. cols = one material key per wire. */
+function loom(p,pts,cols,r=1.5){
+  cols.forEach((c,i)=>{
+    const a=i*2.4, k=i?1.7*r:0;
+    wire(p,pts.map(q=>V(q.x+k*Math.sin(a+1),q.y+k*Math.cos(a),q.z+k*Math.sin(a))),r,c);
+  });
+}
+
+/** ---------- JA1701A rotor unit ---------- */
+const rotors = [];
+const labelMat = (t,opt={}) => new THREE.MeshStandardMaterial(Object.assign({map:t,transparent:true,roughness:0.8},opt));
+const ja1701Label = labelTex(['YAMAHA','JA1701A   8 Ω']);
+/**
+ * One rotor with its motor. Origin = on the mounting surface, under the middle of the axle.
+ * The axle runs along x. motorZ = motor shaft position behind the axle. box = RA-200R steel motor box.
+ */
+function rotorUnit(parent,x,y,z,k,phase,{motorZ=-200,boxed=false}={}){
+  /** Each unit stands on its own factory base board, so everything else sits one board thickness higher. */
+  const bT=R.board[2], bF=R.brBase/2+2, bR=motorZ-74;
+  const g = new THREE.Group(); g.position.set(x,y+bT,z); parent.add(g);
+  box(g,R.board[0],bT,bF-bR,'hardboard',0,-bT/2,(bF+bR)/2,'rotor').userData.board=true;
+  /** The factory boards have black edges. */
+  box(g,R.board[0],bT,1,'black',0,-bT/2,bF+0.5,'rotor');
+  const aH=R.axleH, hx=R.span/2, px=-hx+11, tx=3;
+  /** Brackets: gold-passivated plates with a rounded top around the bearing, on an L foot. */
+  const br=new THREE.Shape();
+  const bb=R.brBase/2, bt=R.brTopR;
+  br.moveTo(-bb,0);br.lineTo(bb,0);br.lineTo(bb,22);br.lineTo(bt*0.95,aH+bt*0.3);br.absarc(0,aH,bt,0.32,PI-0.32,false);br.lineTo(-bb,22);br.lineTo(-bb,0);
+  for(const sx of [-1,1]){
+    ext(g,br,2.5,'gold',sx*hx+(sx>0?2.5:0),0,0,'rotor',undefined,null,'x');
+    box(g,26,2.5,R.brBase-6,'gold',sx*(hx-12),1.3,0,'rotor');
+    cyl(g,19,19,9,'zinc',sx*(hx+2),aH,0,'x','rotor');
+  }
+  /** Audio contacts: one at each end of the axle. Kept shallow so a whole unit stays narrower than the 235 mm rotor pitch. Each bracket carries a pressed bearing flange, a translucent cover over a brass reed, and a small connector under it. White lead on one side, black on the other. */
+  for(const sx of [-1,1]){
+    const ox=sx*(hx+(sx>0?0:2.5));
+    cyl(g,34,34,3,'goldCan',ox+sx*2,aH,0,'x','rotor');
+    for(const a of [0.5,2.6,4.7]) cyl(g,2.6,2.6,2,'zinc',ox+sx*4,aH+28*Math.sin(a),28*Math.cos(a),'x','rotor',undefined,null,false,8);
+    cyl(g,24,24,6,'capClear',ox+sx*6,aH,0,'x','rotor');
+    box(g,8,38,30,'capClear',ox+sx*5,aH-30,0,'rotor');
+    box(g,7,12,24,'ceramic',ox+sx*5,aH-52,0,'rotor');
+    rod(g,V(ox+sx*6,aH-58,0),V(ox+sx*4,aH-90,6),1.2,sx>0?'ivory':'rubber','rotor');
+    cyl(g,3,3,3,'zinc',ox+sx*4,aH-92,6,'x','rotor',undefined,null,false,8);
+  }
+  /** Everything that turns. */
+  const r = new THREE.Group(); r.position.set(0,aH,0); r.rotation.x=phase; g.add(r);
+  cyl(r,7,7,R.span-8,'copper',0,0,0,'x','rotor');
+  box(r,120,5,20,'copper',tx,0,5,'rotor');
+  for(const bx of [-48,48]) cyl(r,4,4,8,'zinc',tx+bx,0,-4,'z','rotor',undefined,null,false,6);
+  /** Magnet can, then the tray, opening away from the axle. */
+  const z0=10, zt=z0+R.magH, zf=zt+R.trayD;
+  cyl(r,R.magD/2,R.magD/2,R.magH,'zinc',tx,0,z0+R.magH/2,'z','rotor');
+  cyl(r,R.magD/2+9,R.magD/2+9,3,'goldCan',tx,0,zt-1.5,'z','rotor');
+  const tray=ext(r,rrShape(R.trayW,R.trayH,22),R.trayD,'cream',tx,0,zt,'rotor');
+  { /** Taper the tray: narrower at the back. */
+    const p=tray.geometry.attributes.position;
+    for(let i=0;i<p.count;i++){const f=0.86+0.14*p.getZ(i)/R.trayD;p.setXY(i,p.getX(i)*f,p.getY(i)*f);}
+    p.needsUpdate=true; tray.geometry.computeVertexNormals();
+  }
+  ext(r,rrShape(R.trayW+5,R.trayH+5,24),5,'cream',tx,0,zf-4,'rotor');
+  ext(r,rrShape(R.trayW-6,R.trayH-6,20),3,'foam',tx,0,zf+1,'rotor');
+  ext(r,rrShape(R.trayW-32,R.trayH-34,12),3,'styro',tx,0,zf+2.2,'rotor');
+  const cap=add(r,new THREE.SphereGeometry(40,24,10,0,PI*2,0,0.82),'dustcap',tx,-8,zf+5.2-40*Math.cos(0.82),'rotor'); cap.rotation.x=PI/2;
+  for(const sx of [-1,1]){
+    rod(r,V(tx+sx*9,-36,zf+5.6),V(tx+sx*19,-78,zf+5.6),0.9,'goldCan','rotor');
+    cyl(r,2.4,2.4,2,'zinc',tx+sx*19,-80,zf+5.6,'z','rotor',undefined,null,false,8);
+  }
+  const lab=add(r,new THREE.PlaneGeometry(74,28),labelMat(ja1701Label),tx,-74,zt-0.6,'rotor'); lab.rotation.set(0,PI,PI); lab.scale.x=0.86;
+  /** Counterweight: threaded rod with a square plate, opposite the speaker. */
+  cyl(r,4,4,R.cwRod+8,'zinc',tx,0,-(R.cwRod+8)/2,'z','cw',undefined,null,false,10);
+  box(r,R.cwPlate,R.cwPlate,5,'zinc',tx,0,-R.cwRod,'cw');
+  cyl(r,9,9,7,'zinc',tx,0,-R.cwRod+6,'z','cw',undefined,null,false,6);
+  cyl(r,9,9,7,'zinc',tx,0,-R.cwRod-6,'z','cw',undefined,null,false,6);
+  cyl(r,9,9,8,'zinc',tx,0,-11,'z','cw',undefined,null,false,6);
+  /** Spoked pulley on the left. */
+  const pr=R.pulleyD/2;
+  cyl(r,pr-3,pr-3,11,'ivory',px,0,0,'x','drive',undefined,null,true,40);
+  for(const dx of [-6,6]){const fl=add(r,new THREE.RingGeometry(pr-13,pr,40),new THREE.MeshStandardMaterial(Object.assign({side:THREE.DoubleSide},M.ivory)),px+dx,0,0,'drive');fl.rotation.y=PI/2;}
+  for(const a of [0,PI/2]){const sp=box(r,5,2*pr-22,11,'ivory',px,0,0,'drive');sp.rotation.x=a+PI/4;}
+  cyl(r,15,15,16,'ivory',px,0,0,'x','drive');
+  /** Sweep envelope: the circle the tray corners trace. */
+  const sw=add(g,new THREE.TorusGeometry(R.sweepR,2.2,6,72),new THREE.MeshBasicMaterial(M.sweep),tx,aH,0,'rotor','sweep'); sw.rotation.y=PI/2;
+  const sd=add(g,new THREE.CircleGeometry(R.sweepR,72),new THREE.MeshBasicMaterial(Object.assign({},M.sweep,{opacity:0.1})),tx,aH,0,'rotor','sweep'); sd.rotation.y=PI/2;
+  /** Motor: open-frame induction motor with a capacitor-fed auxiliary winding, shaft parallel to the axle, small pulley in line with the big one. */
+  const mY=boxed?64:58, mz=motorZ, base=boxed?12:0;
+  if(boxed){
+    box(g,222,12,136,'rubber',0,6,mz-8,'motor');
+    box(g,215,2,125,'steelBox',0,13,mz-8,'motor');
+    box(g,215,112,2,'steelBox',0,base+56,mz-70,'motor');
+    for(const sx of [-1,1]) box(g,2,112,125,'steelBox',sx*107,base+56,mz-8,'motor');
+    /** Rear face: speed-trim opening, 6P connector, fixing screws. */
+    cyl(g,11,11,3,'red',-58,base+62,mz-72,'z','motor');
+    cyl(g,15,15,2,'blackSheet',-58,base+62,mz-71.4,'z','motor');
+    /** White 6P plug with its leads fanning up into the box and down to the loom, and the small 2P audio plug beside it. */
+    box(g,34,18,14,'ceramic',36,base+26,mz-78,'harness','wiring');
+    ['wG','wO','wY','wW','wR','wV'].forEach((c,i)=>{
+      rod(g,V(24+i*4.6,base+34,mz-78),V(62+i*3,base+96-i*3,mz-71.5),1.2,c,'harness','wiring');
+      rod(g,V(24+i*4.6,base+18,mz-80),V(18+i*6,9-bT,mz-83),1.2,c,'harness','wiring');
+    });
+    box(g,18,12,11,'ceramic',-34,base+22,mz-77,'harness','wiring');
+    ['wW','rubber'].forEach((c,i)=>{
+      rod(g,V(-38+i*8,base+28,mz-77),V(-70+i*5,base+70,mz-71.5),1.2,c,'harness','wiring');
+      rod(g,V(-38+i*8,base+16,mz-79),V(-30+i*8,9-bT,mz-83),1.2,c,'harness','wiring');
+    });
+    for(const [sx,sy] of [[-92,92],[92,92],[-92,22],[92,22]]) cyl(g,5,5,3,'zinc',sx,base+sy,mz-72,'z','motor',undefined,null,false,8);
+  } else {
+    box(g,150,3,120,'gold',-20,1.5,mz-6,'motor');
+  }
+  box(g,62,58,34,'steel',px+52,base+mY,mz,'motor');
+  box(g,24,40,56,'copperCoil',px+52,base+mY-2,mz,'motor');
+  box(g,3,66,70,'gold',px+19,base+mY,mz,'motor');
+  box(g,3,66,70,'gold',px+85,base+mY,mz,'motor');
+  cyl(g,3,3,96,'steel',px+42,base+mY+8,mz,'x','motor',undefined,null,false,8);
+  cyl(g,12,12,13,'ivory',px,base+mY+8,mz,'x','drive');
+  /** Regulator board with its power resistors, beside the motor. */
+  box(g,70,3,90,'pcb',55,base+14,mz+4,'motor');
+  for(const dz of [-22,0,22]) box(g,44,13,13,'ceramic',52,base+24,mz+4+dz,'motor');
+  cyl(g,6,6,16,'blueCap',82,base+24,mz+30,'y','motor',undefined,null,false,10);
+  /** Belt: the two straight runs between the pulleys. */
+  const c1=[0,aH],r1=pr-3,c2=[mz,base+mY+8],r2=12,dz=c2[0]-c1[0],dy=c2[1]-c1[1],L=Math.hypot(dz,dy),phi=Math.atan2(dy,dz),al=Math.acos((r1-r2)/L);
+  for(const s of [1,-1]){
+    const a=phi+s*al;
+    rod(g,V(px,c1[1]+r1*Math.sin(a),c1[0]+r1*Math.cos(a)),V(px,c2[1]+r2*Math.sin(a),c2[0]+r2*Math.cos(a)),2.3,'rubber','drive');
+  }
+  rotors.push({r,k,v:0});
+  return g;
+}
+
+const dims = [];
+/** Optional labels for controls (Show → Control labels). Each has a leader line from the control to an anchor; the anchors fan out in staggered rows so the labels do not sit on each other. side: +1 the group is read from the front, -1 from the rear; zFace is the plane the camera has to be in front of. Give the items in order of increasing x. */
+const callouts = [];
+function callout(parent,items,{cx,y,z,step,side=1,zFace=0,rows=3,rowGap=56}){
+  const grp={parent,side,zFace,rows,step,rowGap,items:[]};
+  items.forEach(([p,txt],i)=>{
+    const a=V(cx+(i-(items.length-1)/2)*step,y+(i%rows)*rowGap,z);
+    const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([p,a]),new THREE.LineBasicMaterial({color:0xf3e7cf,transparent:true,opacity:0.75})); parent.add(l);
+    const el=document.createElement('div'); el.className='dl cl'; el.textContent=txt; $('labels').append(el);
+    grp.items.push({l,el,a});
+  });
+  callouts.push(grp);
+}
+/** Dimension line from a to b with a floating label. */
+function dim(parent,a,b,txt,est){
+  const geo=new THREE.BufferGeometry().setFromPoints([a,b]);
+  const l=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xc9a978})); parent.add(l);
+  const el=document.createElement('div'); el.className='dl'+(est?' est':''); el.textContent=txt; $('labels').append(el);
+  dims.push({l,el,mid:a.clone().add(b).multiplyScalar(0.5),parent});
+}
+/** Recessed cup handle on a horizontal surface. */
+function cup(g,x,y,z,part,layer,ex){
+  box(g,112,5,82,'castGrey',x,y+1,z,part,layer,ex);
+  box(g,74,6,46,'black',x,y+1.2,z,part,layer,ex);
+}
+
+/** ---------- Original RA-200R ---------- */
+const orig = new THREE.Group(); scene.add(orig);
+{
+  const {W,H,D,caster:y0,side,trim,cornerR,lid,hoodF,hoodT,hoodR,shelfDrop,panelH,panelInset} = P;
+  const g = orig, iw=W-2*side, gw=W-2*trim, bodyH=H-y0, yc=y0+bodyH/2;
+  const top=H-3, split=H-hoodF-4, shelfY=split-shelfDrop, zf=D/2-10, zr=-D/2;
+  const EXF=[0,0,280], EXR=[0,0,-280], EXU=[0,320,0];
+
+  /** Sides: vinyl-covered panels framed by an aluminium extrusion. */
+  for(const sx of [-1,1]){
+    const EX=[sx*240,0,0];
+    const sp=rrShape(D,bodyH,cornerR,0,yc); sp.holes.push(rrShape(112,150,10,0,P.handleY));
+    ext(g,sp,side,texMat(M.sideVinyl.map,1/60,1/60,{roughness:0.9}),sx>0?W/2:-W/2+side,0,0,'cabinet','shell',EX,'x');
+    const ring=rrShape(D+4,bodyH+4,cornerR+2,0,yc); ring.holes.push(rrShape(D-20,bodyH-20,cornerR-10,0,yc));
+    ext(g,ring,trim,'alu',sx>0?W/2+2:-W/2+trim-2,0,0,'cabinet','shell',EX,'x');
+    /** Dark groove along the visible edges of the extrusion. */
+    box(g,5,bodyH-90,1,'aluDark',sx*(W/2-trim/2+1),yc,D/2+2.2,'cabinet','shell',EX);
+    box(g,5,1,D-90,'aluDark',sx*(W/2-trim/2+1),H+2.2,0,'cabinet','shell',EX);
+    box(g,5,bodyH-90,1,'aluDark',sx*(W/2-trim/2+1),yc,-D/2-2.2,'cabinet','shell',EX);
+    /** Recessed side handle with a chrome bar. */
+    const dish=rrShape(160,200,16,0,P.handleY); dish.holes.push(rrShape(112,150,10,0,P.handleY));
+    ext(g,dish,4,'black',sx>0?W/2+3:-W/2+1,0,0,'handle','shell',EX,'x');
+    box(g,50,150,112,'pocket',sx*(W/2-25),P.handleY,0,'handle','shell',EX);
+    cyl(g,8,8,112,'chrome',sx*(W/2-13),P.handleY-12,0,'z','handle','shell',EX);
+    /** Clips on the top edge where the lid meets the hood. */
+    box(g,trim-6,2,22,'alu',sx*(W/2-trim/2+1),H+3,zf-hoodT-24,'lid','shell',EX);
+  }
+  box(g,iw,side,D-24,'woodDark',0,y0+side/2,0,'cabinet');
+
+  /** Hood: beige cloth over the front, the rounded corner and the front part of the top. */
+  const hf0=split+6, hf1=top-hoodR, hfh=hf1-hf0, pitch=iw/3;
+  const EXH=[0,300,200];
+  const frontWins=[-1,0,1].map(i=>[gw/2+i*pitch-96,22,192,hfh-46]);
+  const topD=hoodT-hoodR, topWins=[-1,0,1].map(i=>[gw/2+i*pitch-96,10,192,topD-34]);
+  box(g,gw,hfh,6,texMat(hoodTex(gw,hfh,frontWins)),0,(hf0+hf1)/2,zf-3,'hood','hood',EXH);
+  const corner=add(g,new THREE.CylinderGeometry(hoodR,hoodR,gw,14,1,true,0,PI/2),texMat(TILE.beige,5,gw/10,{side:THREE.DoubleSide}),0,top-hoodR,zf-hoodR,'hood','hood',EXH); corner.rotation.z=PI/2;
+  box(g,gw,6,topD,texMat(hoodTex(gw,topD,topWins)),0,top-3,zf-hoodR-topD/2,'hood','hood',EXH);
+  box(g,gw,26,6,'woodDark',0,top-19,zf-hoodT+3,'hood','hood',EXH);
+  for(const sx of [-1,1]) cup(g,sx*(gw/2-72),top,zf-hoodT+46,'hood','hood',EXH);
+  /** Lid, and the aluminium strip over its joint with the hood. */
+  const lz0=zf-hoodT, lz1=zr+3;
+  /** The lid's rear edge is not square: the vinyl wraps a rolled edge about 30 thick that hangs just behind the top of the control panel (cabinet-rear-3, cabinet-top-2-from-rear, control-panel-and-connectors). */
+  const lidS=new THREE.Shape(), lT=30, lR=20, lr=8;
+  lidS.moveTo(lz0,top-lid);lidS.lineTo(lz0,top);lidS.lineTo(lz1+lR,top);lidS.absarc(lz1+lR,top-lR,lR,PI/2,PI,false);
+  lidS.absarc(lz1+lr,top-lT+lr,lr,PI,PI*1.5,false);lidS.lineTo(lz1+32,top-lT);lidS.lineTo(lz1+40,top-lid);lidS.lineTo(lz0,top-lid);
+  ext(g,lidS,gw,texMat(M.lidVinyl.map,1/60,1/60,{roughness:0.9}),gw/2,0,0,'lid','shell',EXU,'x');
+  /** The strip comes off with the hood: with the hood lifted, the lid shows a plain vinyl edge (rotors-hood-off-faces, cabinet-top-open-2-hood-lifted). */
+  box(g,gw,4,12,'alu',0,top+1.5,lz0,'hood','hood',EXH);
+  for(const sx of [-1,1]) cup(g,sx*(gw/2-72),top,zr+62,'lid','shell',EXU);
+
+  /** Front: split strip, teal pinstripe grille, badge, bottom strip and kick rail. */
+  const ty0=y0+44, ty1=split-6;
+  box(g,gw,12,10,'alu',0,split,zf-3,'grilleBottom','grille',EXF);
+  box(g,gw,ty1-ty0,6,texMat(pinTex,gw/38,1),0,(ty0+ty1)/2,zf-5,'grilleBottom','grille',EXF);
+  box(g,160,46,3,new THREE.MeshStandardMaterial({map:badgeTex,roughness:0.4,metalness:0.35}),-gw/2+38+80,ty1-36-23,zf-0.5,'grilleBottom','grille',EXF);
+  box(g,gw,14,10,'alu',0,y0+37,zf-3,'grilleBottom','grille',EXF);
+  box(g,gw,30,8,'woodDark',0,y0+15,zf-6,'cabinet','shell',EXF);
+
+  /** Rear: recessed control panel under the lid overhang. */
+  const zp=zr+panelInset, py1=top-lid, py0=py1-panelH, pyc=(py0+py1)/2;
+  const rx = v => iw/2 - v;             /** Panel position (mm from its left edge, seen from behind) to model x. */
+  const cyy = py1 - PANEL.cy;
+  box(g,iw,panelH,3,new THREE.MeshStandardMaterial({map:panelTex(iw,panelH),roughness:0.55,metalness:0.25}),0,pyc,zp+1.5,'panel','shell',EXR);
+  /** EXT. SPEAKER: 8-pin octal socket in black bakelite, on an oval flange held by two screws on a diagonal. */
+  {
+    const x=rx(PANEL.ext);
+    const fl=ext(g,rrShape(46,17,8.5),1.6,'bakelite',x,cyy,zp-1.6,'panel','shell',EXR); fl.rotation.z=-PI/4;
+    cyl(g,13,13,5,'bakelite',x,cyy,zp-2.5,'z','panel','shell',EXR);
+    cyl(g,3.4,3.4,1,'hole',x,cyy,zp-5.2,'z','panel','shell',EXR,false,12);
+    for(let i=0;i<8;i++) cyl(g,1.5,1.5,1,'hole',x+7.6*Math.cos(i*PI/4+PI/8),cyy+7.6*Math.sin(i*PI/4+PI/8),zp-5.2,'z','panel','shell',EXR,false,8);
+    for(const sg of [-1,1]) cyl(g,2.3,2.3,1.6,'zinc',x-sg*13,cyy+sg*13,zp-2.2,'z','panel','shell',EXR,false,8);
+  }
+  /** Input jacks: bright hex nut and bushing. REMOTE has a black plastic nut. */
+  for(const v of [PANEL.high,PANEL.low,PANEL.remote]){
+    const blackNut=v===PANEL.remote;
+    cyl(g,7.2,7.2,blackNut?4:2.6,blackNut?'black':'steel',rx(v),cyy,zp-(blackNut?2:1.3),'z','panel','shell',EXR,false,6);
+    cyl(g,4.6,4.6,6,blackNut?'steel':'chrome',rx(v),cyy,zp-3,'z','panel','shell',EXR,false,16);
+    cyl(g,3.2,3.2,0.6,'hole',rx(v),cyy,zp-6.1,'z','panel','shell',EXR,false,12);
+  }
+  /** Knobs: a flared glossy skirt that nearly fills the printed scale, a brushed aluminium cap, a black pointer line on the cap face. */
+  PANEL.knobs.forEach((v,i)=>{
+    const a=[-0.6,0.3,0,0.5,-1.2][i], x=rx(v);
+    cyl(g,16,16,2,'knobSkirt',x,cyy,zp-1,'z','panel','shell',EXR,false,40);
+    cyl(g,16,10.5,8,'knobSkirt',x,cyy,zp-6,'z','panel','shell',EXR,false,40);
+    cyl(g,9.6,9.6,11,'knob',x,cyy,zp-15.5,'z','panel','shell',EXR,false,40);
+    cyl(g,9.6,8.9,0.8,'knob',x,cyy,zp-21.4,'z','panel','shell',EXR,false,40);
+    const ptr=box(g,1.3,8.4,0.6,'black',x-Math.sin(a)*4.6,cyy+Math.cos(a)*4.6,zp-21.9,'panel','shell',EXR); ptr.rotation.z=a;
+  });
+  /** Blanked rectangular window, held by a screw at each end. */
+  box(g,24,13,1.5,'aluDark',rx(PANEL.win),cyy,zp-0.75,'panel','shell',EXR);
+  for(const sg of [-1,1]) cyl(g,2.3,2.3,1.5,'zinc',rx(PANEL.win)+sg*17,cyy,zp-0.75,'z','panel','shell',EXR,false,8);
+  /** Pilot lamp: red jewel in a black bezel. */
+  cyl(g,5.6,5.6,1.6,'black',rx(PANEL.lamp),cyy,zp-0.8,'z','panel','shell',EXR,false,16);
+  cyl(g,4.4,3.2,4,'lamp',rx(PANEL.lamp),cyy,zp-3.2,'z','panel','shell',EXR,false,16);
+  /** Power toggle: dress washer, hex nut and a bat lever resting in the lower ON position. */
+  cyl(g,8.5,8.5,1.2,'chrome',rx(PANEL.power),cyy,zp-0.6,'z','panel','shell',EXR,false,24);
+  cyl(g,5.6,5.6,4,'chrome',rx(PANEL.power),cyy,zp-2.6,'z','panel','shell',EXR,false,6);
+  const lever=cyl(g,2.2,3.2,17,'chrome',rx(PANEL.power),cyy-4.4,zp-10.6,'z','panel','shell',EXR,false,12); lever.rotation.x=PI/2-0.45;
+  callout(g,[[PANEL.power,'Power'],[PANEL.lamp,'Pilot lamp'],[PANEL.remote,'Remote'],[PANEL.knobs[4],'Tremolo speed'],[PANEL.knobs[3],'Reverb'],[PANEL.knobs[2],'Treble'],[PANEL.knobs[1],'Bass'],[PANEL.knobs[0],'Volume'],[PANEL.low,'Input low'],[PANEL.high,'Input high'],[PANEL.ext,'Ext. speaker']]
+    .map(([v,t])=>[V(rx(v),cyy+12,zp-14),t]),{cx:-30,y:top+46,z:zr-60,step:70,side:-1,zFace:zr});
+  /** Slanted ledge under the panel and its lip. */
+  const lg=box(g,iw,3,54,'blackSheet',0,py0-16,(zp+zr+3)/2,'panel','shell',EXR); lg.rotation.x=-0.62;
+  box(g,iw,18,3,'blackSheet',0,py0-40,zr+4.5,'panel','shell',EXR);
+  /** Preamp chassis behind the panel. */
+  box(g,iw-14,panelH-26,95,'steel',0,pyc,zp+3+47.5,'preamp');
+
+  /** Rear grille with the cord cubby opening. */
+  const gy0=y0+26, gy1=py0-50, hx=120, hy=y0+0.495*bodyH;
+  const rg=new THREE.Shape(); rg.moveTo(-gw/2,gy0);rg.lineTo(gw/2,gy0);rg.lineTo(gw/2,gy1);rg.lineTo(-gw/2,gy1);rg.lineTo(-gw/2,gy0);
+  rg.holes.push(rrShape(150,95,10,hx,hy));
+  ext(g,rg,5,texMat(TILE.back,1/14,1/14),0,0,zr+8,'back','shell',EXR);
+  const rim=rrShape(166,111,15,hx,hy); rim.holes.push(rrShape(146,91,9,hx,hy));
+  ext(g,rim,9,'rubber',0,0,zr+3,'back','shell',EXR);
+  box(g,150,95,108,'cage',hx,hy,zr+13+54,'back','shell',EXR);
+  const cord=add(g,new THREE.TorusGeometry(26,5,8,24),'rubber',hx+30,hy-36,zr+62,'back','shell',EXR); cord.rotation.x=PI/2-0.25;
+  const cord2=add(g,new THREE.TorusGeometry(22,5,8,24),'rubber',hx+26,hy-27,zr+60,'back','shell',EXR); cord2.rotation.x=PI/2-0.1;
+  box(g,52,22,60,'black',hx-40,hy-36,zr+62,'back','shell',EXR);
+  box(g,gw,26,8,'woodDark',0,y0+13,zr+6,'cabinet','shell',EXR);
+
+  /** Casters: plate, fork and wheel. */
+  for(const sx of [-1,1]) for(const sz of [-1,1]){
+    const cx=sx*(W/2-78), cz=sz*(D/2-72);
+    box(g,70,5,70,'steel',cx,y0-2.5,cz,'casters');
+    for(const d of [-13,13]) box(g,3,34,30,'steel',cx+d,y0-21,cz-8,'casters');
+    cyl(g,25,25,20,'rubber',cx,25,cz-12,'x','casters');
+    cyl(g,5,5,30,'steel',cx,25,cz-12,'x','casters',undefined,null,false,10);
+  }
+
+  /** Rotor bay: shelf, three rotors with boxed motors, the rail below the motor boxes. */
+  box(g,iw,18,D-40,'wood',0,shelfY-9,-4,'shelf');
+  const za=62, motorZ=(zr+16+70+8)-za;
+  [-1,0,1].forEach((i,n)=>rotorUnit(g,i*pitch,shelfY,za,[1,0.93,1.08][n],[0.2,2.5,4.4][n],{motorZ,boxed:true}));
+  box(g,iw,44,20,'woodDark',0,shelfY-18-22,zr+24,'shelf');
+
+  /** 4×12 section: baffle, four speakers, amp board with three modules. */
+  const fy=y0+side, cy1=shelfY-18, zb=zf-36, bfh=cy1-fy;
+  const sh=new THREE.Shape(); sh.moveTo(-iw/2,fy);sh.lineTo(iw/2,fy);sh.lineTo(iw/2,cy1);sh.lineTo(-iw/2,cy1);sh.lineTo(-iw/2,fy);
+  const rowT=cy1-170, spk=[[-180,rowT],[180,rowT],[-180,rowT-318],[180,rowT-318]];
+  for(const [x,y] of spk){const h=new THREE.Path();h.absarc(x,y,140,0,PI*2,true);sh.holes.push(h);}
+  ext(g,sh,18,'wood',0,0,zb,'baffle');
+  const spkLabel=labelTex(['YAMAHA','JA 3052 A','8 Ω   50 W'],256,256,'#231a08',44);
+  for(const [x,y] of spk){
+    const s=new THREE.Group(); s.position.set(x,y,zb); g.add(s);
+    const fr=add(s,new THREE.RingGeometry(134,154,48),new THREE.MeshStandardMaterial(Object.assign({side:THREE.DoubleSide},M.alu)),0,0,-1,'speaker'); fr.rotation.y=PI;
+    cyl(s,138,46,86,'paper',0,0,-44,'z','speaker',undefined,null,true,48);
+    const dc=add(s,new THREE.SphereGeometry(60,24,8,0,PI*2,0,0.85),'dustcap',0,0,-86-60*Math.cos(0.85),'speaker'); dc.rotation.x=PI/2;
+    for(let i=0;i<4;i++){
+      const leg=new THREE.Group(); leg.rotation.z=PI/4+i*PI/2; s.add(leg);
+      const bar=box(leg,118,26,4,'alu',101,0,-50,'speaker'); bar.rotation.y=-0.845;
+    }
+    cyl(s,66,66,9,'alu',0,0,-98,'z','speaker');
+    cyl(s,54,54,46,'goldCan',0,0,-125,'z','speaker');
+    const sl=add(s,new THREE.PlaneGeometry(84,84),labelMat(spkLabel),0,0,-148.4,'speaker'); sl.rotation.y=PI;
+  }
+  const zbd=zr+125;
+  box(g,iw,600,15,'wood',0,fy+20+300,zbd+7.5,'ampBoard');
+  const MODS=[239,73,-130];
+  for(const mx of MODS){
+    /** Module built as seen from behind: u = right, y = up, w = toward the viewer. */
+    const a=new THREE.Group(); a.position.set(mx,130,zbd); a.rotation.y=PI; g.add(a);
+    box(a,125,400,3,'steel',0,203,1.5,'amp');
+    box(a,125,26,22,'alu',0,393,11,'amp');
+    for(const u of [-45,45]) cyl(a,5,5,3,'goldCan',u,393,23,'z','amp',undefined,null,false,8);
+    /** Heatsink: fins edge-on at the left, a flat plate carrying the two TO-3 output transistors. */
+    for(const u of [-60,-53,-46]) box(a,3,200,50,'black',u,278,28,'amp');
+    box(a,42,200,10,'black',-28,278,8,'amp');
+    box(a,42,200,4,'black',-28,278,48,'amp');
+    for(const yy of [318,248]){cyl(a,12,12,8,'steel',-28,yy,54,'z','amp',undefined,null,false,16);box(a,16,36,3,'steel',-28,yy,51.5,'amp');}
+    /** Driver board. */
+    box(a,60,200,3,'pcb',30,278,20,'amp');
+    cyl(a,10,10,16,'black',34,352,30,'z','amp',undefined,null,false,16);
+    for(const [u,yy] of [[20,306],[42,288],[26,246],[44,228]]) cyl(a,4.5,4.5,13,'blueCap',u,yy,28,'z','amp',undefined,null,false,10);
+    box(a,26,14,10,'ceramic',30,204,26,'amp');
+    /** Below the board: a screened can, two filter capacitors, the transformer. */
+    box(a,40,40,26,'aluDark',36,152,16,'amp');
+    for(const u of [-42,-4]) cyl(a,18,18,80,'cap',u,136,24,'y','amp');
+    box(a,112,86,58,'black',-4,46,32,'amp');
+    box(a,80,70,88,'blackSheet',-4,46,47,'amp');
+  }
+
+  /** Harness, as far as photos of open cabinets show it (internals-rear-three-amps, internals-rear-open-two-modules, wiring-side-3). The routes of the main looms follow those photos. Individual connections are not traced. "Left" and "right" are as seen from behind. */
+  {
+    const SIX=['wG','wO','wY','wW','wR','wV'], xl=iw/2-7, xr=-iw/2+7, yb=shelfY+9, zt=zr+13, zw=zr+62, zs=zbd-5;
+    /** Along the foot of the motor boxes, from side to side. */
+    const top=[]; for(let i=0;i<=12;i++) top.push(V(xl-22-(i/12)*(iw-58),yb+(i%2?4:-3),zt+(i%3?0:3)));
+    loom(g,top,SIX,1.5);
+    /** Up behind the ledge into the preamp chassis. */
+    loom(g,[V(pitch/2,yb,zt),V(pitch/2+4,shelfY+70,zr+18),V(pitch/2,py0-34,zr+26),V(pitch/2-10,py0+4,zp+40),V(pitch/2-30,py0+30,zp+52)],['wY','wO','wG','wR','wW'],1.4);
+    /** Down the left wall to a terminal strip, and on to the mains entry at the bottom. */
+    loom(g,[V(xl-22,yb,zt),V(xl-4,shelfY-40,zr+30),V(xl,shelfY-110,zw),V(xl,fy+330,zw+6),V(xl-2,fy+150,zw),V(xl-30,fy+26,zw+10)],['wR','wB','wY','wG','wW'],1.5);
+    box(g,10,96,14,'pcb',xl+1,shelfY-190,zw,'harness','wiring');
+    for(let i=0;i<8;i++) cyl(g,2.4,2.4,3,'zinc',xl-4,shelfY-232+i*12,zw,'x','harness','wiring',null,false,8);
+    /** Down the right wall: mostly yellow, with a tag strip and two plugs half way. */
+    loom(g,[V(xr+22,yb,zt),V(xr+4,shelfY-40,zr+30),V(xr,shelfY-120,zw),V(xr+4,fy+360,zw+8),V(xr,fy+200,zw),V(xr+10,fy+60,zw+6)],['wY','wY','wG','wO'],1.5);
+    box(g,10,70,12,'pcb',xr-1,fy+330,zw,'harness','wiring');
+    for(const yy of [fy+240,fy+150]) box(g,16,24,14,'ceramic',xr+14,yy,zw+10,'harness','wiring');
+    /** Across the top of the amp board. */
+    const across=[]; for(let i=0;i<=8;i++) across.push(V(xl-10-(i/8)*(iw-34),fy+585-(i%2?8:0)-i*2,zs));
+    loom(g,across,['wG','wY'],1.4);
+    /** Tag strip with a capacitor, and a lead from it to the socket on each module. */
+    box(g,84,7,3,'zinc',150,fy+545,zs+1,'harness','wiring');
+    cyl(g,4,4,16,'blueCap',140,fy+538,zs-5,'x','harness','wiring',null,false,10);
+    for(const mx of MODS){
+      const sx=mx-34, x0=150+(mx-73)*0.15;
+      wire(g,[V(x0,fy+541,zs-2),V((x0+sx)/2,fy+518+(mx<0?14:0),zs-4),V(sx+8,fy+470,zs-12),V(sx,482,zbd-40)],2,'wB');
+    }
+    /** Along the floor from the transformers to the mains entry, and the mains cord up to the cubby. */
+    loom(g,[V(-130,150,zbd-70),V(-40,fy+12,zbd-60),V(110,fy+18,zbd-66),V(239,fy+10,zbd-70),V(xl-34,fy+22,zw+12)],['wR','wY','wW','wO'],1.4);
+    box(g,60,10,26,'pcb',xl-50,fy+8,zw+14,'harness','wiring');
+    wire(g,[V(xl-46,fy+20,zw+14),V(xl-14,fy+60,zw+22),V(xl-8,fy+300,zw+26),V(xl-14,hy-60,zr+42),V(hx+78,hy-30,zr+42)],4,'rubber');
+  }
+
+  /** Dimensions. */
+  dim(g,V(-W/2,0,D/2+70),V(W/2,0,D/2+70),`${W} W (29″ / 75 cm)`,false);
+  dim(g,V(W/2+70,0,D/2),V(W/2+70,H,D/2),`${H} H (45.5″ on casters)`,false);
+  dim(g,V(W/2+70,0,-D/2),V(W/2+70,0,D/2),`${D} D (20″ / 50 cm)`,false);
+  dim(g,V(-W/2-70,split,D/2),V(-W/2-70,H,D/2),`≈ ${hoodF} beige grille`,true);
+  dim(g,V(-W/2-130,shelfY,-D/2),V(-W/2-130,py1,-D/2),`≈ ${Math.round(py1-shelfY)} rotor bay`,true);
+}
+
+/** ---------- DIY head ---------- */
+/** The Sure amp board as a mesh, from the CAD model in cad/ (decimated into assets/sure-amp.js). Lying flat with the PCB underside at y = 0 and centred on the PCB: the long side and the heatsink fins run along z, the RCA jacks face +x, the speaker terminals -x. Coloured by zone, since an STL has no colours. Returns null when the asset is missing. */
+function sureGeo(){
+  const A=window.SURE_AMP; if(!A) return null;
+  const dec=s=>{const b=atob(s),u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u.buffer;};
+  const p=new Int16Array(dec(A.pos)), idx=A.wide?new Uint32Array(dec(A.idx)):new Uint16Array(dec(A.idx)), n=p.length/3;
+  const pos=new Float32Array(n*3), col=new Float32Array(n*3), c=new THREE.Color(), zc=A.size[1]-114.3/2;
+  for(let i=0;i<n;i++){
+    /** X along the board, Z across it towards the jacks, Y above the PCB underside (the model has 1.9 of solder joints below it), h above the PCB top. */
+    const X=p[3*i]*A.q-A.size[0]/2, Z=-(p[3*i+1]*A.q-zc), Y=p[3*i+2]*A.q-1.9, h=Y-1.6;
+    const fan=Math.abs(X-7.5)<32&&Math.abs(Z-8.4)<32&&h>21, sink=X>-49&&X<63.5&&Z>-21&&Z<39&&h>0.8;
+    c.setHex(h<0.4?0x0a130f:fan?0x070708:sink?0x1c1d20:Z>57.5?0x9c9c94:h>14.8?0x8e9092:0x26282b);
+    pos[3*i]=Z; pos[3*i+1]=Y; pos[3*i+2]=-X; col[3*i]=c.r; col[3*i+1]=c.g; col[3*i+2]=c.b;
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  geo.setIndex(new THREE.BufferAttribute(idx,1)); geo.computeVertexNormals();
+  return geo;
+}
+
+/** Modelled on the three-rotor build in reference/inspiration-build: a black case, a lift-off grille frame with openings on the front and the top, and a control plate recessed behind a slot in the base front. */
+const diy = new THREE.Group(); scene.add(diy);
+/** The two parts of the head that move for service (Base): the rear panel of the base on its pivot, and the electronics board. */
+let diyRear=null, diyTray=null;
+{
+  const {W,D,baseH,rotH,wall:w,feet,topRet} = Q, iw=W-2*w, H=QH, y0=feet, sy=feet+baseH, bayY=sy+w;
+  const g = diy, EXB=[0,0,-260], EXFr=[0,0,260], EXG=[0,140,260];
+  /** Bare wood that Dark wood inside can swap for the cabinet wood: each such mesh keeps both materials. */
+  const dk=(m,rx,ry,ox,oy,turn=false)=>{m.userData.alt=[m.material,wood(rx,ry,ox,oy,turn,true)]; return m;};
+  /** Marks a mesh as one of the numbered wooden pieces of the cut list (KIT). tag=false for the second mesh of a piece drawn in two parts, so it gets one number label. */
+  const pc=(m,id,tag=true)=>{m.userData.piece=id; m.userData.tag=tag; return m;};
+  /** The cloth is 2 thick, so the frame sits 2 back and 2 down: the cloth ends flush with the box front and top. */
+  const cl=2, zF=D/2-cl, HT=H-cl, fw=iw-2, zt=zF-topRet, bay=iw/3, lip=Q.lip;
+  for(const sx of [-1,1]) for(const sz of [-1,1]) cyl(g,18,18,feet,'rubber',sx*(W/2-50),feet/2,sz*(D/2-50),'y','diyCase');
+  /** Case: dark-stained, varnished birch outside, bare birch inside the bay. */
+  for(const sx of [-1,1]){
+    /** Side cheeks: rounded corners with the original's radius, standing a little proud of the box all round, as the original's sides frame its grilles. Plain varnished board, no metal trim. */
+    pc(ext(g,rrShape(D+2*lip,H-feet+2*lip,Q.cornerR,0,y0+(H-feet)/2),w,wood(1/520,1/300,sx>0?0.13:0.61,sx>0?0.2:0.55),sx>0?W/2:-W/2+w,0,0,'diyCase','shell',[sx*220,0,0],'x'),1);
+    dk(box(g,1.5,rotH-2*w,D-w,'birch',sx*(iw/2-0.75),bayY+(rotH-2*w)/2,w/2,'diyCase','shell',[sx*220,0,0]),0.6,1.05,sx>0?0.2:0.7,0.3);
+  }
+  /** The top and the back meet in a rounded corner, bent to the same radius as the grille's front corner, so the reveal inside the cheeks is even all the way over the top. */
+  const RB=Q.cornerR-lip, zc=-D/2+RB, yc=H-RB, tpd=zt-zc;
+  pc(box(g,iw,w,tpd,wood(1,1,0.3,0.1),0,H-w/2,zc+tpd/2,'diyCase','shell',[0,300,0]),6);
+  const bend=new THREE.Shape(); bend.moveTo(zc,H);bend.absarc(zc,yc,RB,PI/2,PI,false);bend.lineTo(-D/2+w,yc);bend.absarc(zc,yc,RB-w,PI,PI/2,true);bend.lineTo(zc,H);
+  pc(ext(g,bend,iw,wood(1/iw,1/340,0.3,0.4,true),iw/2,0,0,'diyCase','shell',[0,300,0],'x'),7);
+  dk(box(g,iw-3,1.5,zt+D/2-w,'birch',0,H-w-0.75,(zt-D/2+w)/2,'diyCase','shell',[0,300,0]),1,1,0.15,0.8);
+  pc(box(g,iw,w,D,wood(1,1,0.7,0.5),0,y0+w/2,0,'diyCase'),2);
+  pc(dk(box(g,iw,w,D-2*w,'birch',0,sy+w/2,0,'diyCase'),1,1.2,0.55,0.05),3);
+  /** The back panel runs down past the shelf and is glued to its rear edge, as the base front covers its front edge. Below it is the opening that the removable rear panel closes. */
+  const bh=yc-sy, byc=sy+bh/2;
+  pc(box(g,iw,bh,w,wood(1,1,0.05,0.65),0,byc,-D/2+w/2,'diyCase','shell',EXB),5);
+  dk(box(g,iw-3,rotH-2*w,1.5,'birch',0,bayY+(rotH-2*w)/2,-D/2+w+0.75,'diyCase','shell',EXB),1,1.05,0.8,0.45);
+  const za=D/2-10-R.sweepR-10;
+  [-1,0,1].forEach((i,n)=>rotorUnit(g,i*bay,bayY,za,[1,0.93,1.08][n],[0.2,2.5,4.4][n],{motorZ:(-D/2+w+75)-za}));
+  /** The base board under each rotor unit, grain front to back. */
+  let nb=0; g.traverse(o=>{if(o.userData.board) dk(o,0.55,0.68,0.1,0.21+0.31*nb++,true);});
+
+  /** Lift-off grille frame: front rails and stiles, a rounded front-top corner as on the original hood, and a return over the top with one opening per rotor (build-open-front). The corner radius leaves an even reveal inside the rounded cheeks. */
+  const fy0=bayY, fh=HT-fy0, rail=45, stile=40, ft=w, zf0=zF-ft/2, RC=Q.cornerR-lip, rc=RC-cl, tl=topRet-rc-28;
+  const F_=(...a)=>[...a,'diyFrame','hoodFrame',EXG];
+  pc(dk(box(g,fw,rail-rc,ft,'birch',0,HT-rc-(rail-rc)/2,zf0,...F_()),1,0.07,0,0.12),12);
+  pc(dk(box(g,fw,rail,ft,'birch',0,fy0+rail/2,zf0,...F_()),1,0.13,0.4,0.6),11);
+  const qd=new THREE.Shape(); qd.moveTo(zF-rc,HT-rc);qd.lineTo(zF,HT-rc);qd.absarc(zF-rc,HT-rc,rc,0,PI/2,false);qd.lineTo(zF-rc,HT-rc);
+  pc(dk(ext(g,qd,fw,'birch',fw/2,0,0,...F_(),'x'),1/fw,1/340,0,0.2,true),13);
+  for(const sx of [-1,1]){
+    pc(dk(box(g,rail,fh-2*rail,ft,'birch',sx*(fw/2-rail/2),fy0+fh/2,zf0,...F_()),0.4,0.13,0.3,sx>0?0.1:0.5,true),14);
+    pc(dk(box(g,stile,fh-2*rail,ft,'birch',sx*bay/2,fy0+fh/2,zf0,...F_()),0.4,0.12,0.6,sx>0?0.3:0.75,true),15);
+    pc(dk(box(g,rail,ft,tl,'birch',sx*(fw/2-rail/2),HT-ft/2,zt+28+tl/2,...F_()),0.1,0.13,0.2,sx>0?0.15:0.55,true),16);
+    pc(dk(box(g,stile,ft,tl,'birch',sx*bay/2,HT-ft/2,zt+28+tl/2,...F_()),0.1,0.12,0.5,sx>0?0.35:0.8,true),17);
+  }
+  pc(dk(box(g,fw,ft,28,'birch',0,HT-ft/2,zt+14,...F_()),1,0.08,0.25,0.9),18);
+  /** Cloth over the frame: front, rounded corner and top. Three cloths to choose from (Head cloth): plain grey as in build-finished-grille, the WEM Starfinder cloth, or Fender tweed. The openings show through. */
+  const wins=(h0,h1)=>[-1,0,1].map(i=>{
+    const x0=i<0?-fw/2+rail:i*bay-bay/2+stile/2, x1=i>0?fw/2-rail:i*bay+bay/2-stile/2;
+    return [fw/2+x0,h0,x1-x0,h1];
+  });
+  const hp=H-RC-fy0, dp=D/2-RC-zt, arc=PI/2*RC;
+  for(const kind of ['grey','wem','tweed']){
+    /** One piece of cloth from the back of the top, over the corner and down the front: each panel starts where the last one ended. */
+    const cm=(wmm,hmm,wn,off,turn)=>new THREE.MeshStandardMaterial({map:clothTex(kind,wmm,hmm,wn,off,turn),roughness:kind==='tweed'?0.6:0.95,side:turn?THREE.DoubleSide:THREE.FrontSide});
+    const ms=[
+      box(g,fw,hp,cl,cm(fw,hp,wins(rail-rc,fh-2*rail),dp+arc),0,fy0+hp/2,zF+cl/2,'diyGrille','hood',EXG),
+      box(g,fw,cl,dp,cm(fw,dp,wins(28,tl),0),0,H-cl/2,zt+dp/2,'diyGrille','hood',EXG),
+      add(g,new THREE.CylinderGeometry(RC-0.05,RC-0.05,fw,16,1,true,0,PI/2),cm(fw,arc,[],dp,true),0,H-RC,D/2-RC,'diyGrille','hood',EXG)
+    ];
+    ms[2].rotation.z=PI/2;
+    for(const m of ms) m.userData.cloth=kind;
+  }
+
+  /** Base front with a rounded slot, and the control plate recessed behind it (build-finished-grille, build-open-front). */
+  const [sw,sh,sxo]=Q.slot, py=y0+w+baseH/2-8, zb=D/2-w;
+  const bf=new THREE.Shape(); bf.moveTo(-iw/2,y0+w);bf.lineTo(iw/2,y0+w);bf.lineTo(iw/2,bayY);bf.lineTo(-iw/2,bayY);bf.lineTo(-iw/2,y0+w);
+  bf.holes.push(rrShape(sw,sh,sh/2,sxo,py));
+  pc(ext(g,bf,w,wood(1/iw,1/340,0.5,0.3),0,0,zb,'diyCase','shell',EXFr),4);
+  /** The plate carries a small legend under each control. */
+  const pitch=34, CTL=[['jack','INPUT','Input'],['knob','VOLUME','Volume'],['knob','SPEED 1','Speed 1'],['knob','SPEED 2','Speed 2'],['knob','SPEED 3','Speed 3'],['tog','SLOW / FAST','Slow / Fast'],['tog','STOP','Rotor stop'],['jack','FOOT SW','Footswitch']];
+  const cxOf=i=>sxo+(i-(CTL.length-1)/2)*pitch, pw=sw+30, ph=80;
+  const plateTex=canvasTex(pw*4,ph*4,(c,cw,ch)=>{
+    const k=4, gr=c.createLinearGradient(0,0,0,ch); gr.addColorStop(0,'#d3d5d4');gr.addColorStop(0.5,'#b9bcbb');gr.addColorStop(1,'#c9cbca');
+    c.fillStyle=gr;c.fillRect(0,0,cw,ch);
+    for(let y=0;y<ch;y+=2){c.fillStyle=`rgba(${y%4?255:0},${y%4?255:0},${y%4?255:0},${0.012+0.022*Math.random()})`;c.fillRect(0,y,cw,1);}
+    c.fillStyle='#17191b';c.textAlign='center';c.textBaseline='middle';c.font=`bold ${3.6*k}px Arial`;
+    CTL.forEach(([t,leg],i)=>{
+      const x=(cxOf(i)-sxo+pw/2)*k, y=ch/2;
+      c.fillText(leg,x,y+(t==='knob'?19.5:15.5)*k);
+      /** Dot scale around each knob, from 7 to 5 o'clock. */
+      if(t==='knob') for(let d=0;d<=10;d++){const a=(-150+d*30)*PI/180; c.beginPath();c.arc(x+Math.sin(a)*16*k,y-Math.cos(a)*16*k,(d%5?0.55:0.9)*k,0,PI*2);c.fill();}
+    });
+  });
+  box(g,pw,ph,2,new THREE.MeshStandardMaterial({map:plateTex,roughness:0.42,metalness:0.4}),sxo,py,zb-1,'diyPanel','shell',EXFr);
+  const P_=(...a)=>[...a,'diyPanel','shell',EXFr];
+  CTL.forEach(([t],i)=>{
+    const x=cxOf(i);
+    if(t==='knob'){
+      /** Black pointer knob: skirt, body, and a white line from the centre down the skirt. */
+      const an=[0.5,-0.9,0.2,1.1][i-1], sn=Math.sin(an), cs=Math.cos(an);
+      cyl(g,12.6,12.6,3,'knobSkirt',x,py,zb+1.5,'z',...P_());
+      cyl(g,9.6,12.6,3,'knobSkirt',x,py,zb+4.5,'z',...P_());
+      cyl(g,9.2,9.6,9,'knobSkirt',x,py,zb+10.5,'z',...P_());
+      cyl(g,8.2,9.2,1,'knobSkirt',x,py,zb+15.5,'z',...P_());
+      box(g,1.5,7.6,0.5,'white',x-sn*4.6,py+cs*4.6,zb+16.1,...P_()).rotation.z=an;
+      box(g,1.5,3.4,0.5,'white',x-sn*11,py+cs*11,zb+5.2,...P_()).rotation.z=an;
+    }
+    if(t==='jack'){
+      cyl(g,8.6,8.6,0.8,'steel',x,py,zb+0.4,'z',...P_());
+      cyl(g,7,7,2.4,'steel',x,py,zb+2,'z',...P_(),false,6);
+      cyl(g,4.7,4.9,5.5,'chrome',x,py,zb+3.6,'z',...P_());
+      cyl(g,3.1,3.1,0.6,'hole',x,py,zb+6.2,'z',...P_());
+    }
+    if(t==='tog'){
+      cyl(g,7.4,7.4,0.8,'steel',x,py,zb+0.4,'z',...P_());
+      cyl(g,5.8,5.8,2.4,'steel',x,py,zb+2,'z',...P_(),false,6);
+      cyl(g,3.6,3.8,5,'chrome',x,py,zb+5.2,'z',...P_());
+      /** Bat lever, pivoting in the bushing: Slow/Fast up, Stop down. Its base stays in the bushing and its tip leans up or down. */
+      const up=i===5?1:-1, a=0.5, L=14, z0=zb+6.5;
+      const lv=cyl(g,2.6,1.6,L,'chrome',x,py+up*Math.sin(a)*L/2,z0+Math.cos(a)*L/2,'z',...P_()); lv.rotation.x=PI/2-up*a;
+      add(g,new THREE.SphereGeometry(2.6,14,10),'chrome',x,py+up*Math.sin(a)*L,z0+Math.cos(a)*L,...P_());
+    }
+  });
+  callout(g,CTL.map((c,i)=>[V(cxOf(i),py+(c[0]==='knob'?10:6),zb+14),c[2]]),{cx:60,y:py+74,z:D/2+46,step:84,side:1,zFace:D/2});
+
+  /** Base rear: a plate with the rocker power switch and a fused IEC C14 inlet for the mains cable. It sits behind the power supply, away from the input jack. */
+  const ry=y0+w+(baseH-w)/2, zR=-D/2, rcx=236, rpw=132, rph=64;
+  /** The rear panel of the base is the way in. It closes the opening between the bottom and the shelf and is screwed, not glued: four screws into a post in each rear corner and two into a cleat under the shelf, all into threaded inserts. */
+  for(const sx of [-1,1]) pc(box(g,20,baseH-w,20,'birch',sx*(iw/2-10),y0+w+(baseH-w)/2,-D/2+w+10,'diyRear'),9);
+  pc(box(g,iw-40,20,20,'birch',0,sy-10,-D/2+w+10,'diyRear'),10);
+  const nR0=g.children.length;
+  pc(box(g,iw,baseH-w,w,wood(1,0.47,0.4,0.15),0,y0+w+(baseH-w)/2,-D/2+w/2,'diyRear','shell',EXB),8);
+  for(const [x,y] of [[-(iw/2-10),y0+w+30],[iw/2-10,y0+w+30],[-(iw/2-10),y0+w+115],[iw/2-10,y0+w+115],[-60,sy-10],[60,sy-10]]){
+    cyl(g,8,8,0.8,'aluDark',x,y,-D/2-0.4,'z','diyRear','shell',EXB);
+    cyl(g,4.6,4.6,1.6,'zinc',x,y,-D/2-1.2,'z','diyRear','shell',EXB,false,6);
+  }
+  const R_=(...a)=>[...a,'power','shell',EXB], swx=rcx+34, inx=rcx-28;
+  /** Legend, drawn as seen from behind: left there is +x here. */
+  const rearTex=canvasTex(rpw*4,rph*4,(c,cw,ch)=>{
+    const k=4, u=x=>(rpw/2-(x-rcx))*k;
+    c.fillStyle='#1a1c1e';c.fillRect(0,0,cw,ch);
+    for(let y=0;y<ch;y+=2){c.fillStyle=`rgba(255,255,255,${0.015+0.02*Math.random()})`;c.fillRect(0,y,cw,1);}
+    c.fillStyle='#e6e3da';c.textAlign='center';c.textBaseline='middle';c.font=`bold ${3.6*k}px Arial`;
+    c.fillText('POWER',u(swx),(rph/2-21)*k); c.fillText('MAINS IN',u(inx),(rph/2-27)*k);
+    c.font=`bold ${2.8*k}px Arial`; c.fillText('FUSE',u(inx),(rph/2+27.5)*k);
+  });
+  box(g,rpw,rph,2,new THREE.MeshStandardMaterial({map:rearTex,roughness:0.5,metalness:0.3}),rcx,ry,zR-1,...R_());
+  for(const sx of [-1,1]) for(const sy2 of [-1,1]){
+    cyl(g,2.6,2.6,1.2,'zinc',rcx+sx*(rpw/2-6),ry+sy2*(rph/2-6),zR-2.5,'z',...R_(),false,12);
+    box(g,3.4,0.6,0.4,'hole',rcx+sx*(rpw/2-6),ry+sy2*(rph/2-6),zR-3.2,...R_());
+  }
+  /** Rocker switch: bezel, and a rocker tilted with its "I" side pressed in. */
+  ext(g,rrShape(31,25,3,swx,ry),3,'black',0,0,zR-5,...R_());
+  box(g,24,17,5,'hole',swx,ry,zR-3,...R_());
+  const rk=box(g,23,16,6,'knobSkirt',swx,ry,zR-6.2,...R_()); rk.rotation.x=0.22;
+  const rkT=canvasTex(128,96,(c,cw,ch)=>{c.fillStyle='#0b0b0c';c.fillRect(0,0,cw,ch);c.strokeStyle='#e9e9e4';c.lineWidth=5;c.beginPath();c.moveTo(cw/2,10);c.lineTo(cw/2,34);c.stroke();c.beginPath();c.arc(cw/2,70,12,0,PI*2);c.stroke();});
+  const rkF=add(g,new THREE.PlaneGeometry(21,14),new THREE.MeshStandardMaterial({map:rkT,roughness:0.35}),swx,ry,zR-9.35,...R_()); rkF.rotation.set(0.22,PI,0);
+  /** IEC C14 inlet: flange with two screws, a recessed shroud with three pins, and the fuse drawer under it. */
+  ext(g,rrShape(50,42,4,inx,ry-2),3.5,'black',0,0,zR-5.5,...R_());
+  for(const sx of [-1,1]){
+    cyl(g,2.4,2.4,1,'zinc',inx+sx*20.5,ry+4,zR-6,'z',...R_(),false,12);
+    box(g,3.2,0.6,0.4,'hole',inx+sx*20.5,ry+4,zR-6.6,...R_());
+  }
+  const sh8=new THREE.Shape(); sh8.moveTo(inx-8,ry-5);sh8.lineTo(inx+8,ry-5);sh8.lineTo(inx+12,ry);sh8.lineTo(inx+12,ry+13);sh8.lineTo(inx-12,ry+13);sh8.lineTo(inx-12,ry);sh8.lineTo(inx-8,ry-5);
+  ext(g,sh8,0.6,'hole',0,0,zR-6.1,...R_());
+  for(const [dx,dy] of [[0,8],[-7,0],[7,0]]) box(g,1.6,5.2,6,'chrome',inx+dx,ry+dy,zR-3.4,...R_());
+  box(g,30,9,1.2,'knobSkirt',inx,ry-14.5,zR-6,...R_());
+  box(g,9,1.4,0.8,'hole',inx,ry-11.6,zR-6.6,...R_());
+  callout(g,[[V(inx,ry+12,zR-6),'Mains inlet · IEC C14, fused'],[V(swx,ry+10,zR-9),'Power switch']],{cx:rcx-10,y:ry+70,z:zR-46,step:170,side:-1,zFace:zR,rows:2});
+  callouts[callouts.length-1].base=true;
+  /** Base ventilation. The heat is in the base (amp board, power supply), so the openings are there: slots in the bottom near the front let air in under the case, and a slotted plate on the rear, facing the ends of the amp heatsink fins, lets it out. Neither the amp fan nor the supply fan moves air through the case, so the flow is by convection; the sizes and the heat they carry are worked out in docs/power-and-safety.md. The rotor bay has none: it is open at the front and top. */
+  const vx=-200, vw=170, vh=110, T_=(...a)=>[...a,'vent','shell',EXB];
+  box(g,vw,vh,2,'black',vx,ry,zR-1,...T_());
+  for(let i=-4;i<=4;i++) ext(g,rrShape(146,8,4,vx,ry+i*11),0.4,'hole',0,0,zR-2.3,...T_());
+  for(const sx of [-1,1]) for(const sy2 of [-1,1]) cyl(g,2.6,2.6,1.2,'zinc',vx+sx*(vw/2-6),ry+sy2*(vh/2-5),zR-2.5,'z',...T_(),false,12);
+  /** Everything on the rear panel (mains plate, vent plate, screws) hangs on one pivot at its bottom outer edge, so Base → Panel off can lay it down behind the head. */
+  const rearG=new THREE.Group(); rearG.position.set(0,y0+w,-D/2); g.add(rearG); diyRear=rearG;
+  for(const m of g.children.slice(nR0)) if(m.isMesh){rearG.attach(m); m.userData.p0=m.position.clone();}
+  for(const sx of [-200,0,200]) for(const zz of [125,150,175]) for(const yy of [y0-0.2,y0+w+0.2]) box(g,140,0.4,10,'hole',sx,yy,zz,'vent');
+  callout(g,[[V(vx,ry+vh/2,zR-2),'Exhaust vent · amp side']],{cx:vx,y:ry+70,z:zR-46,step:170,side:-1,zFace:zR,rows:2});
+  callouts[callouts.length-1].base=true;
+  /** Electronics inside the base, all on one plywood board: with the rear panel off and the plugs pulled, it slides out of the back (Base → Board out). Nothing has to be undone deep inside: the front edge tucks under a rebated batten, two strips guide the sides, and two thumbscrews at the rear opening lock it. The board ends short of the intake slots in the bottom. */
+  const tray=new THREE.Group(); g.add(tray); diyTray=tray;
+  const tw=670, td=300, tt=9, tz=-50, fy=y0+w+tt;
+  pc(box(tray,tw,tt,td,'birch',0,y0+w+tt/2,tz,'tray'),19);
+  /** Fixed to the bottom: the front batten (a stop with a lip over the board edge) and the two side guides. */
+  const tf=tz+td/2;
+  pc(box(g,640,tt,16,'birch',0,y0+w+tt/2,tf+8,'tray'),20,false);
+  pc(box(g,640,tt,24,'birch',0,fy+tt/2,tf+4,'tray'),20);
+  for(const sx of [-1,1]) pc(box(g,10,tt,td-20,'birch',sx*(tw/2+6),y0+w+tt/2,tz+10,'tray'),21);
+  /** On the board: a knurled thumbscrew in each rear corner, into a threaded insert in the bottom. */
+  for(const sx of [-1,1]){
+    const kx=sx*(tw/2-22), kz=tz-td/2+14;
+    cyl(tray,8,8,1,'zinc',kx,fy+0.5,kz,'y','tray');
+    cyl(tray,9.5,9.5,9,'knobSkirt',kx,fy+5.5,kz,'y','tray',undefined,undefined,false,18);
+    cyl(tray,6,6,2,'knobSkirt',kx,fy+11,kz,'y','tray');
+  }
+  /** Amp board, from its CAD model when assets/sure-amp.js is there. It is turned so the heatsink fins point at the rear vent and the RCA inputs face the middle of the base, and stands on 10 mm spacers at the board's four holes (142.24 × 104.14). */
+  const ax=-200, az=-95, sg=sureGeo();
+  if(sg) add(tray,sg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.55,metalness:0.25,flatShading:true}),ax,fy+10,az,'sure');
+  else{
+    box(tray,114,1.6,152,'green',ax,fy+10.8,az,'sure');
+    box(tray,59,20,112,'black',ax+9,fy+21.6,az-7,'sure');
+    cyl(tray,30,30,10,'black',ax+9,fy+36.6,az-7.5,'y','sure');
+  }
+  for(const sx of [-1,1]) for(const sz of [-1,1]) cyl(tray,3,3,10,'zinc',ax+sx*52.07,fy+5,az+sz*71.12,'y','sure',undefined,undefined,false,6);
+  /** Power supply: 215 × 115 × 50. Its 6 cm fan is in the top cover, 47.5 from the end away from the terminals and 36.5 from one side; the terminal strip is at the other end (NES-350 drawing). */
+  const pz=-60;
+  box(tray,215,50,115,'steel',140,fy+25,pz,'psu');
+  cyl(tray,29,29,0.8,'black',80,fy+50.4,pz-21,'y','psu');
+  cyl(tray,11,11,1,'aluDark',80,fy+50.6,pz-21,'y','psu');
+  box(tray,12,22,84,'black',253.5,fy+16,pz,'psu');
+  /** Relay board, in the rear half where a hand reaches it. */
+  box(tray,100,8,70,'green',-40,fy+12,-150,'relay');
+  for(const x of [-65,-40,-15]) box(tray,20,26,30,'black',x,fy+29,-150,'relay');
+  /** Plug strip just inside the rear opening: per rotor a white 6P (motor and speed, mains-rated) and a black 2P (audio), then two plugs for the loom to the control plate. Pull these and the board is free. */
+  box(tray,168,3,30,'aluDark',96,fy+1.5,-176,'plugs');
+  [0,1,2].forEach(i=>{
+    box(tray,21,15,17,'ceramic',28+i*40,fy+10.5,-176,'plugs');
+    box(tray,10,12,12,'black',49+i*40,fy+9,-176,'plugs');
+  });
+  box(tray,16,13,16,'ceramic',150,fy+9.5,-176,'plugs'); box(tray,16,13,16,'black',168,fy+9.5,-176,'plugs');
+  /** Dimensions. */
+  dim(g,V(-W/2,0,D/2+70),V(W/2,0,D/2+70),`${W} W`,true);
+  dim(g,V(W/2+70,0,D/2+lip),V(W/2+70,H+lip,D/2+lip),`${H+lip} H`,true);
+  dim(g,V(W/2+70,0,-D/2-lip),V(W/2+70,0,D/2+lip),`${D+2*lip} D`,true);
+  dim(g,V(-W/2-70,bayY,D/2),V(-W/2-70,sy+rotH-w,D/2),`${rotH-2*w} bay · sweep Ø ≈ ${2*R.sweepR}`,true);
+}
+
+/** A number label on each wooden piece of the head (Piece numbers), placed at the middle of the piece. */
+const pieceTags=[], tagRay=new THREE.Raycaster(), tmp2=new THREE.Vector3();
+/** Every mesh of a wooden piece, with the box it fills when the head is closed (rest). Meshes of one number that touch are one piece (the batten is drawn in two parts); those that do not are separate copies of it (the two cheeks). userData.inst tells the copies apart. */
+const pieceMeshes=[];
+diy.traverse(o=>{
+  if(!o.isMesh||!o.userData.piece) return;
+  o.geometry.computeBoundingBox();
+  o.userData.rest=o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().compose(o.userData.p0,o.quaternion,o.scale));
+  const near=pieceMeshes.find(m=>m.userData.piece===o.userData.piece&&m.userData.rest.clone().expandByScalar(1).intersectsBox(o.userData.rest));
+  o.userData.inst=near?near.userData.inst:pieceMeshes.length;
+  pieceMeshes.push(o);
+});
+diy.traverse(o=>{
+  if(!o.isMesh||!o.userData.piece||!o.userData.tag) return;
+  const el=document.createElement('div'); el.className='dl pn'; el.textContent=o.userData.piece; el.style.display='none'; $('labels').append(el);
+  pieceTags.push({o,el,c:o.geometry.boundingBox.getCenter(new THREE.Vector3())});
+});
+
+/** ---------- State, UI ---------- */
+const S = Object.assign({mode:'original',speed:'chorus',shell:true,grille:true,explode:false,dims:true,sweep:false,wiring:true,hood:true,labels:true,cloth:'wem',darkIn:false,base:'closed',nums:false,inspect:false,solo:null,sel:null}, window.claude?.hot?.data||{});
+let ex = S.explode?1:0;
+/** Service view of the head's base: pv is how far the rear panel is laid down (0 to 1), tv how far the electronics board is out. */
+let pv = S.base!=='closed'?1:0, tv = S.base==='out'?1:0;
+const segs = (id,key) => document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S[key])));
+const CAM = {iso:[0.48,0.3,0.83],front:[0,0.12,1],rear:[0,0.12,-1],top:[0,1,0.02]};
+
+/** Fit the visible model in view. dirKey picks a camera preset; without it the current direction is kept. */
+function frame(dirKey){
+  if(soloNow) return frameSolo(dirKey);
+  const both=S.mode==='both';
+  orig.visible = S.mode!=='diy'; diy.visible = S.mode!=='original';
+  orig.position.x = both?-650:0; diy.position.x = both?650:0;
+  const t = S.mode==='diy'?[0,330,0]:both?[0,500,0]:[0,620,0];
+  const [nw,nh] = both?[2900,1400]:S.mode==='diy'?[1150,800]:[1150,1400];
+  const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), th = tv*camera.aspect;
+  const dist = Math.max(nh/2/tv, nw/2/th)*1.25 + 500;
+  controls.target.set(...t);
+  const dir = dirKey ? new THREE.Vector3(...CAM[dirKey]).normalize() : camera.position.clone().sub(controls.target).normalize();
+  camera.position.copy(controls.target).addScaledVector(dir,dist);
+}
+const titles={original:['Yamaha RA-200R','The original combo: three rotating JA1701 speakers on top, four 12" JA3052A below, three power-amp modules behind the rear grille.'],diy:['My rotating head','The planned build: the RA-200R top section as a standalone head, with the Sure class-D board in the base and the controls recessed in the front. Dark-stained, varnished birch case with rounded side cheeks and a lift-off grille.'],both:['Original vs my head','Same three rotors, same bay layout. The head drops the 4×12, the casters and the 1970s amp modules.']};
+
+/** ---------- Inspect pieces: one wooden piece of the head on its own ---------- */
+const soloG=new THREE.Group(); scene.add(soloG);
+const soloDims=[], soloSize=new THREE.Vector3(), HINT=$('hint').textContent;
+/** soloNow is the piece shown alone, soloSrc the mesh that was clicked (so the cheek or post that was clicked is the one shown), camBack the camera to return to, hov the piece under the pointer. */
+let soloNow=null, soloSrc=null, camBack=null, hov=null;
+const mm=v=>String(Math.round(v*10)/10);
+/** A size from the cut list, with its unit unless the size is already written out in words. */
+const mmText=t=>/[a-z]/i.test(t)?t:t+' mm';
+function frameSolo(dirKey){
+  const tv=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), th=tv*camera.aspect;
+  const dist=soloSize.length()/2/Math.sin(Math.atan(Math.min(tv,th)))*1.45;
+  controls.target.set(0,soloSize.y/2,0);
+  /** Without a preset, look mostly at the broad face of the piece. */
+  const {x,y,z}=soloSize, dir=dirKey?V(...CAM[dirKey]):x<=y&&x<=z?V(0.8,0.32,0.5):y<=z?V(0.42,0.62,0.66):V(0.42,0.3,0.86);
+  camera.position.copy(controls.target).addScaledVector(dir.normalize(),dist);
+}
+/** Dimension of the piece shown alone: a line with a tick at each end and a label. */
+function soloDim(a,b,tick,txt){
+  const t=tick.clone().multiplyScalar(0.5);
+  const l=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([a,b,a.clone().sub(t),a.clone().add(t),b.clone().sub(t),b.clone().add(t)]),new THREE.LineBasicMaterial({color:0x6fb6ff}));
+  soloG.add(l);
+  const el=document.createElement('div'); el.className='dl sd'; el.textContent=txt; $('labels').append(el);
+  soloDims.push({el,mid:a.clone().add(b).multiplyScalar(0.5)});
+}
+/** Builds, swaps or removes the piece shown alone so the view matches S.solo. The piece keeps the way it stands in the head and is set down on the floor grid, in the middle. */
+function syncSolo(){
+  const want=S.inspect&&S.mode!=='original'&&S.solo&&KIT[S.solo]?String(S.solo):null;
+  if(!want) S.solo=null;
+  if(want!==soloNow){
+    for(const d of soloDims) d.el.remove(); soloDims.length=0;
+    for(const o of [...soloG.children]){soloG.remove(o); o.material.dispose(); if(o.isLine) o.geometry.dispose();}
+    if(want){
+      if(!soloNow) camBack=[camera.position.clone(),controls.target.clone()];
+      const src=soloSrc&&String(soloSrc.userData.piece)===want?soloSrc:pieceMeshes.find(m=>String(m.userData.piece)===want);
+      const box=new THREE.Box3();
+      for(const m of pieceMeshes) if(m.userData.inst===src.userData.inst){
+        const mat=m.material.clone(); mat.emissive.setHex(m.userData.e0);
+        const c=new THREE.Mesh(m.geometry,mat); c.position.copy(m.userData.p0); c.quaternion.copy(m.quaternion); c.scale.copy(m.scale);
+        soloG.add(c); box.union(m.userData.rest);
+      }
+      const ctr=box.getCenter(new THREE.Vector3()); box.getSize(soloSize);
+      soloG.position.set(-ctr.x,-box.min.y,-ctr.z);
+      /** Three dimensions, along the edges nearest the default camera: length across, height, and depth. */
+      const {min:a,max:b}=box, off=18+soloSize.length()*0.035, tk=off*0.55;
+      soloDim(V(a.x,a.y,b.z+off),V(b.x,a.y,b.z+off),V(0,0,tk),mm(soloSize.x)+' mm');
+      soloDim(V(b.x+off,a.y,b.z),V(b.x+off,b.y,b.z),V(tk,0,0),mm(soloSize.y)+' mm');
+      soloDim(V(b.x+off,a.y,a.z),V(b.x+off,a.y,b.z),V(tk,0,0),mm(soloSize.z)+' mm');
+      const k=KIT[want];
+      if(k.f){const el=document.createElement('div'); el.className='dl'; el.textContent=k.f[0]; $('labels').append(el); soloDims.push({el,mid:V(a.x+k.f[1]*soloSize.x,a.y+k.f[2]*soloSize.y,a.z+k.f[3]*soloSize.z)});}
+      $('solo-t').innerHTML=`<b>${want}</b>${k.n}`; $('solo-s').textContent=mmText(k.s);
+      $('solo-m').textContent=k.m+(k.q>1?` · ${k.q} of these`:''); $('solo-x').textContent=k.t;
+      const keys=Object.keys(KIT); $('solo-n').textContent=`${keys.indexOf(want)+1} of ${keys.length}`;
+      soloNow=want; frameSolo();
+    } else {
+      soloNow=null; soloSrc=null;
+      if(camBack){camera.position.copy(camBack[0]); controls.target.copy(camBack[1]); camBack=null;}
+    }
+  }
+  orig.visible=!soloNow&&S.mode!=='diy'; diy.visible=!soloNow&&S.mode!=='original';
+  $('solo').hidden=!soloNow; $('title').hidden=!!soloNow;
+  if(soloNow||!S.inspect) setHover(null);
+  $('hint').textContent=soloNow?'Drag to orbit · scroll or pinch to zoom · Esc or Whole head to go back':S.inspect&&S.mode!=='original'?'Hover a wooden piece and click it to see it alone · turn on Exploded to reach the inner ones':HINT;
+}
+/** The piece under the pointer lights up and names itself. */
+function setHover(m,x,y){
+  const i=m?m.userData.inst:null;
+  if(i!==hov){hov=i; highlight(); renderer.domElement.style.cursor=m?'pointer':'';}
+  const t=$('tip'); t.hidden=!m;
+  if(m){const k=KIT[m.userData.piece]; t.innerHTML=`${m.userData.piece} · ${k.n}<small>${mmText(k.s)} · click to see it alone</small>`; t.style.left=x+'px'; t.style.top=y+'px';}
+}
+const goSolo=n=>{S.solo=n; if(n) S.sel='kit:'+n; apply();};
+$('solo-back').addEventListener('click',()=>goSolo(null));
+for(const [id,step] of [['solo-prev',-1],['solo-next',1]]) $(id).addEventListener('click',()=>{const k=Object.keys(KIT); soloSrc=null; goSolo(k[(k.indexOf(soloNow)+step+k.length)%k.length]);});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&soloNow) goSolo(null);});
+
+function apply(){
+  segs('mode','mode'); segs('speed','speed'); segs('cloth','cloth'); segs('base','base'); $('clothBox').hidden=S.mode==='original';
+  for(const k of ['shell','grille','hood','explode','dims','sweep','wiring','labels','darkIn','nums','inspect']) $('t-'+k).checked=S[k];
+  /** The hood lifts off on its own: 'hood' is its cloth, 'hoodFrame' the bare frame under it. */
+  const vis = L => L==='grille'?(S.grille&&S.shell):L==='hood'?(S.hood&&S.grille&&S.shell):L==='hoodFrame'?(S.hood&&S.shell):L==='shell'?S.shell:L==='sweep'?S.sweep:L==='wiring'?S.wiring:true;
+  orig.traverse(o=>{if(o.isMesh&&o.userData.layer) o.visible=vis(o.userData.layer)});
+  diy.traverse(o=>{
+    if(!o.isMesh) return;
+    if(o.userData.layer) o.visible=vis(o.userData.layer)&&(!o.userData.cloth||o.userData.cloth===S.cloth);
+    /** Dark wood inside: the bare wood of the head swaps for the cabinet wood. */
+    if(o.userData.alt) o.material=o.userData.alt[S.darkIn?1:0];
+  });
+  $('vt').textContent=titles[S.mode][0]; $('vs').textContent=titles[S.mode][1];
+  syncSolo();
+  renderList(); highlight();
+  window.claude?.hot?.snapshot?.(()=>S);
+}
+function setMode(v,push=true){S.mode=v; S.solo=null; syncSolo(); if(S.sel&&!(S.sel.startsWith('kit:')?v!=='original':visibleIds().includes(S.sel))) S.sel=null; if(push&&location.hash!=='#'+v) history.replaceState(null,'','#'+v); frame(); apply();}
+
+document.querySelectorAll('#mode button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.v)));
+document.querySelectorAll('#cam button').forEach(b=>b.addEventListener('click',()=>frame(b.dataset.v)));
+document.querySelectorAll('#speed button').forEach(b=>b.addEventListener('click',()=>{S.speed=b.dataset.v;apply()}));
+document.querySelectorAll('#cloth button').forEach(b=>b.addEventListener('click',()=>{S.cloth=b.dataset.v;apply()}));
+document.querySelectorAll('#base button').forEach(b=>b.addEventListener('click',()=>{S.base=b.dataset.v;apply()}));
+for(const k of ['shell','grille','hood','explode','dims','sweep','wiring','labels','darkIn','nums','inspect']) $('t-'+k).addEventListener('change',e=>{S[k]=e.target.checked;apply()});
+
+const visibleIds = () => Object.keys(PARTS).filter(id=>{const m=PARTS[id].m;return S.mode==='both'||m==='both'||m===S.mode});
+/** The parts list, split by status so what is in hand and what is still missing read apart. Each row is a disclosure button: the selected part opens in place with its size and notes, and closes when it is clicked again. */
+const GROUPS=[['have','I have'],['need','To build or buy'],['ref','Original RA-200R, for reference']];
+/** One row: a button, and under it the size and notes when the row is the selected one. A selected wooden piece is 'kit:<number>'. */
+const row=(id,label,size,text)=>{const on=S.sel===id; return `<li${on?' class="open"':''}><button type="button" id="p-${id}" data-id="${id}" aria-expanded="${on}"${on?` aria-controls="d-${id}"`:''}>${label}</button>`+(on?`<div class="det" id="d-${id}"><span class="pill">${size}</span><p>${text}</p></div>`:'')+'</li>';};
+function renderList(){
+  /** Rebuilding the list destroys the focused row, so remember it and focus it again. */
+  const focused=$('parts').contains(document.activeElement)?document.activeElement.id:null, ids=visibleIds();
+  let html = GROUPS.map(([st,label])=>{
+    const g=ids.filter(id=>PARTS[id].st===st);
+    return g.length?`<h3>${label}<span class="pill ${st}">${g.length}</span></h3><ul>`+g.map(id=>row(id,PARTS[id].n,PARTS[id].s,PARTS[id].t)).join('')+'</ul>':'';
+  }).join('');
+  /** The head's wooden pieces, one row per number of the cut list. */
+  if(S.mode!=='original'){
+    const k=Object.keys(KIT);
+    html+=`<h3>Wood pieces to cut<span class="pill need">${k.reduce((n,i)=>n+KIT[i].q,0)}</span></h3><ul>`+k.map(i=>row('kit:'+i,`<span><b>${i}</b> · ${KIT[i].n}${KIT[i].q>1?` × ${KIT[i].q}`:''}</span>`,KIT[i].s,KIT[i].t)).join('')+'</ul><p class="note">Every piece with its drawing: docs/cut-list.md. As 3D objects: cad/diy-head-pieces.obj.</p>';
+  }
+  $('parts').innerHTML=html;
+  if(focused) $(focused)?.focus();
+}
+$('parts').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-id]'); if(!b) return;
+  S.sel=S.sel===b.dataset.id?null:b.dataset.id;
+  /** With Inspect pieces on, a row of the cut list shows that piece alone, and closing it brings the head back. */
+  if(S.inspect){soloSrc=null; S.solo=S.sel&&S.sel.startsWith('kit:')?S.sel.slice(4):null;}
+  apply();
+});
+function highlight(){for(const m of pickables){const on=S.sel&&(m.userData.part===S.sel||'kit:'+m.userData.piece===S.sel), over=hov!==null&&m.userData.inst===hov;m.material.emissive.setHex(over?0x1d5f86:on?0x7a2a10:m.userData.e0);}}
+
+/** Click to pick, ignoring drags. */
+const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let down=null;
+const shown=m=>{for(let o=m;o;o=o.parent) if(!o.visible) return false; return true};
+/** What is under the pointer among the given meshes; r receives the canvas rectangle. */
+const under=(e,list)=>{
+  const r=renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ptr,camera);
+  return [ray.intersectObjects(list.filter(shown),false)[0],r];
+};
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]; setHover(null);});
+/** Inspect pieces: only the wooden pieces answer the pointer, so one behind the cloth or a rotor can still be reached. */
+renderer.domElement.addEventListener('pointermove',e=>{
+  if(!S.inspect||soloNow||e.buttons||e.pointerType==='touch') return setHover(null);
+  const [hit,r]=under(e,pieceMeshes);
+  setHover(hit?hit.object:null,e.clientX-r.left,e.clientY-r.top);
+});
+renderer.domElement.addEventListener('pointerleave',()=>setHover(null));
+renderer.domElement.addEventListener('pointerup',e=>{
+  const d0=down; down=null;
+  if(!d0||Math.hypot(e.clientX-d0[0],e.clientY-d0[1])>5) return;
+  if(soloNow) return;
+  if(S.inspect&&S.mode!=='original'){
+    const [hit]=under(e,pieceMeshes);
+    if(hit){soloSrc=hit.object; goSolo(String(hit.object.userData.piece)); $('p-'+S.sel)?.closest('li').scrollIntoView({block:'nearest'});}
+    return;
+  }
+  const [hit]=under(e,pickables);
+  /** A wooden piece of the head selects its own row of the cut list; anything else selects its part. */
+  S.sel=hit?(hit.object.userData.piece?'kit:'+hit.object.userData.piece:hit.object.userData.part):null; apply();
+  /** A part picked in the view opens in the list: bring its row into sight. */
+  if(S.sel) $('p-'+S.sel)?.closest('li').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
+});
+
+function resize(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(view);
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce) $('hint').textContent+=' · rotors stay still because your system asks for reduced motion';
+const clock=new THREE.Clock(), tmp=new THREE.Vector3();
+function loop(){
+  const dt=Math.min(clock.getDelta(),0.05);
+  ex += ((S.explode?1:0)-ex)*Math.min(1,dt*6);
+  for(const m of pickables){const u=m.userData; if(u.ex) m.position.copy(u.p0).addScaledVector(u.ex,ex);}
+  /** Base: the rear panel swings down about its bottom edge and lies behind the head, inside face up; with the board out it lies further back, clear of it. */
+  pv += ((S.base!=='closed'?1:0)-pv)*Math.min(1,dt*5); tv += ((S.base==='out'?1:0)-tv)*Math.min(1,dt*5);
+  if(diyRear){const y1=Q.feet+Q.wall; diyRear.rotation.x=-pv*PI/2; diyRear.position.set(0,y1-pv*(y1-14),-Q.D/2-pv*30-tv*330);}
+  if(diyTray) diyTray.position.z=-tv*300;
+  /** Rotors take a moment to change speed, each at its own rate, so they drift against each other. */
+  for(const o of rotors){
+    const target=reduce?0:SPEED[S.speed]*o.k;
+    o.v += (target-o.v)*Math.min(1,dt*(target>o.v?1.4:0.9));
+    o.r.rotation.x -= o.v*PI*2*dt;
+  }
+  controls.update();
+  renderer.render(scene,camera);
+  const w=view.clientWidth,h=view.clientHeight;
+  for(const d of dims){
+    const vis=S.dims&&d.parent.visible; d.l.visible=vis;
+    tmp.copy(d.mid); d.parent.localToWorld(tmp); tmp.project(camera);
+    const ok=vis&&tmp.z<1; d.el.style.display=ok?'':'none';
+    if(ok){d.el.style.left=((tmp.x+1)/2*w)+'px'; d.el.style.top=((1-tmp.y)/2*h)+'px';}
+  }
+  /** Control labels: shown from the side they face, with the panels in place, and only when there is room for them on screen. */
+  for(const c of callouts){
+    let on=S.labels&&S.shell&&c.parent.visible&&ex<0.03&&!(c.base&&pv>0.03);
+    if(on){tmp.copy(camera.position); c.parent.worldToLocal(tmp); on=c.side>0?tmp.z>c.zFace:tmp.z<c.zFace;}
+    const pts=on?c.items.map(it=>{tmp.copy(it.a); c.parent.localToWorld(tmp); tmp.project(camera); return [(tmp.x+1)/2*w,(1-tmp.y)/2*h,tmp.z];}):[];
+    /** A group of several labels hides when its anchors come too close on screen; a single label has no neighbour to run into. */
+    if(on){const n=pts.length-1, px=n?Math.hypot(pts[n][0]-pts[0][0],pts[n][1]-pts[0][1])/n:0; on=pts.every(q=>q[2]<1)&&(!n||(px*c.rows>=64&&px/c.step*c.rowGap>=19));}
+    c.items.forEach((it,i)=>{it.l.visible=on; it.el.style.display=on?'':'none'; if(on){it.el.style.left=pts[i][0]+'px'; it.el.style.top=pts[i][1]+'px';}});
+  }
+  /** Labels of the piece shown alone. On a slender piece two of them land on the same spot, so labels that overlap are pushed apart up and down. */
+  const sp=soloDims.map(d=>{tmp.copy(d.mid); soloG.localToWorld(tmp); tmp.project(camera); return [(tmp.x+1)/2*w,(1-tmp.y)/2*h,tmp.z<1];});
+  for(let pass=0;pass<3;pass++) for(let i=0;i<sp.length;i++) for(let j=i+1;j<sp.length;j++){
+    const dy=sp[j][1]-sp[i][1];
+    if(Math.abs(sp[j][0]-sp[i][0])<110&&Math.abs(dy)<26){const push=(26-Math.abs(dy))/2*(dy<0?-1:1); sp[i][1]-=push; sp[j][1]+=push;}
+  }
+  soloDims.forEach((d,i)=>{d.el.style.display=sp[i][2]?'':'none'; if(sp[i][2]){d.el.style.left=sp[i][0]+'px'; d.el.style.top=sp[i][1]+'px';}});
+  /** Piece numbers: a number shows only when no other wooden piece stands between the camera and the middle of its own piece. */
+  const seen=S.nums?pieceTags.filter(t=>{let on=true; for(let o=t.o;on&&o;o=o.parent) on=o.visible; return on;}):[];
+  const woods=seen.map(t=>t.o);
+  for(const t of pieceTags){
+    let on=seen.includes(t);
+    if(on){
+      tmp.copy(t.c); t.o.localToWorld(tmp);
+      const far=tmp.distanceTo(camera.position);
+      tagRay.set(camera.position,tmp2.copy(tmp).sub(camera.position).normalize()); tagRay.far=far-1;
+      on=!tagRay.intersectObjects(woods,false).some(i=>i.object.userData.piece!==t.o.userData.piece);
+      if(on){tmp.project(camera); on=tmp.z<1; if(on){t.el.style.left=((tmp.x+1)/2*w)+'px'; t.el.style.top=((1-tmp.y)/2*h)+'px';}}
+    }
+    t.el.style.display=on?'':'none';
+  }
+  requestAnimationFrame(loop);
+}
+const start=()=>{const h=location.hash.slice(1); if(titles[h]) S.mode=h; resize(); frame(); apply(); loop();};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(titles[h]&&h!==S.mode) setMode(h,false)});
+window.claude?.hot?.ready ? window.claude.hot.ready(d=>{Object.assign(S,d||{});ex=S.explode?1:0;start()}) : start();
+}
+}
+</script>
+</body>
+</html>
