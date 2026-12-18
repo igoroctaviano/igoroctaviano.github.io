@@ -33,7 +33,7 @@ h2:first-child{margin-top:0}
 .seg.five{grid-template-columns:repeat(5,minmax(0,1fr))}
 .seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 [hidden]{display:none!important}
-#sceneBox h2{margin-top:22px}
+#sceneBox h2,#driveBox h2{margin-top:22px}
 .seg button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 2px;border:0;background:transparent;color:var(--ink);cursor:pointer;border-right:1px solid var(--line)}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed=true]{background:var(--deep);color:#fff}
@@ -111,6 +111,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <button data-v="diy" aria-pressed="false">My build</button>
   </div>
   <p id="mode-note"></p>
+  <div id="driveBox" hidden>
+  <h2>Drive layout</h2>
+  <div class="seg two" id="drive">
+    <button data-v="base" aria-pressed="true">Drive base</button>
+    <button data-v="in" aria-pressed="false">Motor inside</button>
+  </div>
+  <p id="drive-note"></p>
+  </div>
   <button type="button" id="b-steps" hidden>Build steps: put it together one step at a time</button>
   <h2>Rotor</h2>
   <div class="seg five" id="speed">
@@ -146,7 +154,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <label><input type="checkbox" id="t-glass"> See into the tubes</label>
     <label><input type="checkbox" id="t-dims" checked> Dimensions</label>
     <label><input type="checkbox" id="t-sweep"> Rotor sweep</label>
-    <label id="l-base" hidden><input type="checkbox" id="t-base" checked> Base walls</label>
+    <label id="l-base" hidden><input type="checkbox" id="t-base" checked> <span id="l-base-t">Base walls</span></label>
     <label id="l-ctl" hidden><input type="checkbox" id="t-ctl" checked> Control names</label>
   </div>
   <h2>What the tags mean</h2>
@@ -180,6 +188,8 @@ const Y_UP = Y_LOW + 2 * K.tubeR;
 /** The drive base of the build: our own addition. See docs/diy-build.md. */
 const B = {W: 430, D: 430, H: 120, wall: 18, floor: 12, feet: 12, motorR: 110, motorA: 200};
 const LIFT = B.H + B.feet;
+/** The second layout of the build, with no base: feet under the bottom board, the motor inside at the back, and the controls in a box beside the cabinet. */
+const I = {feet: 50, motorR: 190, motorA: 205, sockA: 155, boxX: 500, boxZ: 90};
 
 const PARTS = {
   orig: {
@@ -237,7 +247,23 @@ const PARTS = {
     baseBoard: {n: 'Bottom board', c: 'same', s: 'Ø 610 × 24 birch plywood, black', t: `As in the photos. Here it is also the lid of the drive base and carries the lower bearing and the motor bracket.`}
   }
 };
+/** The motor-inside layout shares most parts with the drive-base layout. These are the ones that differ. */
+PARTS.diyIn = Object.assign({}, PARTS.diy, {
+  dMotor: {n: 'Motor', c: 'added', s: 'NEMA 23 stepper, 24 V, silent driver', t: `Our addition. The same motor as in the drive-base layout, but inside the cabinet at the back: on a plate carried by four rubber mounts, shaft down, with about 20 mm between it and the turning tubes. It is in the open with the speakers, so whatever noise it makes reaches the room and a microphone directly.`},
+  dBelt: {n: 'Pulleys and belt', c: 'added', s: '3 to 1 toothed belt, 6 mm wide', t: `Our addition. The 60-tooth pulley sits on the shaft between the bottom board and the lower tube, where the 1994 photos show a stack of discs. The belt runs just above the board to the motor at the back. A photo of the Tolerance replica shows the same arrangement.`},
+  dShaft: {n: 'Hollow shaft', c: 'added', s: 'Two stubs of Ø 12 steel tube, 8 bore', t: `Our addition. A short stub on top of the upper tube and a longer one under the lower tube, each in a saddle block. The lower stub runs through the bearing and the bottom board and ends just under it. The speaker lead runs down inside it to the rotating contact.`},
+  dSlip: {n: 'Rotating contact', c: 'added', s: 'Two circuits, 10 A, under the bottom board', t: `Our addition. It hangs on the end of the shaft under the bottom board, in the space the feet make. Two wires run from it under the board to the socket plate.`},
+  dFeet: {n: 'Feet (4)', c: 'added', s: 'Rubber, Ø 44 × 50', t: `Our addition. They lift the bottom board 50 mm, which is the room the rotating contact needs. A second cabinet can stand on the top board, as two of the originals do in the black-and-white photo.`},
+  dSock: {n: 'Socket plate', c: 'added', s: '110 × 56 × 2 aluminium, low on the back', t: `Our addition. The only connections on the cabinet: speaker in, link and the motor lead. There is no mains voltage anywhere in the cabinet. The plate is flat and the shell is curved, so it sits on a small wooden frame let into the shell.`},
+  dJacks: {n: 'Speaker in and link out', c: 'added', s: 'Two 6.35 mm jacks, wired in parallel', t: `Our addition. On the socket plate. Speaker in takes the amplifier. Link out passes the same signal on to a second cabinet. The cabinet is 16 ohms.`},
+  dLead: {n: 'Motor lead', c: 'added', s: 'Four cores, screened, 4-pin plugs, up to 3 m', t: `Our addition. Carries the two motor coils from the control box to the cabinet. It must never be plugged or unplugged with the supply on: that destroys the driver.`},
+  dBox: {n: 'Control box', c: 'added', s: '280 × 94 × 170, black', t: `Our addition. Holds the supply, the controller and every control, away from the cabinet, and can stand wherever the knobs are handy. The maker of the Tolerance replica says the originals kept their speed controls in a rack unit; he gives no source.`},
+  dCtrl: {n: 'Speed controller', c: 'added', s: 'Small board in the control box', t: PARTS.diy.dCtrl.t},
+  dPanel: {n: 'Panel of the control box', c: 'added', s: '260 × 72 × 2 aluminium, black', t: `Our addition. The same plate as the rear panel of the drive base, except that the two speaker sockets give way to the socket for the motor lead.`},
+  baseBoard: {n: 'Bottom board', c: 'same', s: 'Ø 610 × 24 birch plywood, black', t: `As in the photos. It carries the lower bearing, the motor at the back and four feet underneath.`}
+});
 const ORDER = {
+  diyIn: ['speakers', 'dMotor', 'dBelt', 'dSlip', 'dShaft', 'dBearings', 'dFeet', 'dSock', 'dJacks', 'dLead', 'dBox', 'dCtrl', 'dPsu', 'dPanel', 'dInlet', 'dSwitch', 'dKnobs', 'dLed', 'dFoot', 'dRearPosts', 'topBoard', 'cap', 'screws', 'posts', 'shell', 'foam', 'tubes', 'seam', 'caps', 'plate', 'baseBoard'],
   orig: ['topBoard', 'cap', 'stencil', 'label', 'screws', 'posts', 'shell', 'foam', 'tubes', 'seam', 'speakers', 'caps', 'plate', 'pivotTop', 'pulley', 'contact', 'baseBoard', 'block', 'boards', 'marshall', 'wem'],
   diy: ['speakers', 'dMotor', 'dBelt', 'dCtrl', 'dPsu', 'dSlip', 'dShaft', 'dBearings', 'dBase', 'dFeet', 'dPanel', 'dInlet', 'dSwitch', 'dKnobs', 'dLed', 'dFoot', 'dJacks', 'dRearPosts', 'topBoard', 'cap', 'screws', 'posts', 'shell', 'foam', 'tubes', 'seam', 'caps', 'plate', 'baseBoard']
 };
@@ -257,7 +283,15 @@ const TEXT = {
     h: 'My Doppola build',
     p: 'A cabinet that can be built: the 1994 shape, with our own drive base, rear panel, bearings and speakers where the photos show nothing.',
     mode: 'The same cabinet with everything a working one needs. Parts marked Our addition are our own design and are not taken from the originals.',
-    note: 'Sizes in mm. The cabinet follows the 1994 photos. The drive base, motor, belt, rotating contact, bearings, rear panel and the choice of speaker are ours; the reasons are in docs/diy-build.md and docs/drive-and-motor.md in the repository. Mains wiring must be done or checked by someone qualified.'
+    note: 'Sizes in mm. The cabinet follows the 1994 photos. The drive base, motor, belt, rotating contact, bearings, rear panel and the choice of speaker are ours; the reasons are in docs/diy-build.md and docs/drive-and-motor.md in the repository. Mains wiring must be done or checked by someone qualified.',
+    drive: 'Motor, belt, supply and controls in a closed base under the cabinet. The quietest of the two, and all in one piece, but 132 mm taller than the 1994 cabinet. The build steps follow this layout.'
+  },
+  diyIn: {
+    h: 'My Doppola build, motor inside',
+    p: 'The 1994 shape with no base under it. The pulley sits on the bottom board and a belt runs to a motor inside at the back, as in the Tolerance replica. The controls are in a box of their own.',
+    mode: 'The same cabinet with everything a working one needs. Parts marked Our addition are our own design and are not taken from the originals.',
+    note: 'Sizes in mm. The cabinet follows the 1994 photos. This layout is drawn for comparison with the drive base; its sizes are a first sketch and the build steps do not cover it. Mains wiring must be done or checked by someone qualified.',
+    drive: 'No base: 50 mm feet, the pulley on the bottom board and the motor inside at the back, as in the Tolerance replica. As thin as the originals and can be stacked. The motor is in the open, so it may be heard, and the supply and controls move to a separate box. Drawn for comparison; the build steps do not cover it yet.'
   }
 };
 
@@ -414,12 +448,12 @@ const M = {
 const world = new THREE.Group(); scene.add(world);
 
 /** The build steps know some meshes by a finer name than their part: FIT maps a part to that name while those meshes are made. */
-let FIT = {};
+let FIT = {}, NOFIT = false;
 function mesh(geo, mat, part, parent, x, y, z) {
   const o = new THREE.Mesh(geo, mat);
   o.position.set(x || 0, y || 0, z || 0);
   o.userData.part = part;
-  o.userData.fit = FIT[part] || part;
+  if (!NOFIT) o.userData.fit = FIT[part] || part;
   o.castShadow = true; o.receiveShadow = true;
   parent.add(o);
   return o;
@@ -605,6 +639,10 @@ function build(kind) {
       mesh(cylG(20, 12, 32), M.zinc, 'dBearings', s > 0 ? Lbase : Ltop, 0, y + s * 9, 0);
       for (const x of [-22, 22]) mesh(cylG(3.6, 3, 10), M.steel, 'dBearings', s > 0 ? Lbase : Ltop, x, y + s * 5, 0);
     }
+    /** The build has two drive layouts. The parts that differ are kept in groups, and only the groups of the chosen layout show. */
+    const lay = unit.lay = {base: [], in: []};
+    const grp = (parent, key) => { const g = new THREE.Group(); parent.add(g); lay[key].push(g); return g; };
+    const rB = grp(rotor, 'base'), dB = grp(Ldrive, 'base');
     /** Saddles and the hollow shaft: a stub at the top, and at the bottom a longer one through the board into the base. */
     FIT = {dShaft: 'shaftB'};
     mesh(box(84, 14, 84), M.pvc, 'dShaft', rotor, 0, K.T + K.gapB + 3, 0);
@@ -612,21 +650,21 @@ function build(kind) {
     mesh(box(64, 12, 64), M.pvc, 'dShaft', rotor, 0, Y_UP + K.tubeR - 2, 0);
     mesh(cylG(6, K.gapT + 10, 20), M.steel, 'dShaft', rotor, 0, Y_UP + K.tubeR + K.gapT / 2 - 3, 0);
     FIT = {dShaft: 'shaftB'};
-    mesh(cylG(6, K.T + K.gapB + 34, 20), M.steel, 'dShaft', rotor, 0, (K.T + K.gapB - 34) / 2, 0);
-    mesh(cylG(11, 9, 24), M.steel, 'dShaft', rotor, 0, K.T + 20, 0);
+    mesh(cylG(6, K.T + K.gapB + 34, 20), M.steel, 'dShaft', rB, 0, (K.T + K.gapB - 34) / 2, 0);
+    mesh(cylG(11, 9, 24), M.steel, 'dShaft', rB, 0, K.T + 20, 0);
     /** In the base, under the board: the large pulley on the shaft, the motor on its bracket, the belt and the rotating contact. */
     const [mx, mz] = polar(B.motorR, B.motorA), yb = -18;
     FIT = {dBelt: 'pulL'};
-    mesh(cylG(21, 2, 48), M.zinc, 'dBelt', rotor, 0, yb + 5, 0);
-    mesh(cylG(19.1, 8, 48), M.zinc, 'dBelt', rotor, 0, yb, 0);
-    mesh(cylG(21, 2, 48), M.zinc, 'dBelt', rotor, 0, yb - 5, 0);
+    mesh(cylG(21, 2, 48), M.zinc, 'dBelt', rB, 0, yb + 5, 0);
+    mesh(cylG(19.1, 8, 48), M.zinc, 'dBelt', rB, 0, yb, 0);
+    mesh(cylG(21, 2, 48), M.zinc, 'dBelt', rB, 0, yb - 5, 0);
     FIT = {dBelt: 'pulS'};
-    mesh(cylG(6.1, 12, 20), M.zinc, 'dBelt', Ldrive, mx, yb, mz);
-    mesh(cylG(3.2, 22, 12), M.steel, 'dMotor', Ldrive, mx, yb - 4, mz);
+    mesh(cylG(6.1, 12, 20), M.zinc, 'dBelt', dB, mx, yb, mz);
+    mesh(cylG(3.2, 22, 12), M.steel, 'dMotor', dB, mx, yb - 4, mz);
     FIT = {dBelt: 'belt'};
-    mesh(beltGeo(mx, mz, 19.1, 6.1, 1.5, 6), M.belt, 'dBelt', Ldrive, 0, yb - 3, 0);
+    mesh(beltGeo(mx, mz, 19.1, 6.1, 1.5, 6), M.belt, 'dBelt', dB, 0, yb - 3, 0);
     FIT = {};
-    const mot = new THREE.Group(); mot.position.set(mx, 0, mz); mot.rotation.y = B.motorA * D2R; Ldrive.add(mot);
+    const mot = new THREE.Group(); mot.position.set(mx, 0, mz); mot.rotation.y = B.motorA * D2R; dB.add(mot);
     mesh(box(56.4, 56, 56.4), M.plastic, 'dMotor', mot, 0, yb - 12 - 28, 0);
     mesh(box(57, 10, 57), M.psu, 'dMotor', mot, 0, yb - 12 - 5, 0);
     mesh(box(57, 10, 57), M.psu, 'dMotor', mot, 0, yb - 68 + 5, 0);
@@ -635,12 +673,12 @@ function build(kind) {
       mesh(cylG(5, 6, 12), M.rubber, 'dMotor', mot, x, -3, z);
       mesh(cylG(2.5, -yb + 10 - 6, 10), M.steel, 'dMotor', mot, x, (yb - 10 - 6) / 2, z);
     }
-    mesh(cylG(11, 30, 24), M.plastic, 'dSlip', Ldrive, 0, yb - 6 - 22, 0);
-    mesh(cylG(13, 3, 24), M.zinc, 'dSlip', Ldrive, 0, yb - 10, 0);
-    mesh(box(34, 3, 8), M.steel, 'dSlip', Ldrive, 16, yb - 40, 0);
+    mesh(cylG(11, 30, 24), M.plastic, 'dSlip', dB, 0, yb - 6 - 22, 0);
+    mesh(cylG(13, 3, 24), M.zinc, 'dSlip', dB, 0, yb - 10, 0);
+    mesh(box(34, 3, 8), M.steel, 'dSlip', dB, 16, yb - 40, 0);
 
     /** The drive base: our own addition, with the footprint of the block in the 1994 photos. It stays put when the model is pulled apart. */
-    const Lbox = layer('box');
+    const Lbox = grp(layer('box'), 'base');
     const walls = new THREE.Group(); Lbox.add(walls);
     unit.walls = walls;
     const hw = B.W / 2, hd = B.D / 2, yw = -B.H / 2;
@@ -661,35 +699,106 @@ function build(kind) {
     for (const [x, z] of [[-190, -157], [-110, -157], [-190, -103], [-110, -103]]) mesh(cylG(3, 8, 10), M.zinc, 'dCtrl', Lbox, x, yf + 4, z);
     mesh(box(20, 10, 15), M.plastic, 'dCtrl', Lbox, -170, yf + 15, -130);
     mesh(box(26, 14, 18), M.frame, 'dCtrl', Lbox, -132, yf + 17, -135);
-    /** Rear panel. Seen from behind, the mains is on the left and the speaker sockets on the right. */
-    const zp = -hd - 1, yc = -60;
-    mesh(box(260, 72, 2), M.panel, 'dPanel', Lbox, 0, yc, zp);
-    for (const sx of [1, -1]) for (const sy of [1, -1]) mesh(cylZ(2.6, 1.6, 10), M.zinc, 'dPanel', Lbox, sx * 123, yc + sy * 29, zp - 1.4);
-    mesh(box(50, 58, 5), M.plastic, 'dInlet', Lbox, 96, yc, zp - 2.5);
-    mesh(box(30, 20, 2), M.rubber, 'dInlet', Lbox, 96, yc - 14, zp - 5);
-    for (const dx of [-7, 0, 7]) mesh(box(2.4, 8, 3), M.zinc, 'dInlet', Lbox, 96 + dx, yc - 14 + (dx ? -2 : 3), zp - 5);
-    mesh(box(22, 13, 4), M.red, 'dInlet', Lbox, 96, yc + 17, zp - 6);
-    mesh(box(26, 6, 2), M.frame, 'dInlet', Lbox, 96, yc + 3, zp - 5.5);
-    const jack = (x, part) => {
-      mesh(cylZ(8, 2.5, 6), M.zinc, part, Lbox, x, yc, zp - 2);
-      mesh(cylZ(5.2, 7, 20), M.zinc, part, Lbox, x, yc, zp - 4);
-      mesh(cylZ(3.2, 1, 16), M.rubber, part, Lbox, x, yc, zp - 7.6);
+    /** A control panel. Seen from the side it faces, the mains is on the left. On the base it ends in the two speaker sockets; on the control box of the second layout, in the socket for the motor lead. */
+    const jack = (P, x, yc, zp, part) => {
+      mesh(cylZ(8, 2.5, 6), M.zinc, part, P, x, yc, zp - 2);
+      mesh(cylZ(5.2, 7, 20), M.zinc, part, P, x, yc, zp - 4);
+      mesh(cylZ(3.2, 1, 16), M.rubber, part, P, x, yc, zp - 7.6);
     };
-    jack(46, 'dFoot');
-    mesh(cylZ(6, 2.5, 6), M.zinc, 'dSwitch', Lbox, 14, yc, zp - 2);
-    const bat = mesh(cylZ(2.6, 15, 12), M.zinc, 'dSwitch', Lbox, 14, yc + 3, zp - 9);
-    bat.rotation.x = 20 * D2R;
-    for (const x of [-18, -52]) {
-      mesh(cylZ(12, 15, 32), M.knob, 'dKnobs', Lbox, x, yc, zp - 8.5);
-      mesh(cylZ(13.5, 3, 32), M.knob, 'dKnobs', Lbox, x, yc, zp - 2.5);
-      mesh(box(1.6, 9, 1), M.white, 'dKnobs', Lbox, x, yc + 6, zp - 16.2);
-    }
-    mesh(new THREE.SphereGeometry(3.2, 16, 12), M.red, 'dLed', Lbox, -74, yc, zp - 2);
-    jack(-94, 'dJacks');
-    jack(-114, 'dJacks');
+    const panel = (P, zp, yc, motorOut) => {
+      mesh(box(260, 72, 2), M.panel, 'dPanel', P, 0, yc, zp);
+      for (const sx of [1, -1]) for (const sy of [1, -1]) mesh(cylZ(2.6, 1.6, 10), M.zinc, 'dPanel', P, sx * 123, yc + sy * 29, zp - 1.4);
+      mesh(box(50, 58, 5), M.plastic, 'dInlet', P, 96, yc, zp - 2.5);
+      mesh(box(30, 20, 2), M.rubber, 'dInlet', P, 96, yc - 14, zp - 5);
+      for (const dx of [-7, 0, 7]) mesh(box(2.4, 8, 3), M.zinc, 'dInlet', P, 96 + dx, yc - 14 + (dx ? -2 : 3), zp - 5);
+      mesh(box(22, 13, 4), M.red, 'dInlet', P, 96, yc + 17, zp - 6);
+      mesh(box(26, 6, 2), M.frame, 'dInlet', P, 96, yc + 3, zp - 5.5);
+      jack(P, 46, yc, zp, 'dFoot');
+      mesh(cylZ(6, 2.5, 6), M.zinc, 'dSwitch', P, 14, yc, zp - 2);
+      const bat = mesh(cylZ(2.6, 15, 12), M.zinc, 'dSwitch', P, 14, yc + 3, zp - 9);
+      bat.rotation.x = 20 * D2R;
+      for (const x of [-18, -52]) {
+        mesh(cylZ(12, 15, 32), M.knob, 'dKnobs', P, x, yc, zp - 8.5);
+        mesh(cylZ(13.5, 3, 32), M.knob, 'dKnobs', P, x, yc, zp - 2.5);
+        mesh(box(1.6, 9, 1), M.white, 'dKnobs', P, x, yc + 6, zp - 16.2);
+      }
+      mesh(new THREE.SphereGeometry(3.2, 16, 12), M.red, 'dLed', P, -74, yc, zp - 2);
+      if (!motorOut) { jack(P, -94, yc, zp, 'dJacks'); jack(P, -114, yc, zp, 'dJacks'); }
+    };
+    const zp = -hd - 1, yc = -60;
+    panel(Lbox, zp, yc, false);
     /** The names show only from behind, where the panel can be seen. */
-    const ctl = () => active() && ctlOn && camera.position.z < -250 && (!stepOn || panelShown);
+    const ctl = () => active() && ctlOn && drive === 'base' && camera.position.z < -250 && (!stepOn || panelShown);
     [[96, 'Mains · switch · fuse', 1], [46, 'Footswitch', 0], [14, 'Slow / Fast', 1], [-18, 'Slow speed', 0], [-52, 'Fast speed', 1], [-74, 'Lamp', 0], [-136, 'Speaker in · Link', 1]].forEach(([x, t, hi]) => label(t, Lbox, x, yc + (hi ? 54 : -50), zp - 4, 'ctl', ctl));
+
+    /** The second drive layout, drawn for comparison: no base. The large pulley sits on the bottom board under the rotor and the belt runs to a motor inside at the back, as a photo of the Tolerance replica shows. Supply and controls move to a box of their own. The build steps do not use these parts. */
+    NOFIT = true;
+    const rI = grp(rotor, 'in'), bI = grp(Lbase, 'in'), sI = grp(Lshell, 'in'), cI = grp(layer('cbox'), 'in');
+    const yq = K.T + 26, yt = yq + 12;
+    mesh(cylG(6, K.T + K.gapB + 22, 20), M.steel, 'dShaft', rI, 0, (K.T + K.gapB - 22) / 2, 0);
+    mesh(cylG(11, 5, 24), M.steel, 'dShaft', rI, 0, K.T + 17.5, 0);
+    for (const [r, h, dy] of [[21, 2, 5], [19.1, 8, 0], [21, 2, -5]]) mesh(cylG(r, h, 48), M.zinc, 'dBelt', rI, 0, yq + dy, 0);
+    const [nx, nz] = polar(I.motorR, I.motorA);
+    mesh(cylG(6.1, 12, 20), M.zinc, 'dBelt', bI, nx, yq, nz);
+    mesh(cylG(3.2, 21, 12), M.steel, 'dMotor', bI, nx, yq + 1.5, nz);
+    mesh(beltGeo(nx, nz, 19.1, 6.1, 1.5, 6), M.belt, 'dBelt', bI, 0, yq - 3, 0);
+    /** The motor stands on a plate on four rubber mounts, shaft down, clear of the turning tubes. */
+    const mo = new THREE.Group(); mo.position.set(nx, 0, nz); mo.rotation.y = I.motorA * D2R; bI.add(mo);
+    mesh(box(78, 3, 78), M.steel, 'dMotor', mo, 0, yt + 1.5, 0);
+    mesh(box(56.4, 56, 56.4), M.plastic, 'dMotor', mo, 0, yt + 31, 0);
+    mesh(box(57, 10, 57), M.psu, 'dMotor', mo, 0, yt + 8, 0);
+    mesh(box(57, 10, 57), M.psu, 'dMotor', mo, 0, yt + 54, 0);
+    for (const [x, z] of [[-33, -33], [33, -33], [-33, 33], [33, 33]]) {
+      mesh(cylG(5, 6, 12), M.rubber, 'dMotor', mo, x, K.T + 3, z);
+      mesh(cylG(2.5, yt - K.T - 6, 10), M.steel, 'dMotor', mo, x, (yt + K.T + 6) / 2, z);
+    }
+    /** The rotating contact hangs on the shaft end under the board, in the space the feet make. */
+    mesh(cylG(13, 3, 24), M.zinc, 'dSlip', bI, 0, -3, 0);
+    mesh(cylG(11, 30, 24), M.plastic, 'dSlip', bI, 0, -22, 0);
+    mesh(box(34, 3, 8), M.steel, 'dSlip', bI, 16, -34, 0);
+    for (const a of [45, 135, 225, 315]) { const [x, z] = polar(250, a); mesh(cylG(22, I.feet, 24), M.rubber, 'dFeet', bI, x, -I.feet / 2, z); }
+    /** Socket plate low on the back of the shell: speaker in, link and the motor lead. No mains on the cabinet. */
+    const so = new THREE.Group(), [sx, sz] = polar(K.shellR + 1, I.sockA);
+    so.position.set(sx, 0, sz); so.rotation.y = (I.sockA + 180) * D2R; sI.add(so);
+    const ys = 95;
+    mesh(box(110, 56, 2), M.panel, 'dSock', so, 0, ys, -1);
+    for (const ex of [1, -1]) for (const ey of [1, -1]) mesh(cylZ(2.6, 1.6, 10), M.zinc, 'dSock', so, ex * 49, ys + ey * 22, -2.4);
+    jack(so, 34, ys, -1, 'dJacks');
+    jack(so, 8, ys, -1, 'dJacks');
+    const plug = (P, x, y, z) => { mesh(cylZ(10, 3, 24), M.zinc, 'dLead', P, x, y, z - 2.5); mesh(cylZ(7.5, 12, 24), M.plastic, 'dLead', P, x, y, z - 8); };
+    plug(so, -28, ys, -1);
+    label('Speaker in · Link · Motor', so, 0, ys + 46, -4, 'ctl', () => active() && ctlOn && drive === 'in' && !stepOn && Lshell.visible && camera.position.z < -250);
+    /** The control box stands beside the cabinet, on the floor, with its controls to the front. */
+    const cb = new THREE.Group(); cb.position.set(I.boxX, -I.feet, I.boxZ); cb.rotation.y = PI; cI.add(cb);
+    const cw = 280, ch = 86, cd = 170, cf = 8, yb2 = cf + ch / 2, zq = -cd / 2 - 1;
+    const cover = new THREE.Group(); cb.add(cover);
+    unit.cover = cover;
+    mesh(box(cw, 2, cd), M.panel, 'dBox', cb, 0, cf + 1, 0);
+    mesh(box(cw, ch, 2), M.panel, 'dBox', cb, 0, yb2, cd / 2 - 1);
+    mesh(box(cw, 2, cd), M.panel, 'dBox', cover, 0, cf + ch - 1, 0);
+    for (const s of [1, -1]) mesh(box(2, ch, cd), M.panel, 'dBox', cover, s * (cw / 2 - 1), yb2, 0);
+    for (const ex of [1, -1]) for (const ez of [1, -1]) mesh(cylG(9, cf, 16), M.rubber, 'dBox', cb, ex * (cw / 2 - 22), cf / 2, ez * (cd / 2 - 22));
+    mesh(box(99, 30, 82), M.psu, 'dPsu', cb, 78, cf + 2 + 15, 28);
+    mesh(box(86, 2, 60), M.pcb, 'dCtrl', cb, -74, cf + 2 + 9, 30);
+    for (const [x, z] of [[-114, 3], [-34, 3], [-114, 57], [-34, 57]]) mesh(cylG(3, 8, 10), M.zinc, 'dCtrl', cb, x, cf + 2 + 4, z);
+    mesh(box(20, 10, 15), M.plastic, 'dCtrl', cb, -94, cf + 2 + 15, 30);
+    mesh(box(26, 14, 18), M.frame, 'dCtrl', cb, -56, cf + 2 + 17, 25);
+    panel(cb, zq, yb2, true);
+    plug(cb, -104, yb2, zq);
+    /** The box is small: its control names show only from in front and from near by. */
+    const boxAt = new THREE.Vector3(I.boxX, 0, I.boxZ);
+    const ctlIn = () => active() && ctlOn && drive === 'in' && !stepOn && camera.position.z > 150 && camera.position.distanceTo(boxAt) < 1150;
+    [[96, 'Mains · switch · fuse', 1], [46, 'Footswitch', 0], [14, 'Slow / Fast', 1], [-18, 'Slow speed', 0], [-52, 'Fast speed', 1], [-74, 'Lamp', 0], [-104, 'Motor', 1]].forEach(([x, t, hi]) => label(t, cb, x, yb2 + (hi ? 54 : -50), zq - 4, 'ctl', ctlIn));
+    /** The motor lead, from the box along the floor to the socket plate. */
+    {
+      const a = new THREE.Vector3(-28, ys, -14).applyAxisAngle(new THREE.Vector3(0, 1, 0), so.rotation.y).add(so.position);
+      const o = a.clone().sub(new THREE.Vector3(sx, 0, sz).normalize().multiplyScalar(-60));
+      const bx = I.boxX + 104, bz = I.boxZ - zq;
+      const pts = [[bx, -I.feet + yb2, bz + 14], [bx, -I.feet + yb2 - 10, bz + 60], [bx + 20, -I.feet + 4, bz + 110], [I.boxX + 190, -I.feet + 4, I.boxZ], [I.boxX + 150, -I.feet + 4, -260], [o.x + 60, -I.feet + 4, o.z - 60], [o.x, 30, o.z], [a.x, a.y, a.z]];
+      const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), false, 'catmullrom', 0.35);
+      mesh(new THREE.TubeGeometry(curve, 120, 3.2, 8), M.rubber, 'dLead', cI);
+    }
+    NOFIT = false;
   }
 
   /** Rotor sweep: the space the turning tubes need. */
@@ -701,9 +810,12 @@ function build(kind) {
 
   /** Dimension lines. */
   const dims = () => active() && dimsOn && !stepOn;
-  const dimLine = (pts, text, at, cls) => {
-    Ldims.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p))), lineMat));
-    label(text, Ldims, at[0], at[1], at[2], cls, dims);
+  /** A dimension that belongs to one drive layout names it in key, and shows only with that layout. */
+  const dimLine = (pts, text, at, cls, key) => {
+    let to = Ldims;
+    if (key) { to = new THREE.Group(); Ldims.add(to); unit.lay[key].push(to); }
+    to.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p))), lineMat));
+    label(text, Ldims, at[0], at[1], at[2], cls, key ? () => dims() && drive === key : dims);
   };
   const ap = diy ? '' : '≈ ';
   dimLine([[-K.R, K.H + 4, 0], [-K.R, K.H + 60, 0], [K.R, K.H + 60, 0], [K.R, K.H + 4, 0]], ap + 'Ø 610', [0, K.H + 60, 0]);
@@ -716,14 +828,20 @@ function build(kind) {
   }
   const ym = (Y_LOW + Y_UP) / 2;
   dimLine([[K.R + 8, ym, 0], [K.R + 70, ym, 0]], diy ? 'Two Audax PR170M0 · tubes Ø 200 × 210' : 'Two 6-inch 100 W speakers · tubes ≈ Ø 200 × 210', [K.R + 250, ym, 0], 'src');
-  if (diy) dimLine([[-K.R - 6, -B.H, 0], [-K.R - 70, -B.H, 0], [-K.R - 70, 0, 0]], 'Base 430 × 430 × 120', [-K.R - 70, -B.H / 2, 0], 'src');
+  if (diy) {
+    dimLine([[-K.R - 6, -B.H, 0], [-K.R - 70, -B.H, 0], [-K.R - 70, 0, 0]], 'Base 430 × 430 × 120', [-K.R - 70, -B.H / 2, 0], 'src', 'base');
+    dimLine([[-K.R - 6, -I.feet, 0], [-K.R - 70, -I.feet, 0], [-K.R - 70, 0, 0]], 'Feet 50', [-K.R - 70, -I.feet / 2, 0], 'src', 'in');
+    dimLine([[I.boxX - 140, -I.feet + 100, I.boxZ + 86], [I.boxX - 140, -I.feet + 130, I.boxZ + 86], [I.boxX + 140, -I.feet + 130, I.boxZ + 86], [I.boxX + 140, -I.feet + 100, I.boxZ + 86]], 'Control box 280 × 94 × 170', [I.boxX, -I.feet + 130, I.boxZ + 86], 'src', 'in');
+  }
   return unit;
 }
 
-let mode = 'orig', dimsOn = true, ctlOn = true, stepOn = false, panelShown = true;
+let mode = 'orig', drive = 'base', dimsOn = true, ctlOn = true, stepOn = false, panelShown = true;
+const liftNow = () => drive === 'in' ? I.feet : LIFT;
 build('orig');
 build('diy');
 UNITS.diy.root.position.y = LIFT;
+for (const g of UNITS.diy.lay.in) g.visible = false;
 UNITS.diy.root.visible = false;
 
 /** Stage dressing and the two 4x12 cabinets used as rulers: only with the 1994 original. */
@@ -763,8 +881,9 @@ function listParts() {
   rows = {};
   const ul = document.createElement('ul');
   partsEl.append(ul);
-  for (const k of ORDER[mode]) {
-    const p = PARTS[mode][k], li = document.createElement('li'), b = document.createElement('button');
+  const set = mode === 'diy' && drive === 'in' ? 'diyIn' : mode;
+  for (const k of ORDER[set]) {
+    const p = PARTS[set][k], li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button'; b.textContent = p.n; b.setAttribute('aria-expanded', 'false');
     const det = document.createElement('div'); det.className = 'det'; det.hidden = true;
     const pill = document.createElement('span'); pill.className = 'pill ' + p.c; pill.textContent = PILL[p.c];
@@ -849,11 +968,13 @@ function fly(pos, tgt) {
 }
 function goCam(v, keepTurning) {
   const diy = mode === 'diy', wide = sceneMode !== 'alone';
-  const cy = diy ? (K.H + LIFT) / 2 : K.H / 2 + liftTo, k = wide ? 1.75 : diy ? 1.12 : 1;
+  const cy = diy ? (K.H + liftNow()) / 2 : K.H / 2 + liftTo, k = wide ? 1.75 : diy ? 1.12 : 1;
+  /** With the control box beside the cabinet, the front views aim between the two. */
+  const ox = diy && drive === 'in' ? 130 : 0;
   const P = {
-    iso: [[1300 * k, cy + 640 * k, 1850 * k], [0, cy, 0]],
-    front: [[0, cy + 60, 2050 * k], [0, cy, 0]],
-    rear: diy ? [[-330, 300, -1300], [0, 150, 0]] : [[-380 * k, cy + 330 * k, -1900 * k], [0, cy, 0]],
+    iso: [[1300 * k + ox, cy + 640 * k, 1850 * k], [ox, cy, 0]],
+    front: [[ox, cy + 60, 2050 * k], [ox, cy, 0]],
+    rear: diy && drive === 'base' ? [[-330, 300, -1300], [0, 150, 0]] : [[-380 * k, cy + 330 * k, -1900 * k], [0, cy, 0]],
     top: [[0, cy + 2300 * k, 1], [0, cy, 0]],
     photo: [[90 * k, cy + 255 + 250 * k, 2000 * k], [0, cy + 10, 0]]
   }[v];
@@ -881,6 +1002,29 @@ const setSceneBtn = seg('scene', v => {
   if (v === 'stage') fly([1500, 900, 3300], [620, 420, 0]);
 });
 
+/** Headings and notes follow the view and, in the build, the drive layout. */
+function texts() {
+  const t = TEXT[mode === 'diy' && drive === 'in' ? 'diyIn' : mode];
+  $('vt').textContent = t.h;
+  $('vs').textContent = t.p;
+  $('mode-note').textContent = t.mode;
+  $('note').textContent = t.note;
+  $('drive-note').textContent = t.drive || '';
+  $('l-base-t').textContent = drive === 'in' ? 'Control box cover' : 'Base walls';
+}
+/** The two drive layouts of the build: everything in a base under the cabinet, or the motor inside and the controls in a box apart. */
+function setDrive(v) {
+  if (stepOn && v !== 'base') setSteps(false);
+  drive = v;
+  const u = UNITS.diy;
+  for (const k in u.lay) for (const g of u.lay[k]) g.visible = k === v;
+  u.root.position.y = liftNow();
+  setDriveBtn(v);
+  texts();
+  select(null);
+  listParts();
+}
+const setDriveBtn = seg('drive', setDrive);
 /** The two views: the 1994 original as photographed, and the build with our additions. */
 function setMode(v) {
   if (stepOn && v === 'diy') return;
@@ -889,12 +1033,9 @@ function setMode(v) {
   const diy = v === 'diy';
   UNITS.orig.root.visible = !diy;
   UNITS.diy.root.visible = diy;
-  $('vt').textContent = TEXT[v].h;
-  $('vs').textContent = TEXT[v].p;
-  $('mode-note').textContent = TEXT[v].mode;
-  $('note').textContent = TEXT[v].note;
+  texts();
   $('sceneBox').hidden = diy;
-  for (const id of ['l-base', 'l-ctl', 'b-steps']) $(id).hidden = !diy;
+  for (const id of ['l-base', 'l-ctl', 'b-steps', 'driveBox']) $(id).hidden = !diy;
   if (diy) { setScene('alone'); setSceneBtn('alone'); } else setScene(sceneMode);
   select(null);
   listParts();
@@ -915,7 +1056,7 @@ tg('t-explode', v => { explodeTo = v ? 1 : 0; });
 tg('t-glass', v => { M.pvc.transparent = v; M.pvc.opacity = v ? 0.22 : 1; M.pvc.depthWrite = !v; M.capBack.transparent = v; M.capBack.opacity = v ? 0.3 : 1; M.pvc.needsUpdate = M.capBack.needsUpdate = true; });
 tg('t-dims', v => { dimsOn = v; each(u => { u.L.dims.visible = v; }); });
 tg('t-sweep', v => each(u => { u.L.sweep.visible = v; }));
-tg('t-base', v => { UNITS.diy.walls.visible = v; });
+tg('t-base', v => { UNITS.diy.walls.visible = v; UNITS.diy.cover.visible = v; });
 tg('t-ctl', v => { ctlOn = v; });
 
 function resize() {
@@ -930,10 +1071,11 @@ resize();
 camera.position.set(1300, K.H / 2 + 640, 1850);
 controls.target.set(0, K.H / 2, 0);
 const startView = new URLSearchParams(location.search).get('view');
+if (new URLSearchParams(location.search).get('drive') === 'in') setDrive('in');
 setMode(startView === 'build' || startView === 'steps' ? 'diy' : 'orig');
 for (const o of $('mode').children) o.setAttribute('aria-pressed', o.dataset.v === mode ? 'true' : 'false');
 camT = 1;
-if (mode === 'diy') { camera.position.set(1456, (K.H + LIFT) / 2 + 717, 2072); controls.target.set(0, (K.H + LIFT) / 2, 0); }
+if (mode === 'diy') { camera.position.set(1456, (K.H + liftNow()) / 2 + 717, 2072); controls.target.set(0, (K.H + liftNow()) / 2, 0); }
 
 /** ---------- Build steps: the build put together one step at a time. The steps themselves are in steps.js. ---------- */
 const MODS = DOP_BUILD.modules, STEPS = DOP_BUILD.steps;
@@ -1047,6 +1189,7 @@ function viewShift() {
 }
 function setSteps(on) {
   if (on && mode !== 'diy') { setMode('diy'); for (const o of $('mode').children) o.setAttribute('aria-pressed', o.dataset.v === 'diy' ? 'true' : 'false'); }
+  if (on && drive !== 'base') setDrive('base');
   stepOn = on;
   for (const id of ['title', 'rpm', 'hint']) $(id).hidden = on;
   $('asm').hidden = !on;
