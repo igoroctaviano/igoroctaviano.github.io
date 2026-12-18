@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Doppola rotating speaker, 1994, in 3D</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="claude:search" content="An interactive 3D model of the Doppola rotating speaker cabinet from David Gilmour's 1994 Pink Floyd rig, the one heard on PULSE. Orbit the cabinet, spin its two stacked speaker tubes at the speeds timed from the tour recordings, take the top and shell off, stand it between the Marshall and WEM 4x12s for scale, and click any part for its size and how sure it is. Looks like a dark stage viewer with a black round cabinet, brass details and a red-bordered label.">
+<meta name="claude:search" content="An interactive 3D model of the Doppola rotating speaker cabinet from David Gilmour's 1994 Pink Floyd rig, the one heard on PULSE. Orbit the cabinet, spin its two stacked speaker tubes at the speeds timed from the tour recordings, take the top and shell off, stand it between the Marshall and WEM 4x12s for scale, and click any part for its size and how sure it is. A second view, My build, shows a version that can be built, with a drive base, motor, belt, rear panel and chosen speakers. Looks like a dark stage viewer with a black round cabinet, brass details and a red-bordered label.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -19,6 +19,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100vh;height:
 .dl{position:absolute;transform:translate(-50%,-50%);background:#0d0f14e6;color:#f3ead4;border:1px dashed var(--brass);padding:1px 7px;border-radius:4px;font:600 13px/1.4 Barlow,sans-serif;white-space:nowrap}
 .dl.src{border-style:solid}
 .dl.cab{border:1px solid #f3ead499;font-size:12px;padding:0 6px}
+.dl.ctl{border:1px solid var(--accent);font-size:12px;padding:0 6px}
 #title{position:absolute;left:20px;top:16px;right:20px;color:#f3ead4;pointer-events:none}
 #title h1{font:700 clamp(32px,4vw,48px)/1.05 'Barlow Condensed',sans-serif;margin:0}
 #title p{margin:6px 0 0;color:#cfc8b8;max-width:54ch;font-size:15px}
@@ -30,6 +31,9 @@ h2{font:700 20px/1.1 'Barlow Condensed',sans-serif;margin:22px 0 8px}
 h2:first-child{margin-top:0}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+[hidden]{display:none!important}
+#sceneBox h2{margin-top:22px}
 .seg button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 2px;border:0;background:transparent;color:var(--ink);cursor:pointer;border-right:1px solid var(--line)}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed=true]{background:var(--deep);color:#fff}
@@ -39,7 +43,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .tg label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
 .tg input{width:20px;height:20px;accent-color:var(--deep)}
 .pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:10px;background:var(--line)}
-.pill.sourced{background:#2f6b4f;color:#fff}.pill.photo{background:var(--brass);color:#1b1608}.pill.inferred{background:transparent;border:1px dashed var(--accent);color:var(--ink)}
+.pill.sourced{background:#2f6b4f;color:#fff}.pill.photo{background:var(--brass);color:#1b1608}.pill.inferred{background:transparent;border:1px dashed var(--accent);color:var(--ink)}.pill.same{background:var(--brass);color:#1b1608}.pill.added{background:var(--accent);color:#fff}
 #parts ul{list-style:none;margin:0;padding:0}
 #parts li{border-bottom:1px solid var(--line)}
 #parts button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:9px 4px;border:0;background:transparent;color:var(--ink);font:500 15px/1.35 Barlow,sans-serif;text-align:start;cursor:pointer}
@@ -62,11 +66,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <section id="view" aria-label="3D view">
   <div id="loading">Loading the 3D engine…</div>
   <div id="labels"></div>
-  <div id="title"><h1>Doppola, 1994</h1><p>The rotating speaker cabinet from David Gilmour’s Division Bell tour rig, rebuilt from the photos of the originals. Two 6-inch speakers turn together between two round boards.</p></div>
+  <div id="title"><h1 id="vt">Doppola, 1994</h1><p id="vs"></p></div>
   <div id="hint">Drag to orbit · scroll or pinch to zoom · click a part</div>
   <div id="rpm" aria-live="polite"></div>
 </section>
 <aside>
+  <h2>View</h2>
+  <div class="seg two" id="mode">
+    <button data-v="orig" aria-pressed="true">1994 original</button>
+    <button data-v="diy" aria-pressed="false">My build</button>
+  </div>
+  <p id="mode-note"></p>
   <h2>Rotor</h2>
   <div class="seg five" id="speed">
     <button data-v="0" aria-pressed="false">Stop</button>
@@ -84,32 +94,31 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <button data-v="top">Top</button>
     <button data-v="photo" title="Stops the rotor in the pose of the 1994 studio photo">Photo</button>
   </div>
+  <div id="sceneBox">
   <h2>Setting</h2>
   <div class="seg" id="scene">
     <button data-v="alone" aria-pressed="true">Alone</button>
     <button data-v="studio" aria-pressed="false" title="Between the two 4x12 cabinets, as in the studio photo">With 4x12s</button>
     <button data-v="stage" aria-pressed="false" title="On its block with the foam boards, as under the riser in 1994">On stage</button>
   </div>
+  </div>
   <h2>Show</h2>
   <div class="tg">
     <label><input type="checkbox" id="t-top" checked> Top board</label>
     <label><input type="checkbox" id="t-shell" checked> Back shell</label>
     <label><input type="checkbox" id="t-posts" checked> Posts</label>
-    <label><input type="checkbox" id="t-drive" checked> Motor and belt</label>
     <label><input type="checkbox" id="t-explode"> Exploded</label>
     <label><input type="checkbox" id="t-glass"> See into the tubes</label>
     <label><input type="checkbox" id="t-dims" checked> Dimensions</label>
     <label><input type="checkbox" id="t-sweep"> Rotor sweep</label>
+    <label id="l-base" hidden><input type="checkbox" id="t-base" checked> Base walls</label>
+    <label id="l-ctl" hidden><input type="checkbox" id="t-ctl" checked> Control names</label>
   </div>
-  <h2>How sure each part is</h2>
-  <ul class="key">
-    <li><span class="pill sourced">Sourced</span> stated by Phil Taylor or the crew in an interview</li>
-    <li><span class="pill photo">Photo</span> measured from the 1994 photos, good to about 5 %</li>
-    <li><span class="pill inferred">Inferred</span> not visible and not published; a reasoned guess</li>
-  </ul>
+  <h2>What the tags mean</h2>
+  <ul class="key" id="key"></ul>
   <h2>Parts</h2>
   <div id="parts"></div>
-  <p class="note">Sizes in mm. No dimension of the originals was ever published. The sizes here are scaled from the 1994 photos against the Marshall and WEM 4x12 cabinets that stand beside the Doppola, whose sizes are known. Designed by Phil Taylor and built by Paul Leader; two 6-inch 100 W speakers per cabinet (Guitarist, January 1995). Speeds timed from recordings by Kit Rae. The motor, belt and contact are not visible in any photo and are shown as a guess.</p>
+  <p class="note" id="note"></p>
 </aside>
 </main>
 
@@ -132,32 +141,89 @@ const K = {
 const INNER = K.H - 2 * K.T;
 const Y_LOW = K.T + K.gapB + K.tubeR;
 const Y_UP = Y_LOW + 2 * K.tubeR;
+/** The drive base of the build: our own addition. See docs/diy-build.md. */
+const B = {W: 430, D: 430, H: 120, wall: 18, floor: 12, feet: 12, motorR: 110, motorA: 200};
+const LIFT = B.H + B.feet;
 
 const PARTS = {
-  topBoard: {n: 'Top board', c: 'photo', s: '≈ Ø 610 × 24, plywood painted black', t: `Round plywood board; the plies show on its edge in the studio photo. The diameter is scaled against the Marshall and WEM 4x12 cabinets standing beside it, which makes it about 24 inches across, larger than the 47 cm replicas.`},
-  cap: {n: 'Brass cap', c: 'photo', s: '≈ Ø 50', t: `A brass-coloured disc in the middle of the top board. It covers the upper pivot of the rotor.`},
-  stencil: {n: 'Stencilled number', c: 'photo', s: 'Two white characters, ≈ 50 high', t: `Sprayed through a stencil in front of the brass cap. It reads like 93 in the photo, which may be the year the cabinets were built. The amplifier rack numbers the three units 87, 88 and 89, so it may also be a unit number with the stencil breaks misread.`},
-  label: {n: 'Label', c: 'photo', s: '≈ 118 × 45', t: `A white label with a red border, behind and to the right of the centre. Its text cannot be read in the photos.`},
-  screws: {n: 'Top screws', c: 'photo', s: 'One over each post, a row round the back', t: `Small screw heads on the top board. Three sit over the posts. The others follow an arc round the back about 13° apart, which is the best evidence that the shell is curved.`},
-  baseBoard: {n: 'Bottom board', c: 'photo', s: '≈ Ø 610 × 24, plywood painted black', t: `The same as the top board. It carries the lower pivot and, most likely, the drive.`},
-  posts: {n: 'Front posts (3)', c: 'photo', s: '≈ Ø 22 × 462, black', t: `Three round black posts across the open front: one in the middle and one about 67° to each side. Any posts behind the shell were never photographed and are not shown.`},
-  shell: {n: 'Back shell', c: 'photo', s: '≈ 256 radius, 226° round the back', t: `Runs from one side post round the back to the other and leaves about 134° open at the front. Kit Rae describes about half the cabinet as open. The curve comes from the photos; the material (6 mm bent plywood here) is a guess.`},
-  foam: {n: 'Lining', c: 'photo', s: '≈ 15 thick, dark and speckled', t: `The inner face of the shell is lined with dark foam or felt that shows as a speckled surface where the flash reaches it. It keeps the back wall from throwing a hard echo into the opening.`},
-  tubes: {n: 'Speaker tubes (2)', c: 'photo', s: '≈ Ø 200 × 210, black', t: `Two short tubes, one resting on the other, both mouths facing the same way. In the black-and-white photo each is about as long as it is wide. A replica maker says the originals are plastic pipe; 200 mm is a standard pipe size. The first part of the inside is dark, then comes a lighter grey band with a bolt head.`},
-  seam: {n: 'Ring round each tube', c: 'photo', s: '≈ 100 back from the mouth', t: `A thin bright arc shows behind each mouth in the studio photo. It is taken here as the edge of the board the speaker is bolted to, held between two halves of the tube. The arc is certain; what it is, is a guess.`},
-  speakers: {n: 'Speakers (2)', c: 'sourced', s: '6-inch, 100 W each', t: `Phil Taylor gave the size and power in Guitarist, January 1995, and said several makes were tried to find one that took the power and still sounded like a guitar speaker. The make was never named. In the photos the cones are smooth and grey, with a glossy centre piece in a ring and a wide frame that nearly fills the tube. The best match by eye is the Audax PR 17 HR 100, a 17 cm professional midrange rated 100 W; that is a guess, not a finding. The cones sit about 85 mm inside the mouths.`},
-  caps: {n: 'Rear caps', c: 'photo', s: '≈ Ø 200, ring of small bolts', t: `The back of each tube is closed by a flat cap held by a ring of small bolts, seen in the black-and-white photo. The count of sixteen is a guess.`},
-  plate: {n: 'Side plates', c: 'photo', s: '≈ 150 × 44', t: `A flat plate joins the two tubes at the side. One side shows in the photos; the other is assumed to match so the rotor stays balanced.`},
-  pivotTop: {n: 'Top pivot', c: 'photo', s: 'Domed boss under the top board', t: `A domed boss shows above the upper tube in the stage photo. It steadies the top of the rotor.`},
-  pulley: {n: 'Discs under the rotor', c: 'photo', s: '≈ Ø 125', t: `A stack of dark discs under the lower tube shows in the studio photo. They are drawn here as a belt pulley, because a replica maker reports belt drive. The discs are certain; that they are a pulley is a guess.`},
-  contact: {n: 'Brass ring', c: 'photo', s: '≈ Ø 64', t: `A brass-coloured ring between the discs and the bottom board. It is the lower bearing and, most likely, the rotating contact that carries the speaker signal. A replica maker says the originals used mercury contacts; nothing first-hand confirms it.`},
-  motor: {n: 'Motor and belt', c: 'inferred', s: 'Not visible in any photo', t: `No motor shows in any photo. In the black-and-white photo one Doppola stands directly on another, so the motor has to be inside the cabinet. It is placed here at the back, inside the shell, with a belt to the pulley. The originals had a slow and a fast speed; the speed control was in the rack.`},
-  block: {n: 'Block', c: 'photo', s: '≈ 480 wide, 60 to 150 high', t: `The cabinet stands on a black block in both colour photos: a low one in the studio and a taller one on stage. The 4x12s stand on blocks too.`},
-  boards: {n: 'Foam boards', c: 'photo', s: 'Loose, foam-covered', t: `On stage, foam-covered boards lean against both sides of the cabinet. What they were for is not recorded.`},
-  marshall: {n: 'Marshall 4x12', c: 'sourced', s: '770 × 755 × 365', t: `The JCM 800 straight 4x12 that stood beside the Doppola. Its published size is one of the two rulers used to scale the photos.`},
-  wem: {n: 'WEM 4x12', c: 'sourced', s: '762 × 762 × 368', t: `The WEM Super Starfinder 200. Its size comes from the Watkins catalogue and is the second ruler used to scale the photos.`}
+  orig: {
+    topBoard: {n: 'Top board', c: 'photo', s: '≈ Ø 610 × 24, plywood painted black', t: `Round plywood board; the plies show on its edge in the studio photo. The diameter is scaled against the Marshall and WEM 4x12 cabinets standing beside it, which makes it about 24 inches across, larger than the 47 cm replicas.`},
+    cap: {n: 'Brass cap', c: 'photo', s: '≈ Ø 50', t: `A brass-coloured disc in the middle of the top board. It covers the upper pivot of the rotor.`},
+    stencil: {n: 'Stencilled number', c: 'photo', s: 'Two white characters, ≈ 50 high', t: `Sprayed through a stencil in front of the brass cap. It reads like 93 in the photo, which may be the year the cabinets were built. The amplifier rack numbers the three units 87, 88 and 89, so it may also be a unit number with the stencil breaks misread.`},
+    label: {n: 'Label', c: 'photo', s: '≈ 118 × 45', t: `A white label with a red border, behind and to the right of the centre. Its text cannot be read in the photos.`},
+    screws: {n: 'Top screws', c: 'photo', s: 'One over each post, a row round the back', t: `Small screw heads on the top board. Three sit over the posts. The others follow an arc round the back about 13° apart, which is the best evidence that the shell is curved.`},
+    posts: {n: 'Front posts (3)', c: 'photo', s: '≈ Ø 22 × 462, black', t: `Three round black posts across the open front: one in the middle and one about 67° to each side. Any posts behind the shell were never photographed and are not shown.`},
+    shell: {n: 'Back shell', c: 'photo', s: '≈ 256 radius, 226° round the back', t: `Runs from one side post round the back to the other and leaves about 134° open at the front. Kit Rae describes about half the cabinet as open. The curve comes from the photos. Its outside was never photographed from behind, so nothing is drawn on it; its material and thickness are not known.`},
+    foam: {n: 'Lining', c: 'photo', s: '≈ 15 thick, dark and speckled', t: `The inner face of the shell is lined with dark foam or felt that shows as a speckled surface where the flash reaches it.`},
+    tubes: {n: 'Speaker tubes (2)', c: 'photo', s: '≈ Ø 200 × 210, black', t: `Two short tubes, one resting on the other, both mouths facing the same way. In the black-and-white photo each is about as long as it is wide. The first part of the inside is dark.`},
+    seam: {n: 'Ring round each tube', c: 'photo', s: '≈ 100 back from the mouth', t: `A thin bright arc shows behind each mouth in the studio photo, at about the depth of the speaker. What it is cannot be told from the photos.`},
+    speakers: {n: 'Speakers (2)', c: 'sourced', s: '6-inch, 100 W each', t: `Phil Taylor gave the size and power in Guitarist, January 1995. The make was never named. In the photos the cone is smooth and grey with a ring part-way out, the edge is a flat band, the centre is a glossy rounded piece inside a raised ring, and a wide pale frame with a bolt head nearly fills the tube. The cones sit about 85 mm inside the mouths.`},
+    caps: {n: 'Rear caps', c: 'photo', s: '≈ Ø 200, ring of small bolts', t: `The back of each tube is closed by a flat cap held by a ring of small bolts, seen in the black-and-white photo. The count of sixteen is a guess.`},
+    plate: {n: 'Side plates', c: 'photo', s: '≈ 150 × 44', t: `A flat plate joins the two tubes at the side. One side shows in the photos; the other is assumed to match.`},
+    pivotTop: {n: 'Top pivot', c: 'photo', s: 'Domed boss under the top board', t: `A domed boss shows above the upper tube in the stage photo. It steadies the top of the rotor.`},
+    pulley: {n: 'Discs under the rotor', c: 'photo', s: '≈ Ø 125', t: `A stack of dark discs under the lower tube shows in the studio photo. What they are is not known: a pulley for a belt is the likeliest reading. No motor and no belt show in any photo, so none is drawn here. The My build view has a drive of our own.`},
+    contact: {n: 'Brass ring', c: 'photo', s: '≈ Ø 64', t: `A brass-coloured ring between the discs and the bottom board. Most likely the lower bearing and the rotating contact that carries the speaker signal; nothing confirms it.`},
+    baseBoard: {n: 'Bottom board', c: 'photo', s: '≈ Ø 610 × 24, plywood painted black', t: `The same as the top board. It carries the lower pivot.`},
+    block: {n: 'Block', c: 'photo', s: '≈ 480 wide, 60 to 150 high', t: `The cabinet stands on a black block in both colour photos: a low one in the studio and a taller one on stage. The 4x12s stand on blocks too.`},
+    boards: {n: 'Foam boards', c: 'photo', s: 'Loose, foam-covered', t: `On stage, foam-covered boards lean against both sides of the cabinet. What they were for is not recorded.`},
+    marshall: {n: 'Marshall 4x12', c: 'sourced', s: '770 × 755 × 365', t: `The JCM 800 straight 4x12 that stood beside the Doppola. Its published size is one of the two rulers used to scale the photos.`},
+    wem: {n: 'WEM 4x12', c: 'sourced', s: '762 × 762 × 368', t: `The WEM Super Starfinder 200. Its size comes from the Watkins catalogue and is the second ruler used to scale the photos.`}
+  },
+  diy: {
+    topBoard: {n: 'Top board', c: 'same', s: 'Ø 610 × 24 birch plywood, black', t: `As in the 1994 photos. It carries the upper bearing of the rotor in its centre.`},
+    cap: {n: 'Top cap', c: 'same', s: 'Ø 50 brass disc', t: `Covers the bolts of the upper bearing, as the brass cap does on the originals.`},
+    screws: {n: 'Top screws', c: 'same', s: 'One over each post, a row into the shell', t: `Countersunk screws through the top board into the posts and into the top edge of the shell.`},
+    posts: {n: 'Front posts (3)', c: 'same', s: 'Ø 22 × 462 steel tube, black', t: `As in the photos: one in the middle of the opening and one 67° to each side. An M8 threaded rod through each tube clamps the two boards together.`},
+    dRearPosts: {n: 'Rear posts (3)', c: 'added', s: 'Ø 22 × 462, behind the lining', t: `Our addition. Three more posts stand inside the shell at the back so the boards are held all the way round. The originals may have something similar; the back was never photographed.`},
+    shell: {n: 'Back shell', c: 'same', s: '256 radius, two layers of 3 mm bending plywood', t: `The shape follows the photos: 226° round the back, 134° open at the front. The material is our choice: two layers of bending plywood glued together on the posts.`},
+    foam: {n: 'Lining', c: 'same', s: '15 mm acoustic foam, charcoal', t: `As in the photos. It keeps the back wall from throwing a hard echo into the opening.`},
+    tubes: {n: 'Speaker tubes (2)', c: 'same', s: 'Ø 200 × 210 plastic pipe, black', t: `The size follows the photos. 200 mm drain pipe has a wall of about 5 mm, which leaves 190 mm inside: exactly the frame of the chosen speaker.`},
+    seam: {n: 'Speaker ring', c: 'same', s: '12 mm plywood ring, 97 back from the mouth', t: `The speaker bolts to the front of this ring. Its edge shows as the ring round the tube that the photos have.`},
+    speakers: {n: 'Speakers (2)', c: 'added', s: 'Audax PR170M0, 17 cm, 100 W, 8 Ω', t: `Our choice. The originals were never named; the Audax 17 cm professional midrange is the closest match to the photos and this is its current model. Two in series give 16 ohms and 200 W. Each weighs 2.5 kg, so the rotor has to be balanced on its shaft. See docs/speakers.md in the repository.`},
+    caps: {n: 'Rear caps', c: 'same', s: 'Ø 200 × 4, sixteen small bolts', t: `Close the back of each tube, as in the black-and-white photo. Each cap seals a chamber of about 3 litres behind its speaker.`},
+    plate: {n: 'Side plates', c: 'same', s: '150 × 44 × 4 aluminium', t: `Join the two tubes into one rotor, one plate on each side.`},
+    dBearings: {n: 'Bearings (2)', c: 'added', s: '12 mm flange bearings', t: `Our addition. One on the bottom board carries the weight of the rotor; one under the top board steadies it. The originals show a domed boss at the top and a brass ring at the bottom.`},
+    dShaft: {n: 'Hollow shaft', c: 'added', s: 'Two stubs of Ø 12 steel tube, 8 bore', t: `Our addition. A short stub on top of the upper tube and a longer one under the lower tube, each in a saddle block. The lower stub runs through the bottom board into the base, and the speaker lead runs down inside it to the rotating contact.`},
+    dSlip: {n: 'Rotating contact', c: 'added', s: 'Two circuits, 10 A, on the shaft end', t: `Our addition. Carries the speaker signal from the fixed base to the turning speakers. Nothing first-hand says how the originals did it. The build uses a slip ring on the shaft, or a mercury-wetted connector on its end as rotating-speaker organs did. See docs/drive-and-motor.md in the repository.`},
+    dBelt: {n: 'Pulleys and belt', c: 'added', s: '3 to 1 toothed belt, 6 mm wide', t: `Our addition. A 20-tooth pulley on the motor and a 60-tooth pulley on the rotor shaft, inside the base. The belt keeps motor vibration out of the rotor and multiplies the torque. The motor bracket is slotted to set the belt tension.`},
+    dMotor: {n: 'Motor', c: 'added', s: 'NEMA 23 stepper, 24 V, silent driver', t: `Our addition. No motor shows in any 1994 photo. A stepper with a silent driver turns at exactly the speed asked for, so the slow speed can be set to the 112, 119 or 128 turns a minute timed from the recordings. At the slow speed it works far below its limit, which keeps it quiet. It hangs under the bottom board on rubber mounts. Why not a Yamaha RA-200 rotor motor: see docs/drive-and-motor.md in the repository.`},
+    dCtrl: {n: 'Speed controller', c: 'added', s: 'Small board in the base', t: `Our addition. Reads the two speed knobs, the Slow/Fast switch and the footswitch, and ramps the motor between speeds over a second or two, as a heavy rotor would.`},
+    dPsu: {n: 'Power supply', c: 'added', s: '24 V, 50 W, enclosed', t: `Our addition. Feeds the motor driver and the controller from the mains inlet. It works on any mains voltage from 100 to 240 V.`},
+    dBase: {n: 'Drive base', c: 'added', s: '430 × 430 × 120, black plywood', t: `Our addition. The originals stand on a plain black block in the photos; ours takes its place and holds the motor, belt, power supply and controller. The bottom board of the cabinet is its lid. The floor panel unscrews for service.`},
+    dFeet: {n: 'Feet (4)', c: 'added', s: 'Rubber, 12 high', t: `Our addition. They keep motor hum out of the floor.`},
+    dPanel: {n: 'Rear panel', c: 'added', s: '260 × 72 × 2 aluminium, black', t: `Our addition. No photo shows the back of the originals. Everything that needs a hand or a plug is here, mains at one end and the speaker sockets at the other.`},
+    dInlet: {n: 'Mains inlet', c: 'added', s: 'IEC C14 with switch and fuse', t: `Our addition. One module holds the mains socket, the power switch and the fuse. Its earth pin is bonded to the metal panel.`},
+    dJacks: {n: 'Speaker in and link out', c: 'added', s: 'Two 6.35 mm jacks, wired in parallel', t: `Our addition. Speaker in takes the amplifier. Link out passes the same signal on to a second cabinet. The cabinet is 16 ohms.`},
+    dFoot: {n: 'Footswitch socket', c: 'added', s: '6.35 mm jack', t: `Our addition. A latching footswitch on a plain instrument lead changes between slow and fast, as the 1994 foot controller did.`},
+    dSwitch: {n: 'Slow / Fast switch', c: 'added', s: 'Toggle, three positions', t: `Our addition. Slow, stop and fast from the panel. The footswitch overrides it when plugged in.`},
+    dKnobs: {n: 'Speed knobs (2)', c: 'added', s: 'Slow speed and Fast speed', t: `Our addition. Each knob sets one of the two speeds. The slow knob covers about 60 to 180 turns a minute and the fast knob about 180 to 400.`},
+    dLed: {n: 'Lamp', c: 'added', s: 'Red, blinks once a turn', t: `Our addition. It blinks once for every turn of the rotor, so the speed can be read by eye.`},
+    baseBoard: {n: 'Bottom board', c: 'same', s: 'Ø 610 × 24 birch plywood, black', t: `As in the photos. Here it is also the lid of the drive base and carries the lower bearing and the motor bracket.`}
+  }
 };
-const ORDER = ['topBoard', 'cap', 'stencil', 'label', 'screws', 'posts', 'shell', 'foam', 'tubes', 'seam', 'speakers', 'caps', 'plate', 'pivotTop', 'pulley', 'contact', 'motor', 'baseBoard', 'block', 'boards', 'marshall', 'wem'];
+const ORDER = {
+  orig: ['topBoard', 'cap', 'stencil', 'label', 'screws', 'posts', 'shell', 'foam', 'tubes', 'seam', 'speakers', 'caps', 'plate', 'pivotTop', 'pulley', 'contact', 'baseBoard', 'block', 'boards', 'marshall', 'wem'],
+  diy: ['speakers', 'dMotor', 'dBelt', 'dCtrl', 'dPsu', 'dSlip', 'dShaft', 'dBearings', 'dBase', 'dFeet', 'dPanel', 'dInlet', 'dSwitch', 'dKnobs', 'dLed', 'dFoot', 'dJacks', 'dRearPosts', 'topBoard', 'cap', 'screws', 'posts', 'shell', 'foam', 'tubes', 'seam', 'caps', 'plate', 'baseBoard']
+};
+const PILL = {sourced: 'Sourced', photo: 'Photo', inferred: 'Inferred', same: 'As 1994', added: 'Our addition'};
+const KEYS = {
+  orig: [['sourced', 'stated by Phil Taylor or the crew in an interview'], ['photo', 'measured from the 1994 photos, good to about 5 %']],
+  diy: [['same', 'follows the 1994 photos'], ['added', 'not in any 1994 photo: our own design, to make a cabinet that can be built']]
+};
+const TEXT = {
+  orig: {
+    h: 'Doppola, 1994',
+    p: 'The rotating speaker cabinet from David Gilmour’s Division Bell tour rig, drawn only from the photos of the originals. Two 6-inch speakers turn together between two round boards.',
+    mode: 'Only what the 1994 photos and interviews show. Nothing is drawn on the back, and there is no motor, because neither was ever photographed.',
+    note: 'Sizes in mm. No dimension of the originals was ever published. The sizes here are scaled from the 1994 photos against the Marshall and WEM 4x12 cabinets that stand beside the Doppola, whose sizes are known. Designed by Phil Taylor and built by Paul Leader; two 6-inch 100 W speakers per cabinet (Guitarist, January 1995). Speeds timed from recordings by Kit Rae.'
+  },
+  diy: {
+    h: 'My Doppola build',
+    p: 'A cabinet that can be built: the 1994 shape, with our own drive base, rear panel, bearings and speakers where the photos show nothing.',
+    mode: 'The same cabinet with everything a working one needs. Parts marked Our addition are our own design and are not taken from the originals.',
+    note: 'Sizes in mm. The cabinet follows the 1994 photos. The drive base, motor, belt, rotating contact, bearings, rear panel and the choice of speaker are ours; the reasons are in docs/diy-build.md and docs/drive-and-motor.md in the repository. Mains wiring must be done or checked by someone qualified.'
+  }
+};
 
 const view = $('view');
 const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
@@ -174,7 +240,7 @@ scene.add(camera);
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
-controls.minDistance = 350;
+controls.minDistance = 250;
 controls.maxDistance = 9000;
 controls.maxPolarAngle = PI * 0.96;
 
@@ -275,9 +341,16 @@ const M = {
   seam: std({color: 0x9aa2ac, roughness: 0.45, metalness: 0.2, side: THREE.DoubleSide}),
   baffle: std({color: 0x4a515b, roughness: 0.7, side: THREE.DoubleSide}),
   frame: std({color: 0x2c3038, roughness: 0.5, metalness: 0.5, side: THREE.DoubleSide}),
-  cone: std({color: 0x5a6677, roughness: 0.9, side: THREE.DoubleSide}),
-  surround: std({color: 0x3a4250, roughness: 0.8}),
-  dust: std({color: 0x6c7889, roughness: 0.7}),
+  /** The speaker as the 1994 photos show it. */
+  frameO: std({color: 0x6c7684, roughness: 0.5, metalness: 0.3, side: THREE.DoubleSide}),
+  edgeO: std({color: 0x3a414c, roughness: 0.85, side: THREE.DoubleSide}),
+  coneO: std({color: 0x515a67, roughness: 0.5, side: THREE.DoubleSide}),
+  plugO: std({color: 0x4a5260, roughness: 0.12, metalness: 0.7}),
+  /** The Audax PR170M0 of the build. */
+  frameD: std({color: 0x6f7379, roughness: 0.45, metalness: 0.7, side: THREE.DoubleSide}),
+  edgeD: std({color: 0x3a3c2c, roughness: 1, side: THREE.DoubleSide}),
+  coneD: std({color: 0x565c61, roughness: 0.8, side: THREE.DoubleSide}),
+  domeD: std({color: 0x4e5459, roughness: 0.6}),
   magnet: std({color: 0x2a2c30, roughness: 0.4, metalness: 0.6}),
   capBack: std({color: 0x3a3d43, roughness: 0.6, metalness: 0.2}),
   zinc: std({color: 0xb7bcc4, roughness: 0.35, metalness: 0.85}),
@@ -287,6 +360,13 @@ const M = {
   white: std({color: 0xe6e6e2, roughness: 0.6}),
   block: std({color: 0x101113, roughness: 0.85}),
   tolex: std({color: 0x0f1012, roughness: 0.75}),
+  panel: std({color: 0x1b1c1f, roughness: 0.4, metalness: 0.7}),
+  knob: std({color: 0x0c0c0d, roughness: 0.35, metalness: 0.2}),
+  plastic: std({color: 0x0e0e10, roughness: 0.5}),
+  red: std({color: 0xc9362e, roughness: 0.4, emissive: 0x7a1510, emissiveIntensity: 0.8}),
+  pcb: std({color: 0x1f5a3c, roughness: 0.6}),
+  psu: std({color: 0xa9adb3, roughness: 0.4, metalness: 0.8}),
+  rubber: std({color: 0x0a0a0b, roughness: 0.95}),
   stencil: std({map: stencilTex, transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2}),
   label: std({map: labelTex, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2}),
   marshall: std({map: marshallTex, roughness: 0.9}),
@@ -295,27 +375,7 @@ const M = {
   sweep: new THREE.MeshBasicMaterial({color: 0xd8433a, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false})
 };
 
-/** Layers can be shown, hidden and pulled apart. ex is where a layer goes when the model is exploded. */
 const world = new THREE.Group(); scene.add(world);
-const dop = new THREE.Group(); world.add(dop);
-const LAYERS = {};
-function layer(name, ex, parent) {
-  const g = new THREE.Group();
-  g.userData.ex = new THREE.Vector3(...(ex || [0, 0, 0]));
-  (parent || dop).add(g);
-  LAYERS[name] = g;
-  return g;
-}
-const Ltop = layer('top', [0, 230, 0]);
-const Lbase = layer('base');
-const Lposts = layer('posts');
-const Lshell = layer('shell', [0, 0, -360]);
-const Lrotor = layer('rotor', [0, 60, 0]);
-const Ldrive = layer('drive');
-const Lsweep = layer('sweep');
-const Lstage = layer('stage', null, world);
-const Lcabs = layer('cabs', null, world);
-const rotor = new THREE.Group(); Lrotor.add(rotor);
 
 function mesh(geo, mat, part, parent, x, y, z) {
   const o = new THREE.Mesh(geo, mat);
@@ -325,6 +385,7 @@ function mesh(geo, mat, part, parent, x, y, z) {
   parent.add(o);
   return o;
 }
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const cylG = (r, h, seg, open) => new THREE.CylinderGeometry(r, r, h, seg || 48, 1, !!open);
 /** A cylinder lying along z. */
 const cylZ = (r, h, seg, open) => cylG(r, h, seg, open).rotateX(PI / 2);
@@ -337,193 +398,339 @@ function arcWall(rIn, rOut, h, a0, a1) {
   return new THREE.ExtrudeGeometry(s, {depth: h, bevelEnabled: false, curveSegments: 72}).rotateX(-PI / 2);
 }
 const polar = (r, deg) => [r * Math.sin(deg * D2R), r * Math.cos(deg * D2R)];
-
-/** Boards. */
-const boardMats = [M.plyEdge, M.ply, M.ply];
-mesh(cylG(K.R, K.T, 96), boardMats, 'baseBoard', Lbase, 0, K.T / 2, 0);
-mesh(cylG(K.R, K.T, 96), boardMats, 'topBoard', Ltop, 0, K.H - K.T / 2, 0);
-mesh(cylG(25, 3, 40), M.brass, 'cap', Ltop, 0, K.H + 1.5, 0);
-mesh(new THREE.PlaneGeometry(104, 52).rotateX(-PI / 2), M.stencil, 'stencil', Ltop, 0, K.H + 0.4, 62).castShadow = false;
-const lab = mesh(new THREE.PlaneGeometry(118, 45).rotateX(-PI / 2), M.label, 'label', Ltop, 196, K.H + 0.4, -86);
-lab.rotation.y = 8 * D2R; lab.castShadow = false;
-{
-  const sg = cylG(3.4, 1.4, 12);
-  const at = [[K.postC, 0], [K.postC, K.postA], [K.postC, -K.postA]];
-  for (let a = 82; a <= 278; a += 14) at.push([K.shellR - 3, a]);
-  for (const [r, a] of at) { const [x, z] = polar(r, a); mesh(sg, M.zinc, 'screws', Ltop, x, K.H + 0.7, z); }
-}
-/** Upper pivot: bearing flange and domed boss under the top board. */
-mesh(cylG(30, 5, 32), M.steel, 'pivotTop', Ltop, 0, K.H - K.T - 2.5, 0);
-mesh(new THREE.SphereGeometry(15, 28, 14, 0, PI * 2, PI / 2, PI / 2), M.brass, 'pivotTop', Ltop, 0, K.H - K.T - 5, 0);
-
-/** Posts. */
-for (const a of [0, K.postA, -K.postA]) {
-  const [x, z] = polar(K.postC, a);
-  mesh(cylG(K.postR, INNER, 24), M.post, 'posts', Lposts, x, K.T + INNER / 2, z);
+/** A belt seen from above: the outline of two circles joined by their outer tangents. */
+function beltGeo(cx, cz, r1, r2, t, w) {
+  const hull = (a, b) => {
+    const dx = cx, dy = -cz, d = Math.hypot(dx, dy), be = Math.atan2(dy, dx), al = Math.acos((a - b) / d);
+    const p = new THREE.Path();
+    p.absarc(0, 0, a, be + al, be - al + PI * 2, false);
+    p.absarc(dx, dy, b, be - al, be + al, false);
+    p.closePath();
+    return p;
+  };
+  const sh = new THREE.Shape(hull(r1 + t, r2 + t).getPoints(96));
+  sh.holes.push(new THREE.Path(hull(r1, r2).getPoints(96)));
+  return new THREE.ExtrudeGeometry(sh, {depth: w, bevelEnabled: false}).rotateX(-PI / 2);
 }
 
-/** Shell and lining, from one side post round the back to the other. */
-mesh(arcWall(K.shellR - K.shellT, K.shellR, INNER, K.postA, 360 - K.postA), M.shell, 'shell', Lshell, 0, K.T, 0);
-mesh(arcWall(K.shellR - K.shellT - K.foamT, K.shellR - K.shellT, INNER - 4, K.postA + 1.5, 360 - K.postA - 1.5), M.foam, 'foam', Lshell, 0, K.T + 2, 0);
+/** Labels that follow a point on an object. */
+const labels = [];
+const lineMat = new THREE.LineBasicMaterial({color: 0xd9c08a});
+function label(text, parent, x, y, z, cls, on) {
+  const el = document.createElement('div');
+  el.className = 'dl ' + (cls || '');
+  el.textContent = text;
+  $('labels').append(el);
+  labels.push({el, parent, p: new THREE.Vector3(x, y, z), on});
+}
+
+/** One speaker, mouth towards +z, fixed to the front of the ring at zb. */
+function speaker(g, zb, diy) {
+  const ri = K.tubeR - K.tubeW;
+  if (diy) {
+    /** Audax PR170M0: cast frame 190 across, flat foam edge, grey paper cone, dome. */
+    mesh(new THREE.RingGeometry(63, ri, 64), M.frameD, 'speakers', g, 0, 0, zb + 4);
+    mesh(cylZ(ri - 0.6, 6, 64, true), M.frameD, 'speakers', g, 0, 0, zb + 3).castShadow = false;
+    mesh(new THREE.RingGeometry(50, 63, 64), M.edgeD, 'speakers', g, 0, 0, zb + 2);
+    const cone = new THREE.LatheGeometry([[50, 2], [42, -6], [33, -15], [25, -23], [21, -27]].map(p => new THREE.Vector2(p[0], p[1])), 64).rotateX(PI / 2);
+    mesh(cone, M.coneD, 'speakers', g, 0, 0, zb);
+    const th = Math.asin(21 / 26);
+    mesh(new THREE.SphereGeometry(26, 28, 12, 0, PI * 2, 0, th).rotateX(PI / 2), M.domeD, 'speakers', g, 0, 0, zb - 27 - 26 * Math.cos(th));
+    for (let i = 0; i < 4; i++) { const a = (i + 0.5) * PI / 2; mesh(cylZ(3.4, 2.5, 10), M.zinc, 'speakers', g, Math.cos(a) * 87, Math.sin(a) * 87, zb + 5); }
+    mesh(new THREE.CylinderGeometry(88, 40, 46, 40, 1, true).rotateX(PI / 2), M.frame, 'speakers', g, 0, 0, zb - 23);
+    mesh(cylZ(50, 28, 40), M.magnet, 'speakers', g, 0, 0, zb - 60);
+    return;
+  }
+  /** As the 1994 photos show it: wide pale frame with a bolt head, flat edge band, smooth grey cone with a ring part-way out, glossy piece in a raised ring at the centre. */
+  mesh(new THREE.RingGeometry(70, ri, 64), M.frameO, 'speakers', g, 0, 0, zb + 4);
+  mesh(cylZ(ri - 0.6, 16, 64, true), M.band, 'speakers', g, 0, 0, zb + 8).castShadow = false;
+  mesh(new THREE.RingGeometry(57, 70, 64), M.edgeO, 'speakers', g, 0, 0, zb + 2.5);
+  mesh(new THREE.TorusGeometry(63.5, 0.9, 6, 64), M.frameO, 'speakers', g, 0, 0, zb + 3);
+  const cone = new THREE.LatheGeometry([[57, 2], [47, -8], [37, -18], [29, -26], [27, -29]].map(p => new THREE.Vector2(p[0], p[1])), 64).rotateX(PI / 2);
+  mesh(cone, M.coneO, 'speakers', g, 0, 0, zb);
+  mesh(new THREE.TorusGeometry(45, 1.1, 6, 64), M.frameO, 'speakers', g, 0, 0, zb - 9.5);
+  mesh(new THREE.TorusGeometry(27, 2.4, 10, 48), M.frameO, 'speakers', g, 0, 0, zb - 29);
+  const plug = mesh(new THREE.SphereGeometry(16, 28, 18), M.plugO, 'speakers', g, 0, 0, zb - 30);
+  plug.scale.set(1, 1, 1.25);
+  for (let i = 0; i < 4; i++) { const a = (i + 0.5) * PI / 2; mesh(new THREE.SphereGeometry(4, 12, 8), M.zinc, 'speakers', g, Math.cos(a) * 84, Math.sin(a) * 84, zb + 5); }
+  mesh(new THREE.CylinderGeometry(88, 40, 46, 40, 1, true).rotateX(PI / 2), M.frame, 'speakers', g, 0, 0, zb - 23);
+  mesh(cylZ(46, 30, 40), M.magnet, 'speakers', g, 0, 0, zb - 60);
+}
 
 /** One speaker tube, mouth towards +z. */
-function tube(yc) {
+function tube(rotor, yc, diy) {
   const g = new THREE.Group(); g.position.y = yc; rotor.add(g);
   const R = K.tubeR, w = K.tubeW, L = K.tubeL, ri = R - w, zb = L / 2 - K.baffleDepth;
   const wall = new THREE.LatheGeometry([[ri, -L / 2], [R, -L / 2], [R, L / 2], [ri, L / 2], [ri, -L / 2]].map(p => new THREE.Vector2(p[0], p[1])), 80).rotateX(PI / 2);
   mesh(wall, M.pvc, 'tubes', g);
   mesh(new THREE.RingGeometry(ri, R, 80), M.rim, 'tubes', g, 0, 0, L / 2 + 0.3);
-  /** Inside: dark lining near the mouth, then a lighter grey band down to the speaker board. */
   mesh(cylZ(ri - 0.8, 44, 64, true), M.foam, 'tubes', g, 0, 0, L / 2 - 23).castShadow = false;
-  mesh(cylZ(ri - 0.8, K.baffleDepth - 45, 64, true), M.band, 'tubes', g, 0, 0, L / 2 - 45 - (K.baffleDepth - 45) / 2).castShadow = false;
   mesh(new THREE.RingGeometry(70, ri, 64), M.baffle, 'seam', g, 0, 0, zb);
   mesh(cylZ(R + 1.4, 6, 80, true), M.seam, 'seam', g, 0, 0, zb);
-  for (const a of [218, 38]) {
-    mesh(new THREE.SphereGeometry(4.6, 12, 8), M.zinc, 'tubes', g, Math.cos(a * D2R) * (ri - 1.5), Math.sin(a * D2R) * (ri - 1.5), L / 2 - 72);
-    mesh(new THREE.SphereGeometry(4.2, 12, 8), M.zinc, 'tubes', g, Math.cos(a * D2R) * (R + 0.8), Math.sin(a * D2R) * (R + 0.8), L / 2 - 72);
-  }
-  mesh(new THREE.BoxGeometry(16, 6, 11), M.white, 'speakers', g, -24, ri - 9, zb + 22);
-  mesh(new THREE.BoxGeometry(9, 5, 9), M.white, 'speakers', g, 2, ri - 8, zb + 30);
-  /** Speaker: 6-inch frame on the front of the board, cone and dust cap behind it. */
-  mesh(new THREE.RingGeometry(66, 83, 64), M.frame, 'speakers', g, 0, 0, zb + 3);
-  mesh(new THREE.TorusGeometry(64, 5.5, 12, 64), M.surround, 'speakers', g, 0, 0, zb + 6);
-  const cone = new THREE.LatheGeometry([[60, 6], [50, -5], [39, -16], [28, -27], [20, -34]].map(p => new THREE.Vector2(p[0], p[1])), 64).rotateX(PI / 2);
-  mesh(cone, M.cone, 'speakers', g, 0, 0, zb);
-  const th = Math.asin(20 / 23);
-  mesh(new THREE.SphereGeometry(23, 28, 12, 0, PI * 2, 0, th).rotateX(PI / 2), M.dust, 'speakers', g, 0, 0, zb - 34 - 23 * Math.cos(th));
-  mesh(new THREE.CylinderGeometry(74, 34, 48, 40, 1, true).rotateX(PI / 2), M.frame, 'speakers', g, 0, 0, zb - 24);
-  mesh(cylZ(44, 30, 40), M.magnet, 'speakers', g, 0, 0, zb - 62);
-  /** Rear cap with its ring of bolts. */
+  mesh(box(16, 6, 11), M.white, 'speakers', g, -24, ri - 9, zb + 26);
+  mesh(box(9, 5, 9), M.white, 'speakers', g, 2, ri - 8, zb + 34);
+  speaker(g, zb, diy);
   mesh(cylZ(R, 4, 80), M.capBack, 'caps', g, 0, 0, -L / 2 - 2);
   const bg = cylZ(3.6, 2.4, 10);
   for (let i = 0; i < 16; i++) { const a = (i + 0.5) / 16 * PI * 2; mesh(bg, M.zinc, 'caps', g, Math.cos(a) * (R - 9), Math.sin(a) * (R - 9), -L / 2 - 5); }
   return g;
 }
-tube(Y_LOW);
-tube(Y_UP);
-/** Plates that join the two tubes, one on each side. */
-for (const s of [1, -1]) {
-  mesh(new THREE.BoxGeometry(4, 150, 44), M.pvc, 'plate', rotor, s * (K.tubeR + 2.2), (Y_LOW + Y_UP) / 2, -22);
-  for (const y of [Y_LOW + 45, Y_UP - 45]) mesh(new THREE.SphereGeometry(4.4, 12, 8), M.zinc, 'plate', rotor, s * (K.tubeR + 4.6), y, -22);
-}
-/** Under the rotor: saddle, pulley flanges and core. Above it: saddle and spindle into the top boss. */
-const yP = K.T + 14;
-mesh(new THREE.BoxGeometry(84, 14, 84), M.pvc, 'pulley', rotor, 0, K.T + K.gapB + 3, 0);
-mesh(cylG(62.5, 4, 56), M.capBack, 'pulley', rotor, 0, yP + 2, 0);
-mesh(cylG(56, 14, 56), M.magnet, 'pulley', rotor, 0, yP + 11, 0);
-mesh(cylG(62.5, 4, 56), M.capBack, 'pulley', rotor, 0, yP + 20, 0);
-mesh(cylG(12, 6, 24), M.steel, 'pulley', rotor, 0, yP + 25, 0);
-mesh(new THREE.BoxGeometry(64, 12, 64), M.pvc, 'pivotTop', rotor, 0, Y_UP + K.tubeR - 2, 0);
-mesh(cylG(8, K.gapT, 20), M.steel, 'pivotTop', rotor, 0, Y_UP + K.tubeR + K.gapT / 2, 0);
-/** Fixed brass ring on the bottom board: lower bearing and, most likely, the rotating contact. */
-mesh(cylG(32, 14, 48), M.brass, 'contact', Ldrive, 0, K.T + 7, 0);
 
-/** Inferred drive: a small motor inside the shell at the back, shaft down, belt to the pulley. */
-const drive = new THREE.Group(); Ldrive.add(drive);
-const [mx, mz] = polar(188, 155);
-{
-  const yb = yP + 11;
-  mesh(cylG(27, 80, 32), M.magnet, 'motor', drive, mx, yb + 16 + 40, mz);
-  mesh(cylG(9, 16, 20), M.steel, 'motor', drive, mx, yb, mz);
-  mesh(new THREE.BoxGeometry(76, 3, 66), M.steel, 'motor', drive, mx, yb + 14, mz).rotation.y = 155 * D2R;
-  for (const s of [1, -1]) {
-    const [px, pz] = polar(188, 155 + s * 9.5);
-    mesh(cylG(4, yb + 12.5 - K.T, 12), M.steel, 'motor', drive, px, K.T + (yb + 12.5 - K.T) / 2, pz);
-  }
-  /** Belt: the outline of two circles joined by their outer tangents, drawn from above. */
-  const hull = (r1, r2) => {
-    const dx = mx, dy = -mz, d = Math.hypot(dx, dy), be = Math.atan2(dy, dx), al = Math.acos((r1 - r2) / d);
-    const p = new THREE.Path();
-    p.absarc(0, 0, r1, be + al, be - al + PI * 2, false);
-    p.absarc(dx, dy, r2, be - al, be + al, false);
-    p.closePath();
-    return p;
+/** Builds one cabinet: the 1994 original as photographed, or the build with our additions. */
+const UNITS = {};
+function build(kind) {
+  const diy = kind === 'diy';
+  const root = new THREE.Group(); world.add(root);
+  const L = {};
+  const up = diy ? 170 : 0;
+  const layer = (name, ex) => {
+    const g = new THREE.Group();
+    g.userData.ex = new THREE.Vector3(...(ex || [0, 0, 0]));
+    root.add(g); L[name] = g;
+    return g;
   };
-  const sh = new THREE.Shape(hull(58, 11).getPoints(96));
-  sh.holes.push(new THREE.Path(hull(56, 9).getPoints(96)));
-  mesh(new THREE.ExtrudeGeometry(sh, {depth: 9, bevelEnabled: false}).rotateX(-PI / 2), M.belt, 'motor', drive, 0, yb - 4.5, 0);
+  const Ltop = layer('top', [0, 230 + up, 0]);
+  const Lbase = layer('base', [0, up, 0]);
+  const Lposts = layer('posts', [0, up, 0]);
+  const Lshell = layer('shell', [0, up, -360]);
+  const Lrotor = layer('rotor', [0, 60 + up, 0]);
+  /** Pulled apart, the build's drive hangs between the base and the board so it can be seen. */
+  const Ldrive = layer('drive', [0, diy ? 70 : 0, 0]);
+  const Lsweep = layer('sweep', [0, up, 0]);
+  const Ldims = layer('dims');
+  const rotor = new THREE.Group(); Lrotor.add(rotor);
+  const unit = {root, L, rotor, kind};
+  UNITS[kind] = unit;
+  const active = () => mode === kind;
+
+  /** Boards. */
+  const boardMats = [M.plyEdge, M.ply, M.ply];
+  mesh(cylG(K.R, K.T, 96), boardMats, 'baseBoard', Lbase, 0, K.T / 2, 0);
+  mesh(cylG(K.R, K.T, 96), boardMats, 'topBoard', Ltop, 0, K.H - K.T / 2, 0);
+  mesh(cylG(25, 3, 40), M.brass, 'cap', Ltop, 0, K.H + 1.5, 0);
+  if (!diy) {
+    mesh(new THREE.PlaneGeometry(104, 52).rotateX(-PI / 2), M.stencil, 'stencil', Ltop, 0, K.H + 0.4, 62).castShadow = false;
+    const lab = mesh(new THREE.PlaneGeometry(118, 45).rotateX(-PI / 2), M.label, 'label', Ltop, 196, K.H + 0.4, -86);
+    lab.rotation.y = 8 * D2R; lab.castShadow = false;
+  }
+  {
+    const sg = cylG(3.4, 1.4, 12);
+    const at = [[K.postC, 0], [K.postC, K.postA], [K.postC, -K.postA]];
+    for (let a = 82; a <= 278; a += 14) at.push([K.shellR - 3, a]);
+    for (const [r, a] of at) { const [x, z] = polar(r, a); mesh(sg, M.zinc, 'screws', Ltop, x, K.H + 0.7, z); }
+  }
+
+  /** Posts. */
+  for (const a of [0, K.postA, -K.postA]) {
+    const [x, z] = polar(K.postC, a);
+    mesh(cylG(K.postR, INNER, 24), M.post, 'posts', Lposts, x, K.T + INNER / 2, z);
+  }
+  if (diy) for (const a of [125, 180, 235]) {
+    const [x, z] = polar(238, a);
+    mesh(cylG(K.postR, INNER, 24), M.post, 'dRearPosts', Lposts, x, K.T + INNER / 2, z);
+  }
+
+  /** Shell and lining, from one side post round the back to the other. */
+  mesh(arcWall(K.shellR - K.shellT, K.shellR, INNER, K.postA, 360 - K.postA), M.shell, 'shell', Lshell, 0, K.T, 0);
+  mesh(arcWall(K.shellR - K.shellT - K.foamT, K.shellR - K.shellT, INNER - 4, K.postA + 1.5, 360 - K.postA - 1.5), M.foam, 'foam', Lshell, 0, K.T + 2, 0);
+
+  /** Rotor: two tubes and the plates that join them. */
+  tube(rotor, Y_LOW, diy);
+  tube(rotor, Y_UP, diy);
+  for (const s of [1, -1]) {
+    mesh(box(4, 150, 44), M.pvc, 'plate', rotor, s * (K.tubeR + 2.2), (Y_LOW + Y_UP) / 2, -22);
+    for (const y of [Y_LOW + 45, Y_UP - 45]) mesh(new THREE.SphereGeometry(4.4, 12, 8), M.zinc, 'plate', rotor, s * (K.tubeR + 4.6), y, -22);
+  }
+
+  if (!diy) {
+    /** Upper pivot: flange and domed boss under the top board, as in the stage photo. */
+    mesh(cylG(30, 5, 32), M.steel, 'pivotTop', Ltop, 0, K.H - K.T - 2.5, 0);
+    mesh(new THREE.SphereGeometry(15, 28, 14, 0, PI * 2, PI / 2, PI / 2), M.brass, 'pivotTop', Ltop, 0, K.H - K.T - 5, 0);
+    mesh(box(64, 12, 64), M.pvc, 'pivotTop', rotor, 0, Y_UP + K.tubeR - 2, 0);
+    mesh(cylG(8, K.gapT, 20), M.steel, 'pivotTop', rotor, 0, Y_UP + K.tubeR + K.gapT / 2, 0);
+    /** Under the rotor: the dark discs and the brass ring of the studio photo. No motor or belt is drawn. */
+    const yP = K.T + 14;
+    mesh(box(84, 14, 84), M.pvc, 'pulley', rotor, 0, K.T + K.gapB + 3, 0);
+    mesh(cylG(62.5, 4, 56), M.capBack, 'pulley', rotor, 0, yP + 2, 0);
+    mesh(cylG(56, 14, 56), M.magnet, 'pulley', rotor, 0, yP + 11, 0);
+    mesh(cylG(62.5, 4, 56), M.capBack, 'pulley', rotor, 0, yP + 20, 0);
+    mesh(cylG(12, 6, 24), M.steel, 'pulley', rotor, 0, yP + 25, 0);
+    mesh(cylG(32, 14, 48), M.brass, 'contact', Ldrive, 0, K.T + 7, 0);
+  } else {
+    /** Bearings: one on the bottom board, one under the top board. */
+    for (const [y, s] of [[K.T, 1], [K.H - K.T, -1]]) {
+      mesh(box(60, 4, 36), M.zinc, 'dBearings', s > 0 ? Lbase : Ltop, 0, y + s * 2, 0);
+      mesh(cylG(20, 12, 32), M.zinc, 'dBearings', s > 0 ? Lbase : Ltop, 0, y + s * 9, 0);
+      for (const x of [-22, 22]) mesh(cylG(3.6, 3, 10), M.steel, 'dBearings', s > 0 ? Lbase : Ltop, x, y + s * 5, 0);
+    }
+    /** Saddles and the hollow shaft: a stub at the top, and at the bottom a longer one through the board into the base. */
+    mesh(box(84, 14, 84), M.pvc, 'dShaft', rotor, 0, K.T + K.gapB + 3, 0);
+    mesh(box(64, 12, 64), M.pvc, 'dShaft', rotor, 0, Y_UP + K.tubeR - 2, 0);
+    mesh(cylG(6, K.gapT + 10, 20), M.steel, 'dShaft', rotor, 0, Y_UP + K.tubeR + K.gapT / 2 - 3, 0);
+    mesh(cylG(6, K.T + K.gapB + 34, 20), M.steel, 'dShaft', rotor, 0, (K.T + K.gapB - 34) / 2, 0);
+    mesh(cylG(11, 9, 24), M.steel, 'dShaft', rotor, 0, K.T + 20, 0);
+    /** In the base, under the board: the large pulley on the shaft, the motor on its bracket, the belt and the rotating contact. */
+    const [mx, mz] = polar(B.motorR, B.motorA), yb = -18;
+    mesh(cylG(21, 2, 48), M.zinc, 'dBelt', rotor, 0, yb + 5, 0);
+    mesh(cylG(19.1, 8, 48), M.zinc, 'dBelt', rotor, 0, yb, 0);
+    mesh(cylG(21, 2, 48), M.zinc, 'dBelt', rotor, 0, yb - 5, 0);
+    mesh(cylG(6.1, 12, 20), M.zinc, 'dBelt', Ldrive, mx, yb, mz);
+    mesh(cylG(3.2, 22, 12), M.steel, 'dMotor', Ldrive, mx, yb - 4, mz);
+    mesh(beltGeo(mx, mz, 19.1, 6.1, 1.5, 6), M.belt, 'dBelt', Ldrive, 0, yb - 3, 0);
+    const mot = new THREE.Group(); mot.position.set(mx, 0, mz); mot.rotation.y = B.motorA * D2R; Ldrive.add(mot);
+    mesh(box(56.4, 56, 56.4), M.plastic, 'dMotor', mot, 0, yb - 12 - 28, 0);
+    mesh(box(57, 10, 57), M.psu, 'dMotor', mot, 0, yb - 12 - 5, 0);
+    mesh(box(57, 10, 57), M.psu, 'dMotor', mot, 0, yb - 68 + 5, 0);
+    mesh(box(78, 3, 78), M.steel, 'dMotor', mot, 0, yb - 10, 0);
+    for (const [x, z] of [[-33, -33], [33, -33], [-33, 33], [33, 33]]) {
+      mesh(cylG(5, 6, 12), M.rubber, 'dMotor', mot, x, -3, z);
+      mesh(cylG(2.5, -yb + 10 - 6, 10), M.steel, 'dMotor', mot, x, (yb - 10 - 6) / 2, z);
+    }
+    mesh(cylG(11, 30, 24), M.plastic, 'dSlip', Ldrive, 0, yb - 6 - 22, 0);
+    mesh(cylG(13, 3, 24), M.zinc, 'dSlip', Ldrive, 0, yb - 10, 0);
+    mesh(box(34, 3, 8), M.steel, 'dSlip', Ldrive, 16, yb - 40, 0);
+
+    /** The drive base: our own addition, with the footprint of the block in the 1994 photos. It stays put when the model is pulled apart. */
+    const Lbox = layer('box');
+    const walls = new THREE.Group(); Lbox.add(walls);
+    unit.walls = walls;
+    const hw = B.W / 2, hd = B.D / 2, yw = -B.H / 2;
+    mesh(box(B.W, B.H, B.wall), M.ply, 'dBase', walls, 0, yw, hd - B.wall / 2);
+    for (const s of [1, -1]) mesh(box(B.wall, B.H, B.D - 2 * B.wall), M.ply, 'dBase', walls, s * (hw - B.wall / 2), yw, 0);
+    mesh(box(B.W, B.H, B.wall), M.ply, 'dBase', Lbox, 0, yw, -hd + B.wall / 2);
+    mesh(box(B.W - 2 * B.wall, B.floor, B.D - 2 * B.wall), M.ply, 'dBase', Lbox, 0, -B.H + B.floor / 2, 0);
+    for (const sx of [1, -1]) for (const sz of [1, -1]) mesh(cylG(19, B.feet, 24), M.rubber, 'dFeet', Lbox, sx * (hw - 45), -B.H - B.feet / 2, sz * (hd - 45));
+    const yf = -B.H + B.floor;
+    /** Power supply near the mains inlet; controller near the knobs and the speaker sockets. */
+    mesh(box(82, 30, 99), M.psu, 'dPsu', Lbox, 150, yf + 15, -55);
+    mesh(box(86, 2, 60), M.pcb, 'dCtrl', Lbox, -150, yf + 9, -130);
+    for (const [x, z] of [[-190, -157], [-110, -157], [-190, -103], [-110, -103]]) mesh(cylG(3, 8, 10), M.zinc, 'dCtrl', Lbox, x, yf + 4, z);
+    mesh(box(20, 10, 15), M.plastic, 'dCtrl', Lbox, -170, yf + 15, -130);
+    mesh(box(26, 14, 18), M.frame, 'dCtrl', Lbox, -132, yf + 17, -135);
+    /** Rear panel. Seen from behind, the mains is on the left and the speaker sockets on the right. */
+    const zp = -hd - 1, yc = -60;
+    mesh(box(260, 72, 2), M.panel, 'dPanel', Lbox, 0, yc, zp);
+    for (const sx of [1, -1]) for (const sy of [1, -1]) mesh(cylZ(2.6, 1.6, 10), M.zinc, 'dPanel', Lbox, sx * 123, yc + sy * 29, zp - 1.4);
+    mesh(box(50, 58, 5), M.plastic, 'dInlet', Lbox, 96, yc, zp - 2.5);
+    mesh(box(30, 20, 2), M.rubber, 'dInlet', Lbox, 96, yc - 14, zp - 5);
+    for (const dx of [-7, 0, 7]) mesh(box(2.4, 8, 3), M.zinc, 'dInlet', Lbox, 96 + dx, yc - 14 + (dx ? -2 : 3), zp - 5);
+    mesh(box(22, 13, 4), M.red, 'dInlet', Lbox, 96, yc + 17, zp - 6);
+    mesh(box(26, 6, 2), M.frame, 'dInlet', Lbox, 96, yc + 3, zp - 5.5);
+    const jack = (x, part) => {
+      mesh(cylZ(8, 2.5, 6), M.zinc, part, Lbox, x, yc, zp - 2);
+      mesh(cylZ(5.2, 7, 20), M.zinc, part, Lbox, x, yc, zp - 4);
+      mesh(cylZ(3.2, 1, 16), M.rubber, part, Lbox, x, yc, zp - 7.6);
+    };
+    jack(46, 'dFoot');
+    mesh(cylZ(6, 2.5, 6), M.zinc, 'dSwitch', Lbox, 14, yc, zp - 2);
+    const bat = mesh(cylZ(2.6, 15, 12), M.zinc, 'dSwitch', Lbox, 14, yc + 3, zp - 9);
+    bat.rotation.x = 20 * D2R;
+    for (const x of [-20, -56]) {
+      mesh(cylZ(12, 15, 32), M.knob, 'dKnobs', Lbox, x, yc, zp - 8.5);
+      mesh(cylZ(13.5, 3, 32), M.knob, 'dKnobs', Lbox, x, yc, zp - 2.5);
+      mesh(box(1.6, 9, 1), M.white, 'dKnobs', Lbox, x, yc + 6, zp - 16.2);
+    }
+    mesh(new THREE.SphereGeometry(3.2, 16, 12), M.red, 'dLed', Lbox, -80, yc, zp - 2);
+    jack(-100, 'dJacks');
+    jack(-120, 'dJacks');
+    /** The names show only from behind, where the panel can be seen. */
+    const ctl = () => active() && ctlOn && camera.position.z < -250;
+    [[96, 'Mains · switch · fuse', 1], [46, 'Footswitch', 0], [14, 'Slow / Fast', 1], [-20, 'Slow speed', 0], [-56, 'Fast speed', 1], [-80, 'Lamp', 0], [-140, 'Speaker in · Link', 1]].forEach(([x, t, hi]) => label(t, Lbox, x, yc + (hi ? 54 : -50), zp - 4, 'ctl', ctl));
+  }
+
+  /** Rotor sweep: the space the turning tubes need. */
+  {
+    const rs = Math.hypot(K.tubeL / 2, K.tubeR);
+    const s = mesh(cylG(rs, Y_UP + K.tubeR - (Y_LOW - K.tubeR), 64, true), M.sweep, null, Lsweep, 0, (Y_LOW + Y_UP) / 2, 0);
+    s.castShadow = s.receiveShadow = false;
+  }
+
+  /** Dimension lines. */
+  const dims = () => active() && dimsOn;
+  const dimLine = (pts, text, at, cls) => {
+    Ldims.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p))), lineMat));
+    label(text, Ldims, at[0], at[1], at[2], cls, dims);
+  };
+  const ap = diy ? '' : '≈ ';
+  dimLine([[-K.R, K.H + 4, 0], [-K.R, K.H + 60, 0], [K.R, K.H + 60, 0], [K.R, K.H + 4, 0]], ap + 'Ø 610', [0, K.H + 60, 0]);
+  dimLine([[-K.R - 6, 0, 0], [-K.R - 70, 0, 0], [-K.R - 70, K.H, 0], [-K.R - 6, K.H, 0]], ap + '510', [-K.R - 70, K.H / 2, 0]);
+  {
+    const pts = [];
+    for (let a = -K.postA; a <= K.postA; a += 4.1875) { const [x, z] = polar(K.R + 40, a); pts.push([x, 2, z]); }
+    const [x0, z0] = polar(K.postC, -K.postA), [x1, z1] = polar(K.postC, K.postA);
+    dimLine([[x0, 2, z0], ...pts, [x1, 2, z1]], ap + '134° open', [0, 2, K.R + 40]);
+  }
+  const ym = (Y_LOW + Y_UP) / 2;
+  dimLine([[K.R + 8, ym, 0], [K.R + 70, ym, 0]], diy ? 'Two Audax PR170M0 · tubes Ø 200 × 210' : 'Two 6-inch 100 W speakers · tubes ≈ Ø 200 × 210', [K.R + 250, ym, 0], 'src');
+  if (diy) dimLine([[-K.R - 6, -B.H, 0], [-K.R - 70, -B.H, 0], [-K.R - 70, 0, 0]], 'Base 430 × 430 × 120', [-K.R - 70, -B.H / 2, 0], 'src');
+  return unit;
 }
 
-/** Rotor sweep: the space the turning tubes need. */
-{
-  const rs = Math.hypot(K.tubeL / 2, K.tubeR);
-  const s = mesh(cylG(rs, Y_UP + K.tubeR - (Y_LOW - K.tubeR), 64, true), M.sweep, null, Lsweep, 0, (Y_LOW + Y_UP) / 2, 0);
-  s.castShadow = s.receiveShadow = false;
-  Lsweep.visible = false;
-}
+let mode = 'orig', dimsOn = true, ctlOn = true;
+build('orig');
+build('diy');
+UNITS.diy.root.position.y = LIFT;
+UNITS.diy.root.visible = false;
 
-/** Stage dressing and the two 4x12 cabinets used as rulers. */
-const blockDop = mesh(new THREE.BoxGeometry(480, 60, 480), M.block, 'block', Lstage, 0, 30, 0);
+/** Stage dressing and the two 4x12 cabinets used as rulers: only with the 1994 original. */
+const Lstage = new THREE.Group(); world.add(Lstage);
+const Lcabs = new THREE.Group(); world.add(Lcabs);
+const blockDop = mesh(box(480, 60, 480), M.block, 'block', Lstage, 0, 30, 0);
 const boards = new THREE.Group(); Lstage.add(boards);
 for (const s of [1, -1]) {
-  const b = mesh(new THREE.BoxGeometry(46, 640, 150), M.foam, 'boards', boards, s * 352, 330, 70);
+  const b = mesh(box(46, 640, 150), M.foam, 'boards', boards, s * 352, 330, 70);
   b.rotation.z = s * 6 * D2R; b.rotation.y = -s * 20 * D2R;
 }
 function cab(part, w, h, d, x, frontMat) {
   const g = new THREE.Group(); g.position.set(x, 0, 0); Lcabs.add(g);
-  mesh(new THREE.BoxGeometry(440, 60, 300), M.block, part, g, 0, 30, 0);
+  mesh(box(440, 60, 300), M.block, part, g, 0, 30, 0);
   const tilt = new THREE.Group(); tilt.position.set(0, 60, 0); g.add(tilt);
-  mesh(new THREE.BoxGeometry(w, h, d), M.tolex, part, tilt, 0, h / 2, 0);
+  mesh(box(w, h, d), M.tolex, part, tilt, 0, h / 2, 0);
   mesh(new THREE.PlaneGeometry(w - 50, h - 50), frontMat, part, tilt, 0, h / 2, d / 2 + 0.6).castShadow = false;
   g.userData.tilt = tilt;
   return g;
 }
 const cabM = cab('marshall', 770, 755, 365, -735, M.marshall);
 const cabW = cab('wem', 762, 762, 368, 735, M.wem);
+label('Marshall 4x12 · 770 × 755 × 365', cabM, 0, 60 + 755 + 60, 0, 'cab', () => Lcabs.visible);
+label('WEM 4x12 · 762 × 762 × 368', cabW, 0, 60 + 762 + 60, 0, 'cab', () => Lcabs.visible);
+Lcabs.visible = false; Lstage.visible = false;
 
 const floor = new THREE.Mesh(new THREE.CircleGeometry(4200, 72).rotateX(-PI / 2), M.floor);
 floor.position.y = -0.5; floor.receiveShadow = true; scene.add(floor);
 const grid = new THREE.GridHelper(6000, 60, 0x39405a, 0x262b3a);
 grid.material.transparent = true; grid.material.opacity = 0.5; scene.add(grid);
 
-/** Dimension lines and labels. Each label follows a point on an object. */
-const Ldims = new THREE.Group(); dop.add(Ldims);
-const labels = [];
-const lineMat = new THREE.LineBasicMaterial({color: 0xd9c08a});
-function label(text, parent, x, y, z, cls, group) {
-  const el = document.createElement('div');
-  el.className = 'dl ' + (cls || '');
-  el.textContent = text;
-  $('labels').append(el);
-  labels.push({el, parent, p: new THREE.Vector3(x, y, z), group: group || 'dims'});
-}
-function dimLine(pts, text, at, cls) {
-  Ldims.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p))), lineMat));
-  label(text, Ldims, at[0], at[1], at[2], cls);
-}
-dimLine([[-K.R, K.H + 4, 0], [-K.R, K.H + 60, 0], [K.R, K.H + 60, 0], [K.R, K.H + 4, 0]], '≈ Ø 610', [0, K.H + 60, 0]);
-dimLine([[-K.R - 6, 0, 0], [-K.R - 70, 0, 0], [-K.R - 70, K.H, 0], [-K.R - 6, K.H, 0]], '≈ 510', [-K.R - 70, K.H / 2, 0]);
-{
-  const pts = [];
-  for (let a = -K.postA; a <= K.postA; a += 4.1875) { const [x, z] = polar(K.R + 40, a); pts.push([x, 2, z]); }
-  const [x0, z0] = polar(K.postC, -K.postA), [x1, z1] = polar(K.postC, K.postA);
-  dimLine([[x0, 2, z0], ...pts, [x1, 2, z1]], '≈ 134° open', [0, 2, K.R + 40]);
-}
-dimLine([[K.R + 8, (Y_LOW + Y_UP) / 2, 0], [K.R + 70, (Y_LOW + Y_UP) / 2, 0]], 'Two 6-inch 100 W speakers · tubes ≈ Ø 200 × 210', [K.R + 250, (Y_LOW + Y_UP) / 2, 0], 'src');
-label('Marshall 4x12 · 770 × 755 × 365', cabM, 0, 60 + 755 + 60, 0, 'cab', 'cabs');
-label('WEM 4x12 · 762 × 762 × 368', cabW, 0, 60 + 762 + 60, 0, 'cab', 'cabs');
-
-/** Parts list. */
+/** Parts list, rebuilt for each view. */
 const partsEl = $('parts');
-const ul = document.createElement('ul');
-partsEl.append(ul);
-const PILL = {sourced: 'Sourced', photo: 'Photo', inferred: 'Inferred'};
-const rows = {};
-for (const k of ORDER) {
-  const p = PARTS[k], li = document.createElement('li'), b = document.createElement('button');
-  b.type = 'button'; b.textContent = p.n; b.setAttribute('aria-expanded', 'false');
-  const det = document.createElement('div'); det.className = 'det'; det.hidden = true;
-  const pill = document.createElement('span'); pill.className = 'pill ' + p.c; pill.textContent = PILL[p.c];
-  const sz = document.createElement('p'); sz.className = 'sz'; sz.textContent = p.s;
-  const tx = document.createElement('p'); tx.textContent = p.t;
-  det.append(pill, sz, tx);
-  li.append(b, det); ul.append(li);
-  rows[k] = {li, b, det};
-  b.addEventListener('click', () => select(selected === k ? null : k, false));
+let rows = {}, selected = null;
+function listParts() {
+  partsEl.textContent = '';
+  rows = {};
+  const ul = document.createElement('ul');
+  partsEl.append(ul);
+  for (const k of ORDER[mode]) {
+    const p = PARTS[mode][k], li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.textContent = p.n; b.setAttribute('aria-expanded', 'false');
+    const det = document.createElement('div'); det.className = 'det'; det.hidden = true;
+    const pill = document.createElement('span'); pill.className = 'pill ' + p.c; pill.textContent = PILL[p.c];
+    const sz = document.createElement('p'); sz.className = 'sz'; sz.textContent = p.s;
+    const tx = document.createElement('p'); tx.textContent = p.t;
+    det.append(pill, sz, tx);
+    li.append(b, det); ul.append(li);
+    rows[k] = {li, b, det};
+    b.addEventListener('click', () => select(selected === k ? null : k, false));
+  }
+  const keyEl = $('key');
+  keyEl.textContent = '';
+  for (const [c, t] of KEYS[mode]) {
+    const li = document.createElement('li'), s = document.createElement('span');
+    s.className = 'pill ' + c; s.textContent = PILL[c];
+    li.append(s, ' ' + t); keyEl.append(li);
+  }
 }
 
 /** Selecting a part tints it in the model and opens it in the list. */
-let selected = null;
 const hlCache = new Map();
 function hl(m) {
   if (!hlCache.has(m)) {
@@ -534,6 +741,7 @@ function hl(m) {
   return hlCache.get(m);
 }
 function select(k, scroll) {
+  if (k && !rows[k]) k = null;
   selected = k;
   world.traverse(o => {
     if (!o.isMesh || !o.userData.part) return;
@@ -564,13 +772,13 @@ renderer.domElement.addEventListener('pointerup', e => {
 
 /** Controls. */
 function seg(id, fn) {
-  const box = $(id);
-  box.addEventListener('click', e => {
+  const el = $(id);
+  el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.hasAttribute('aria-pressed')) for (const o of box.children) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
+    if (b.hasAttribute('aria-pressed')) for (const o of el.children) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
     fn(b.dataset.v);
   });
-  return v => { for (const o of box.children) if (o.hasAttribute('aria-pressed')) o.setAttribute('aria-pressed', o.dataset.v === String(v) ? 'true' : 'false'); };
+  return v => { for (const o of el.children) if (o.hasAttribute('aria-pressed')) o.setAttribute('aria-pressed', o.dataset.v === String(v) ? 'true' : 'false'); };
 }
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let target = still ? 0 : 119, omega = 0, angle = -32 * D2R;
@@ -585,11 +793,12 @@ function fly(pos, tgt) {
   camTo.set(...pos); tgtTo.set(...tgt); camT = 0;
 }
 function goCam(v, keepTurning) {
-  const wide = sceneMode !== 'alone', cy = K.H / 2 + liftTo, k = wide ? 1.75 : 1;
+  const diy = mode === 'diy', wide = sceneMode !== 'alone';
+  const cy = diy ? (K.H + LIFT) / 2 : K.H / 2 + liftTo, k = wide ? 1.75 : diy ? 1.12 : 1;
   const P = {
     iso: [[1300 * k, cy + 640 * k, 1850 * k], [0, cy, 0]],
     front: [[0, cy + 60, 2050 * k], [0, cy, 0]],
-    rear: [[-380 * k, cy + 330 * k, -1900 * k], [0, cy, 0]],
+    rear: diy ? [[-330, 300, -1300], [0, 150, 0]] : [[-380 * k, cy + 330 * k, -1900 * k], [0, cy, 0]],
     top: [[0, cy + 2300 * k, 1], [0, cy, 0]],
     photo: [[90 * k, cy + 255 + 250 * k, 2000 * k], [0, cy + 10, 0]]
   }[v];
@@ -597,10 +806,11 @@ function goCam(v, keepTurning) {
   fly(P[0], P[1]);
 }
 seg('cam', goCam);
-seg('scene', v => {
+function setScene(v) {
   sceneMode = v;
-  Lcabs.visible = v !== 'alone';
-  Lstage.visible = v !== 'alone';
+  const orig = mode === 'orig';
+  Lcabs.visible = orig && v !== 'alone';
+  Lstage.visible = orig && v !== 'alone';
   boards.visible = v === 'stage';
   const bh = v === 'stage' ? 150 : 60;
   blockDop.scale.y = bh / 60; blockDop.position.y = bh / 2;
@@ -609,21 +819,44 @@ seg('scene', v => {
   const stage = v === 'stage';
   cabM.position.x = stage ? 760 : -735; cabW.position.x = stage ? 1580 : 735;
   for (const c of [cabM, cabW]) { c.userData.tilt.rotation.x = stage ? -13 * D2R : 0; c.position.z = stage ? -60 : 0; }
+}
+const setSceneBtn = seg('scene', v => {
+  setScene(v);
   goCam(v === 'studio' ? 'photo' : 'iso', true);
   if (v === 'stage') fly([1500, 900, 3300], [620, 420, 0]);
 });
-Lcabs.visible = false; Lstage.visible = false;
+
+/** The two views: the 1994 original as photographed, and the build with our additions. */
+function setMode(v) {
+  mode = v;
+  const diy = v === 'diy';
+  UNITS.orig.root.visible = !diy;
+  UNITS.diy.root.visible = diy;
+  $('vt').textContent = TEXT[v].h;
+  $('vs').textContent = TEXT[v].p;
+  $('mode-note').textContent = TEXT[v].mode;
+  $('note').textContent = TEXT[v].note;
+  $('sceneBox').hidden = diy;
+  for (const id of ['l-base', 'l-ctl']) $(id).hidden = !diy;
+  if (diy) { setScene('alone'); setSceneBtn('alone'); } else setScene(sceneMode);
+  select(null);
+  listParts();
+  goCam('iso');
+}
+seg('mode', setMode);
 
 const tg = (id, fn) => { const el = $(id); el.addEventListener('change', () => fn(el.checked)); fn(el.checked); };
+const each = fn => { for (const k in UNITS) fn(UNITS[k]); };
 let explodeTo = 0, explode = 0;
-tg('t-top', v => { Ltop.visible = v; });
-tg('t-shell', v => { Lshell.visible = v; });
-tg('t-posts', v => { Lposts.visible = v; });
-tg('t-drive', v => { drive.visible = v; });
+tg('t-top', v => each(u => { u.L.top.visible = v; }));
+tg('t-shell', v => each(u => { u.L.shell.visible = v; }));
+tg('t-posts', v => each(u => { u.L.posts.visible = v; }));
 tg('t-explode', v => { explodeTo = v ? 1 : 0; });
 tg('t-glass', v => { M.pvc.transparent = v; M.pvc.opacity = v ? 0.22 : 1; M.pvc.depthWrite = !v; M.capBack.transparent = v; M.capBack.opacity = v ? 0.3 : 1; M.pvc.needsUpdate = M.capBack.needsUpdate = true; });
-tg('t-dims', v => { Ldims.visible = v; });
-tg('t-sweep', v => { Lsweep.visible = v; });
+tg('t-dims', v => { dimsOn = v; each(u => { u.L.dims.visible = v; }); });
+tg('t-sweep', v => each(u => { u.L.sweep.visible = v; }));
+tg('t-base', v => { UNITS.diy.walls.visible = v; });
+tg('t-ctl', v => { ctlOn = v; });
 
 function resize() {
   const w = view.clientWidth, h = view.clientHeight;
@@ -634,6 +867,10 @@ new ResizeObserver(resize).observe(view);
 resize();
 camera.position.set(1300, K.H / 2 + 640, 1850);
 controls.target.set(0, K.H / 2, 0);
+setMode(new URLSearchParams(location.search).get('view') === 'build' ? 'diy' : 'orig');
+for (const o of $('mode').children) o.setAttribute('aria-pressed', o.dataset.v === mode ? 'true' : 'false');
+camT = 1;
+if (mode === 'diy') { camera.position.set(1456, (K.H + LIFT) / 2 + 717, 2072); controls.target.set(0, (K.H + LIFT) / 2, 0); }
 
 const v3 = new THREE.Vector3();
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -645,12 +882,14 @@ function frame(now) {
   omega += (target - omega) * Math.min(1, dt / 0.9);
   if (Math.abs(target - omega) < 0.05) omega = target;
   angle += omega / 60 * PI * 2 * dt;
-  rotor.rotation.y = angle;
   rpmEl.textContent = omega < 0.5 ? 'Stopped' : Math.round(omega) + ' turns a minute';
   explode += (explodeTo - explode) * Math.min(1, dt * 5);
-  for (const k in LAYERS) { const g = LAYERS[k]; if (g.parent === dop) g.position.copy(g.userData.ex).multiplyScalar(explode); }
   lift += (liftTo - lift) * Math.min(1, dt * 6);
-  dop.position.y = lift;
+  each(u => {
+    u.rotor.rotation.y = angle;
+    for (const k in u.L) { const g = u.L[k]; g.position.copy(g.userData.ex).multiplyScalar(explode); }
+  });
+  UNITS.orig.root.position.y = lift;
   if (camT < 1) {
     camT = Math.min(1, camT + dt / 0.8);
     const e = ease(camT);
@@ -661,8 +900,7 @@ function frame(now) {
   renderer.render(scene, camera);
   const w = view.clientWidth, h = view.clientHeight;
   for (const l of labels) {
-    const on = l.group === 'cabs' ? Lcabs.visible : Ldims.visible;
-    if (!on) { l.el.style.display = 'none'; continue; }
+    if (!l.on()) { l.el.style.display = 'none'; continue; }
     v3.copy(l.p); l.parent.localToWorld(v3); v3.project(camera);
     if (v3.z > 1) { l.el.style.display = 'none'; continue; }
     l.el.style.display = '';
