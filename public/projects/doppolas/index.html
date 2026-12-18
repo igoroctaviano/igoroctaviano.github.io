@@ -56,7 +56,33 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 #parts .det .sz{font-weight:600}
 .key{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:14px}
 .note{color:var(--mute);font-size:13px;margin-top:18px}
+#b-steps{width:100%;min-height:44px;margin-top:10px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--deep);color:#fff;font:600 15px Barlow,sans-serif;cursor:pointer}
+#asm{position:absolute;left:16px;top:16px;width:min(400px,calc(100% - 32px));max-height:calc(100% - 32px);overflow-y:auto;background:#0d0f14f2;color:#f3ead4;border:1px solid #f3ead433;border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.4}
+#asm button{min-height:40px;padding:0 12px;border:1px solid #f3ead466;border-radius:8px;background:#1d2233;color:#f3ead4;font:600 14px Barlow,sans-serif;cursor:pointer}
+#asm button:disabled{opacity:.35;cursor:default}
+#asm .nav{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+#asm .nav span{margin-left:auto;font-size:13px;color:#cfc8b8;white-space:nowrap}
+#asm .pick{display:grid;gap:6px;margin:0 0 8px}
+#asm select{width:100%;min-height:40px;margin:0;padding:0 8px;border:1px solid #f3ead466;border-radius:8px;background:#0d0f14;color:#f3ead4;font:500 15px Barlow,sans-serif}
+#asm .play{display:flex;gap:8px;align-items:center}
+#asm .play input{flex:1;height:32px;margin:0;accent-color:#ff8a3a;cursor:pointer}
+#asm .play button{min-width:48px;padding:0 8px}
+#asm .play span{font-size:13px;color:#cfc8b8;white-space:nowrap}
+#asm .goal{margin:8px 0 10px;padding-top:8px;border-top:1px solid #f3ead433;font-size:13px;color:#9fd8c4}
+#asm h2{margin:0;font-size:22px}
+#asm p{margin:8px 0 0}
+#asm .ref{font-size:13px;color:#cfc8b8}
+#asm .warn{color:#fff;background:#8f2414;border-radius:6px;padding:6px 9px}
+#asm ol{margin:8px 0 0;padding-left:22px}
+#asm ol.x{list-style:disc}
+#asm li{margin-top:5px}
+#asm .chk{border-left:3px solid #ff8a3a;padding-left:9px;margin-top:10px}
+#asm .fin{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px solid #f3ead433}
+#asm .fin label{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
+#asm .fin input{width:20px;height:20px;margin:0;accent-color:#2f8f6b}
 @media(max-width:860px){main{grid-template-columns:1fr;height:auto}#view{height:68vh;height:68dvh}aside{border-left:0;border-top:1px solid var(--line)}}
+#asm.low{top:auto;bottom:8px;left:8px;width:calc(100% - 16px);max-height:56%}
+#asm.low .goal{display:none}
 @media(max-width:560px){#title p{display:none}#hint{right:20px}#rpm{bottom:38px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -69,6 +95,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
   <div id="title"><h1 id="vt">Doppola, 1994</h1><p id="vs"></p></div>
   <div id="hint">Drag to orbit · scroll or pinch to zoom · click a part</div>
   <div id="rpm" aria-live="polite"></div>
+  <div id="asm" hidden>
+    <div class="nav"><button type="button" id="asm-back">← Whole build</button><button type="button" id="asm-prev" aria-label="Previous step">‹</button><button type="button" id="asm-next" aria-label="Next step">›</button><span id="asm-n"></span></div>
+    <div class="pick"><select id="asm-ch" aria-label="Module"></select><select id="asm-go" aria-label="Step of this module"></select></div>
+    <div class="play" id="asm-player"><button type="button" id="asm-play" aria-label="Play this step">▶</button><input type="range" id="asm-seek" min="0" max="1000" value="1000" aria-label="Move the parts of this step by hand"><span id="asm-pn"></span></div>
+    <p class="goal" id="asm-goal"></p>
+    <h2 id="asm-t"></h2><p class="ref" id="asm-ref"></p><p class="warn" id="asm-w"></p><p class="need" id="asm-need"></p><ol id="asm-d"></ol><p class="chk" id="asm-c"></p>
+    <div class="fin"><label><input type="checkbox" id="asm-done"> Done</label><button type="button" id="asm-fwd">Done, next step →</button></div>
+  </div>
 </section>
 <aside>
   <h2>View</h2>
@@ -77,6 +111,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <button data-v="diy" aria-pressed="false">My build</button>
   </div>
   <p id="mode-note"></p>
+  <button type="button" id="b-steps" hidden>Build steps: put it together one step at a time</button>
   <h2>Rotor</h2>
   <div class="seg five" id="speed">
     <button data-v="0" aria-pressed="false">Stop</button>
@@ -124,6 +159,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
+<script src="steps.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -187,15 +223,15 @@ const PARTS = {
     dSlip: {n: 'Rotating contact', c: 'added', s: 'Two circuits, 10 A, on the shaft end', t: `Our addition. Carries the speaker signal from the fixed base to the turning speakers. Nothing first-hand says how the originals did it. The build uses a slip ring on the shaft, or a mercury-wetted connector on its end as rotating-speaker organs did. See docs/drive-and-motor.md in the repository.`},
     dBelt: {n: 'Pulleys and belt', c: 'added', s: '3 to 1 toothed belt, 6 mm wide', t: `Our addition. A 20-tooth pulley on the motor and a 60-tooth pulley on the rotor shaft, inside the base. The belt keeps motor vibration out of the rotor and multiplies the torque. The motor bracket is slotted to set the belt tension.`},
     dMotor: {n: 'Motor', c: 'added', s: 'NEMA 23 stepper, 24 V, silent driver', t: `Our addition. No motor shows in any 1994 photo. A stepper with a silent driver turns at exactly the speed asked for, so the slow speed can be set to the 112, 119 or 128 turns a minute timed from the recordings. At the slow speed it works far below its limit, which keeps it quiet. It hangs under the bottom board on rubber mounts. Why not a Yamaha RA-200 rotor motor: see docs/drive-and-motor.md in the repository.`},
-    dCtrl: {n: 'Speed controller', c: 'added', s: 'Small board in the base', t: `Our addition. Reads the two speed knobs, the Slow/Fast switch and the footswitch, and ramps the motor between speeds over a second or two, as a heavy rotor would.`},
+    dCtrl: {n: 'Speed controller', c: 'added', s: 'Small board in the base', t: `Our addition. A small microcontroller board that reads the two speed knobs, the Slow/Fast switch and the footswitch, and changes the motor speed over two to three seconds, as a heavy rotor would. Its program is in the repository and is untested.`},
     dPsu: {n: 'Power supply', c: 'added', s: '24 V, 50 W, enclosed', t: `Our addition. Feeds the motor driver and the controller from the mains inlet. It works on any mains voltage from 100 to 240 V.`},
     dBase: {n: 'Drive base', c: 'added', s: '430 × 430 × 120, black plywood', t: `Our addition. The originals stand on a plain black block in the photos; ours takes its place and holds the motor, belt, power supply and controller. The bottom board of the cabinet is its lid. The floor panel unscrews for service.`},
-    dFeet: {n: 'Feet (4)', c: 'added', s: 'Rubber, 12 high', t: `Our addition. They keep motor hum out of the floor.`},
+    dFeet: {n: 'Feet (4)', c: 'added', s: 'Rubber, 12 high', t: `Our addition. They keep motor hum out of the floor. Each is screwed through the floor panel into a corner block, so the weight does not hang on the floor screws.`},
     dPanel: {n: 'Rear panel', c: 'added', s: '260 × 72 × 2 aluminium, black', t: `Our addition. No photo shows the back of the originals. Everything that needs a hand or a plug is here, mains at one end and the speaker sockets at the other.`},
     dInlet: {n: 'Mains inlet', c: 'added', s: 'IEC C14 with switch and fuse', t: `Our addition. One module holds the mains socket, the power switch and the fuse. Its earth pin is bonded to the metal panel.`},
     dJacks: {n: 'Speaker in and link out', c: 'added', s: 'Two 6.35 mm jacks, wired in parallel', t: `Our addition. Speaker in takes the amplifier. Link out passes the same signal on to a second cabinet. The cabinet is 16 ohms.`},
-    dFoot: {n: 'Footswitch socket', c: 'added', s: '6.35 mm jack', t: `Our addition. A latching footswitch on a plain instrument lead changes between slow and fast, as the 1994 foot controller did.`},
-    dSwitch: {n: 'Slow / Fast switch', c: 'added', s: 'Toggle, three positions', t: `Our addition. Slow, stop and fast from the panel. The footswitch overrides it when plugged in.`},
+    dFoot: {n: 'Footswitch socket', c: 'added', s: '6.35 mm jack', t: `Our addition. With the panel switch on Slow, a latching footswitch on a plain instrument lead changes between slow and fast, as the 1994 foot controller did.`},
+    dSwitch: {n: 'Slow / Fast switch', c: 'added', s: 'Toggle, three positions', t: `Our addition. Slow, stop in the middle, and fast. On Slow, the footswitch can call up the fast speed.`},
     dKnobs: {n: 'Speed knobs (2)', c: 'added', s: 'Slow speed and Fast speed', t: `Our addition. Each knob sets one of the two speeds. The slow knob covers about 60 to 180 turns a minute and the fast knob about 180 to 400.`},
     dLed: {n: 'Lamp', c: 'added', s: 'Red, blinks once a turn', t: `Our addition. It blinks once for every turn of the rotor, so the speed can be read by eye.`},
     baseBoard: {n: 'Bottom board', c: 'same', s: 'Ø 610 × 24 birch plywood, black', t: `As in the photos. Here it is also the lid of the drive base and carries the lower bearing and the motor bracket.`}
@@ -377,10 +413,13 @@ const M = {
 
 const world = new THREE.Group(); scene.add(world);
 
+/** The build steps know some meshes by a finer name than their part: FIT maps a part to that name while those meshes are made. */
+let FIT = {};
 function mesh(geo, mat, part, parent, x, y, z) {
   const o = new THREE.Mesh(geo, mat);
   o.position.set(x || 0, y || 0, z || 0);
   o.userData.part = part;
+  o.userData.fit = FIT[part] || part;
   o.castShadow = true; o.receiveShadow = true;
   parent.add(o);
   return o;
@@ -458,8 +497,9 @@ function speaker(g, zb, diy) {
 }
 
 /** One speaker tube, mouth towards +z. */
-function tube(rotor, yc, diy) {
+function tube(rotor, yc, diy, sfx) {
   const g = new THREE.Group(); g.position.y = yc; rotor.add(g);
+  FIT = {tubes: 'tube' + sfx, seam: 'ring' + sfx, speakers: 'spk' + sfx, caps: 'cap' + sfx};
   const R = K.tubeR, w = K.tubeW, L = K.tubeL, ri = R - w, zb = L / 2 - K.baffleDepth;
   const wall = new THREE.LatheGeometry([[ri, -L / 2], [R, -L / 2], [R, L / 2], [ri, L / 2], [ri, -L / 2]].map(p => new THREE.Vector2(p[0], p[1])), 80).rotateX(PI / 2);
   mesh(wall, M.pvc, 'tubes', g);
@@ -473,6 +513,7 @@ function tube(rotor, yc, diy) {
   mesh(cylZ(R, 4, 80), M.capBack, 'caps', g, 0, 0, -L / 2 - 2);
   const bg = cylZ(3.6, 2.4, 10);
   for (let i = 0; i < 16; i++) { const a = (i + 0.5) / 16 * PI * 2; mesh(bg, M.zinc, 'caps', g, Math.cos(a) * (R - 9), Math.sin(a) * (R - 9), -L / 2 - 5); }
+  FIT = {};
   return g;
 }
 
@@ -535,8 +576,8 @@ function build(kind) {
   mesh(arcWall(K.shellR - K.shellT - K.foamT, K.shellR - K.shellT, INNER - 4, K.postA + 1.5, 360 - K.postA - 1.5), M.foam, 'foam', Lshell, 0, K.T + 2, 0);
 
   /** Rotor: two tubes and the plates that join them. */
-  tube(rotor, Y_LOW, diy);
-  tube(rotor, Y_UP, diy);
+  tube(rotor, Y_LOW, diy, 'L');
+  tube(rotor, Y_UP, diy, 'U');
   for (const s of [1, -1]) {
     mesh(box(4, 150, 44), M.pvc, 'plate', rotor, s * (K.tubeR + 2.2), (Y_LOW + Y_UP) / 2, -22);
     for (const y of [Y_LOW + 45, Y_UP - 45]) mesh(new THREE.SphereGeometry(4.4, 12, 8), M.zinc, 'plate', rotor, s * (K.tubeR + 4.6), y, -22);
@@ -559,24 +600,32 @@ function build(kind) {
   } else {
     /** Bearings: one on the bottom board, one under the top board. */
     for (const [y, s] of [[K.T, 1], [K.H - K.T, -1]]) {
+      FIT = {dBearings: s > 0 ? 'brgB' : 'brgT'};
       mesh(box(60, 4, 36), M.zinc, 'dBearings', s > 0 ? Lbase : Ltop, 0, y + s * 2, 0);
       mesh(cylG(20, 12, 32), M.zinc, 'dBearings', s > 0 ? Lbase : Ltop, 0, y + s * 9, 0);
       for (const x of [-22, 22]) mesh(cylG(3.6, 3, 10), M.steel, 'dBearings', s > 0 ? Lbase : Ltop, x, y + s * 5, 0);
     }
     /** Saddles and the hollow shaft: a stub at the top, and at the bottom a longer one through the board into the base. */
+    FIT = {dShaft: 'shaftB'};
     mesh(box(84, 14, 84), M.pvc, 'dShaft', rotor, 0, K.T + K.gapB + 3, 0);
+    FIT = {dShaft: 'shaftT'};
     mesh(box(64, 12, 64), M.pvc, 'dShaft', rotor, 0, Y_UP + K.tubeR - 2, 0);
     mesh(cylG(6, K.gapT + 10, 20), M.steel, 'dShaft', rotor, 0, Y_UP + K.tubeR + K.gapT / 2 - 3, 0);
+    FIT = {dShaft: 'shaftB'};
     mesh(cylG(6, K.T + K.gapB + 34, 20), M.steel, 'dShaft', rotor, 0, (K.T + K.gapB - 34) / 2, 0);
     mesh(cylG(11, 9, 24), M.steel, 'dShaft', rotor, 0, K.T + 20, 0);
     /** In the base, under the board: the large pulley on the shaft, the motor on its bracket, the belt and the rotating contact. */
     const [mx, mz] = polar(B.motorR, B.motorA), yb = -18;
+    FIT = {dBelt: 'pulL'};
     mesh(cylG(21, 2, 48), M.zinc, 'dBelt', rotor, 0, yb + 5, 0);
     mesh(cylG(19.1, 8, 48), M.zinc, 'dBelt', rotor, 0, yb, 0);
     mesh(cylG(21, 2, 48), M.zinc, 'dBelt', rotor, 0, yb - 5, 0);
+    FIT = {dBelt: 'pulS'};
     mesh(cylG(6.1, 12, 20), M.zinc, 'dBelt', Ldrive, mx, yb, mz);
     mesh(cylG(3.2, 22, 12), M.steel, 'dMotor', Ldrive, mx, yb - 4, mz);
+    FIT = {dBelt: 'belt'};
     mesh(beltGeo(mx, mz, 19.1, 6.1, 1.5, 6), M.belt, 'dBelt', Ldrive, 0, yb - 3, 0);
+    FIT = {};
     const mot = new THREE.Group(); mot.position.set(mx, 0, mz); mot.rotation.y = B.motorA * D2R; Ldrive.add(mot);
     mesh(box(56.4, 56, 56.4), M.plastic, 'dMotor', mot, 0, yb - 12 - 28, 0);
     mesh(box(57, 10, 57), M.psu, 'dMotor', mot, 0, yb - 12 - 5, 0);
@@ -595,10 +644,15 @@ function build(kind) {
     const walls = new THREE.Group(); Lbox.add(walls);
     unit.walls = walls;
     const hw = B.W / 2, hd = B.D / 2, yw = -B.H / 2;
+    FIT = {dBase: 'wallF'};
     mesh(box(B.W, B.H, B.wall), M.ply, 'dBase', walls, 0, yw, hd - B.wall / 2);
+    FIT = {dBase: 'wallS'};
     for (const s of [1, -1]) mesh(box(B.wall, B.H, B.D - 2 * B.wall), M.ply, 'dBase', walls, s * (hw - B.wall / 2), yw, 0);
+    FIT = {dBase: 'wallR'};
     mesh(box(B.W, B.H, B.wall), M.ply, 'dBase', Lbox, 0, yw, -hd + B.wall / 2);
+    FIT = {dBase: 'floor'};
     mesh(box(B.W - 2 * B.wall, B.floor, B.D - 2 * B.wall), M.ply, 'dBase', Lbox, 0, -B.H + B.floor / 2, 0);
+    FIT = {};
     for (const sx of [1, -1]) for (const sz of [1, -1]) mesh(cylG(19, B.feet, 24), M.rubber, 'dFeet', Lbox, sx * (hw - 45), -B.H - B.feet / 2, sz * (hd - 45));
     const yf = -B.H + B.floor;
     /** Power supply near the mains inlet; controller near the knobs and the speaker sockets. */
@@ -625,17 +679,17 @@ function build(kind) {
     mesh(cylZ(6, 2.5, 6), M.zinc, 'dSwitch', Lbox, 14, yc, zp - 2);
     const bat = mesh(cylZ(2.6, 15, 12), M.zinc, 'dSwitch', Lbox, 14, yc + 3, zp - 9);
     bat.rotation.x = 20 * D2R;
-    for (const x of [-20, -56]) {
+    for (const x of [-18, -52]) {
       mesh(cylZ(12, 15, 32), M.knob, 'dKnobs', Lbox, x, yc, zp - 8.5);
       mesh(cylZ(13.5, 3, 32), M.knob, 'dKnobs', Lbox, x, yc, zp - 2.5);
       mesh(box(1.6, 9, 1), M.white, 'dKnobs', Lbox, x, yc + 6, zp - 16.2);
     }
-    mesh(new THREE.SphereGeometry(3.2, 16, 12), M.red, 'dLed', Lbox, -80, yc, zp - 2);
-    jack(-100, 'dJacks');
-    jack(-120, 'dJacks');
+    mesh(new THREE.SphereGeometry(3.2, 16, 12), M.red, 'dLed', Lbox, -74, yc, zp - 2);
+    jack(-94, 'dJacks');
+    jack(-114, 'dJacks');
     /** The names show only from behind, where the panel can be seen. */
-    const ctl = () => active() && ctlOn && camera.position.z < -250;
-    [[96, 'Mains · switch · fuse', 1], [46, 'Footswitch', 0], [14, 'Slow / Fast', 1], [-20, 'Slow speed', 0], [-56, 'Fast speed', 1], [-80, 'Lamp', 0], [-140, 'Speaker in · Link', 1]].forEach(([x, t, hi]) => label(t, Lbox, x, yc + (hi ? 54 : -50), zp - 4, 'ctl', ctl));
+    const ctl = () => active() && ctlOn && camera.position.z < -250 && (!stepOn || panelShown);
+    [[96, 'Mains · switch · fuse', 1], [46, 'Footswitch', 0], [14, 'Slow / Fast', 1], [-18, 'Slow speed', 0], [-52, 'Fast speed', 1], [-74, 'Lamp', 0], [-136, 'Speaker in · Link', 1]].forEach(([x, t, hi]) => label(t, Lbox, x, yc + (hi ? 54 : -50), zp - 4, 'ctl', ctl));
   }
 
   /** Rotor sweep: the space the turning tubes need. */
@@ -646,7 +700,7 @@ function build(kind) {
   }
 
   /** Dimension lines. */
-  const dims = () => active() && dimsOn;
+  const dims = () => active() && dimsOn && !stepOn;
   const dimLine = (pts, text, at, cls) => {
     Ldims.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p))), lineMat));
     label(text, Ldims, at[0], at[1], at[2], cls, dims);
@@ -666,7 +720,7 @@ function build(kind) {
   return unit;
 }
 
-let mode = 'orig', dimsOn = true, ctlOn = true;
+let mode = 'orig', dimsOn = true, ctlOn = true, stepOn = false, panelShown = true;
 build('orig');
 build('diy');
 UNITS.diy.root.position.y = LIFT;
@@ -761,6 +815,7 @@ const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 let downAt = null;
 renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
 renderer.domElement.addEventListener('pointerup', e => {
+  if (stepOn) return;
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
   const r = renderer.domElement.getBoundingClientRect();
   ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
@@ -828,6 +883,8 @@ const setSceneBtn = seg('scene', v => {
 
 /** The two views: the 1994 original as photographed, and the build with our additions. */
 function setMode(v) {
+  if (stepOn && v === 'diy') return;
+  if (stepOn) setSteps(false);
   mode = v;
   const diy = v === 'diy';
   UNITS.orig.root.visible = !diy;
@@ -837,7 +894,7 @@ function setMode(v) {
   $('mode-note').textContent = TEXT[v].mode;
   $('note').textContent = TEXT[v].note;
   $('sceneBox').hidden = diy;
-  for (const id of ['l-base', 'l-ctl']) $(id).hidden = !diy;
+  for (const id of ['l-base', 'l-ctl', 'b-steps']) $(id).hidden = !diy;
   if (diy) { setScene('alone'); setSceneBtn('alone'); } else setScene(sceneMode);
   select(null);
   listParts();
@@ -845,7 +902,10 @@ function setMode(v) {
 }
 seg('mode', setMode);
 
-const tg = (id, fn) => { const el = $(id); el.addEventListener('change', () => fn(el.checked)); fn(el.checked); };
+/** Every toggle can be read again, which Build steps does when it hands the model back. */
+const TG = [];
+const tg = (id, fn) => { const el = $(id), run = () => fn(el.checked); el.addEventListener('change', run); TG.push(run); run(); };
+const syncToggles = () => { for (const run of TG) run(); };
 const each = fn => { for (const k in UNITS) fn(UNITS[k]); };
 let explodeTo = 0, explode = 0;
 tg('t-top', v => each(u => { u.L.top.visible = v; }));
@@ -861,23 +921,171 @@ tg('t-ctl', v => { ctlOn = v; });
 function resize() {
   const w = view.clientWidth, h = view.clientHeight;
   renderer.setSize(w, h, false);
-  camera.aspect = w / h; camera.updateProjectionMatrix();
+  camera.aspect = w / h;
+  if (stepOn) viewShift();
+  camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(view);
 resize();
 camera.position.set(1300, K.H / 2 + 640, 1850);
 controls.target.set(0, K.H / 2, 0);
-setMode(new URLSearchParams(location.search).get('view') === 'build' ? 'diy' : 'orig');
+const startView = new URLSearchParams(location.search).get('view');
+setMode(startView === 'build' || startView === 'steps' ? 'diy' : 'orig');
 for (const o of $('mode').children) o.setAttribute('aria-pressed', o.dataset.v === mode ? 'true' : 'false');
 camT = 1;
 if (mode === 'diy') { camera.position.set(1456, (K.H + LIFT) / 2 + 717, 2072); controls.target.set(0, (K.H + LIFT) / 2, 0); }
+
+/** ---------- Build steps: the build put together one step at a time. The steps themselves are in steps.js. ---------- */
+const MODS = DOP_BUILD.modules, STEPS = DOP_BUILD.steps;
+{
+  const of = {}, n = {};
+  for (const st of STEPS) if (!st.x) of[st.ch] = (of[st.ch] || 0) + 1;
+  for (const st of STEPS) { st.of = of[st.ch]; st.num = st.x ? 0 : (n[st.ch] = (n[st.ch] || 0) + 1); st.id = st.ch + '/' + st.t; }
+}
+/** Steps ticked as done are kept in this browser, so the lists show how far the build is. */
+const DONE_KEY = 'doppola-build-done';
+let stepDone = new Set();
+try { stepDone = new Set(JSON.parse(localStorage.getItem(DONE_KEY) || '[]')); } catch (e) {}
+const saveDone = () => { try { localStorage.setItem(DONE_KEY, JSON.stringify([...stepDone])); } catch (e) {} };
+/** Every mesh of the build, with the place it has when the build is whole. */
+const stepMeshes = [];
+UNITS.diy.root.traverse(o => { if (o.isMesh && o.userData.fit) { o.userData.p0 = o.position.clone(); o.userData.rest = o.position.clone(); stepMeshes.push(o); } });
+const STEP_CAM = {iso: [0.55, 0.42, 0.72], front: [0, 0.12, 1], rear: [-0.25, 0.2, -1], top: [0, 1, 0.02], high: [0.3, 0.75, 0.6], side: [1, 0.15, 0.25], low: [0.45, -0.6, 0.66], lowrear: [-0.35, -0.5, -0.8]};
+/** stepNow is the step on show, stepT how far its parts have moved in (0 to 1), stepPlay whether that is running, stepN how many groups of parts come in one after the other (0: the step moves nothing and has no player). */
+let stepNow = 0, stepT = 1, stepPlay = false, stepN = 0;
+const newCache = new Map(), vOff = new THREE.Vector3(), stepBox = new THREE.Box3(), vC = new THREE.Vector3(), vS = new THREE.Vector3();
+function hlNew(m) {
+  if (!newCache.has(m)) {
+    const c = m.clone();
+    if (c.emissive) { c.emissive = new THREE.Color(0xff8a3a); c.emissiveIntensity = 0.5; }
+    newCache.set(m, c);
+  }
+  return newCache.get(m);
+}
+/** Puts every part that the step adds where stepT says. Each group has its own stretch of the time, so they arrive one after the other. */
+function poseStep() {
+  const st = STEPS[stepNow], wd = 1.4;
+  for (const o of stepMeshes) {
+    const u = o.userData; if (u.g < 0 || !o.visible) continue;
+    let k = Math.max(0, Math.min(1, (stepT * (stepN - 1 + wd) - u.g) / wd)); k = k * k * (3 - 2 * k);
+    const off = st.from ? (Array.isArray(st.from[0]) ? st.from[u.g] : st.from) : [0, 160, 0];
+    o.position.copy(u.rest).addScaledVector(vOff.set(off[0], off[1], off[2]), 1 - k);
+  }
+  $('asm-seek').value = Math.round(stepT * 1000);
+}
+const playUi = () => { $('asm-play').textContent = stepPlay ? '❚❚' : '▶'; $('asm-play').setAttribute('aria-label', stepPlay ? 'Pause' : 'Play this step'); };
+/** Points the camera at the parts of the step, from the side the step asks for. */
+function frameStep() {
+  UNITS.diy.root.updateMatrixWorld(true);
+  stepBox.makeEmpty();
+  for (const o of stepMeshes) if (o.visible) stepBox.expandByObject(o);
+  if (stepBox.isEmpty()) return;
+  stepBox.getCenter(vC); stepBox.getSize(vS);
+  /** Only the part of the picture beside the card (or above it, on a phone) is free for the parts. */
+  const w = view.clientWidth, h = view.clientHeight, wide = w > 720;
+  const tv = Math.tan(camera.fov / 2 * D2R) * (wide ? 1 : 0.5), th = Math.tan(camera.fov / 2 * D2R) * camera.aspect * (wide ? (w - 416) / w : 1);
+  const dist = Math.max(520, vS.length() / 2 / Math.sin(Math.atan(Math.min(tv, th))) * 1.15);
+  const d = STEP_CAM[STEPS[stepNow].cam || 'iso'], l = Math.hypot(d[0], d[1], d[2]);
+  fly([vC.x + d[0] / l * dist, vC.y + d[1] / l * dist, vC.z + d[2] / l * dist], [vC.x, vC.y, vC.z]);
+}
+const put = (id, t) => { const el = $(id); el.hidden = !t; el.textContent = t || ''; };
+/** The card: the modules with how many of their steps are done, the steps of the module on show, and the text of the step. */
+function stepCard() {
+  const st = STEPS[stepNow], mi = MODS.findIndex(m => m[0] === st.ch);
+  $('asm-ch').innerHTML = MODS.map(([c, name], i) => {
+    const all = STEPS.filter(s => s.ch === c), d = all.filter(s => stepDone.has(s.id)).length;
+    return `<option value="${c}">${d === all.length ? '✓ ' : ''}${i + 1} · ${name}${d && d < all.length ? ` · ${d} of ${all.length} done` : ''}</option>`;
+  }).join('');
+  $('asm-ch').value = st.ch;
+  $('asm-go').innerHTML = STEPS.map((s, i) => s.ch === st.ch ? `<option value="${i}">${stepDone.has(s.id) ? '✓ ' : ''}${s.num ? s.num + '. ' : ''}${s.t}</option>` : '').join('');
+  $('asm-go').value = stepNow;
+  $('asm-done').checked = stepDone.has(st.id);
+  $('asm-n').textContent = st.num ? `Step ${st.num} of ${st.of}` : 'Read first';
+  $('asm-goal').innerHTML = `<b>Module ${mi + 1} of ${MODS.length}.</b> Done when: ${MODS[mi][2]}`;
+  $('asm-t').textContent = (st.num ? st.num + '. ' : '') + st.t;
+  put('asm-ref', st.ref); put('asm-w', st.w); put('asm-need', st.need && 'You need: ' + st.need); put('asm-c', st.c && 'Check: ' + st.c);
+  $('asm-d').className = st.x ? 'x' : '';
+  $('asm-d').innerHTML = st.d.map(x => `<li>${x}</li>`).join('');
+  $('asm-player').hidden = !stepN;
+  $('asm-pn').textContent = stepN > 1 ? stepN + ' parts, in order' : '';
+  $('asm-prev').disabled = stepNow === 0;
+  $('asm-next').disabled = $('asm-fwd').disabled = stepNow === STEPS.length - 1;
+  $('asm').scrollTop = 0;
+}
+/** Shows one step: the parts already there, and the parts it adds in orange, which then move into place. */
+function showStep(i) {
+  stepNow = Math.max(0, Math.min(STEPS.length - 1, i | 0));
+  const st = STEPS[stepNow], groups = st.add || [], there = new Set(st.there || []), g = new Map();
+  groups.forEach((list, gi) => list.forEach(k => g.set(k, gi)));
+  stepN = groups.length;
+  for (const o of stepMeshes) {
+    const u = o.userData, isNew = g.has(u.fit);
+    o.visible = isNew || there.has(u.fit);
+    if (!u.m0) u.m0 = o.material;
+    o.material = isNew ? (Array.isArray(u.m0) ? u.m0.map(hlNew) : hlNew(u.m0)) : u.m0;
+    u.g = isNew ? g.get(u.fit) : -1;
+    u.rest.copy(u.p0);
+    const sh = st.lay && st.lay[u.fit];
+    if (sh) u.rest.set(u.p0.x + sh[0], u.p0.y + sh[1], u.p0.z + sh[2]);
+    o.position.copy(u.rest);
+  }
+  panelShown = there.has('dPanel') || g.has('dPanel');
+  frameStep();
+  stepPlay = stepN > 0 && !still;
+  stepT = stepPlay ? 0 : 1;
+  poseStep(); playUi(); stepCard();
+  try { localStorage.setItem(DONE_KEY + '-at', String(stepNow)); } catch (e) {}
+}
+/** With the card open, the picture moves aside so the card does not cover the parts. */
+function viewShift() {
+  const w = view.clientWidth, h = view.clientHeight;
+  /** In a narrow picture the card sits along the bottom instead of the left. */
+  $('asm').classList.toggle('low', w <= 720);
+  if (!stepOn) camera.clearViewOffset();
+  else if (w > 720) camera.setViewOffset(w, h, -200, 0, w, h);
+  else camera.setViewOffset(w, h, 0, h * 0.24, w, h);
+}
+function setSteps(on) {
+  if (on && mode !== 'diy') { setMode('diy'); for (const o of $('mode').children) o.setAttribute('aria-pressed', o.dataset.v === 'diy' ? 'true' : 'false'); }
+  stepOn = on;
+  for (const id of ['title', 'rpm', 'hint']) $(id).hidden = on;
+  $('asm').hidden = !on;
+  const u = UNITS.diy;
+  if (on) {
+    select(null);
+    for (const k in u.L) { u.L[k].visible = true; u.L[k].position.set(0, 0, 0); }
+    u.L.dims.visible = u.L.sweep.visible = false;
+    u.walls.visible = true;
+    u.rotor.rotation.y = 0;
+    viewShift();
+    let at = 0;
+    try { at = +localStorage.getItem(DONE_KEY + '-at') || 0; } catch (e) {}
+    showStep(at);
+  } else {
+    for (const o of stepMeshes) { o.visible = true; o.position.copy(o.userData.p0); if (o.userData.m0) o.material = o.userData.m0; }
+    stepPlay = false;
+    syncToggles(); viewShift(); goCam('iso');
+  }
+}
+$('b-steps').addEventListener('click', () => setSteps(true));
+$('asm-back').addEventListener('click', () => setSteps(false));
+$('asm-prev').addEventListener('click', () => showStep(stepNow - 1));
+$('asm-next').addEventListener('click', () => showStep(stepNow + 1));
+$('asm-go').addEventListener('change', e => { e.target.blur(); showStep(+e.target.value); });
+$('asm-ch').addEventListener('change', e => { e.target.blur(); showStep(STEPS.findIndex(s => s.ch === e.target.value)); });
+$('asm-play').addEventListener('click', () => { if (!stepN) return; stepPlay = !stepPlay; if (stepPlay && stepT >= 1) stepT = 0; poseStep(); playUi(); });
+$('asm-seek').addEventListener('input', e => { stepPlay = false; stepT = e.target.value / 1000; poseStep(); playUi(); });
+$('asm-done').addEventListener('change', e => { const id = STEPS[stepNow].id; if (e.target.checked) stepDone.add(id); else stepDone.delete(id); saveDone(); stepCard(); });
+$('asm-fwd').addEventListener('click', () => { stepDone.add(STEPS[stepNow].id); saveDone(); showStep(stepNow + 1); });
+if (startView === 'steps') setSteps(true);
 
 const v3 = new THREE.Vector3();
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 let last = performance.now();
 const rpmEl = $('rpm');
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  /** dt drives the rotor and is kept short; the camera and the step parts follow the clock, so they arrive on time on a slow device too. */
+  const real = Math.min(0.5, (now - last) / 1000), dt = Math.min(0.05, real); last = now;
   /** The rotor is heavy: it takes a second or two to reach a new speed. */
   omega += (target - omega) * Math.min(1, dt / 0.9);
   if (Math.abs(target - omega) < 0.05) omega = target;
@@ -886,12 +1094,17 @@ function frame(now) {
   explode += (explodeTo - explode) * Math.min(1, dt * 5);
   lift += (liftTo - lift) * Math.min(1, dt * 6);
   each(u => {
-    u.rotor.rotation.y = angle;
-    for (const k in u.L) { const g = u.L[k]; g.position.copy(g.userData.ex).multiplyScalar(explode); }
+    u.rotor.rotation.y = stepOn ? 0 : angle;
+    for (const k in u.L) { const g = u.L[k]; g.position.copy(g.userData.ex).multiplyScalar(stepOn ? 0 : explode); }
   });
   UNITS.orig.root.position.y = lift;
+  if (stepOn && stepPlay) {
+    stepT = Math.min(1, stepT + real / (1.3 + 0.9 * Math.max(0, stepN - 1)));
+    poseStep();
+    if (stepT >= 1) { stepPlay = false; playUi(); }
+  }
   if (camT < 1) {
-    camT = Math.min(1, camT + dt / 0.8);
+    camT = Math.min(1, camT + real / 0.8);
     const e = ease(camT);
     camera.position.lerpVectors(camFrom, camTo, e);
     controls.target.lerpVectors(tgtFrom, tgtTo, e);
