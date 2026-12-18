@@ -231,8 +231,9 @@ const QO = {H:QH+Q.lip, D:Q.D+2*Q.lip};
 const PARTS = {
   cabinet:{n:'Cabinet sides and edge trim',m:'original',s:`${P.H} H × ${P.W} W × ${P.D} D on casters`,st:'ref',t:'Plywood sides in dark grey vinyl, each framed by a ribbed aluminium extrusion with rounded corners. The whole combo weighs 90–95 kg (175–205 lb) per listings.'},
   handle:{n:'Side handles',m:'original',s:'≈ 160 × 200 recessed dish',st:'ref',t:'One recessed handle with a chrome bar on each side, a little below mid-height. Needed: the cabinet is a two-person lift.'},
-  hood:{n:'Upper grille hood (rotor bay)',m:'original',s:`≈ ${P.W-2*P.trim} wide, ${P.hoodF} down the front, ${P.hoodT} onto the top`,st:'ref',t:'Beige basket-weave cloth on an L-shaped frame that wraps over the front-top corner, with three openings on each face, one per rotor. It lifts off by its two recessed cups and takes the aluminium joint strip with it, leaving the rotors open to the room. Lift it off with Show → Rotor hood.'},
-  lid:{n:'Top lid',m:'original',s:`≈ ${P.W-2*P.trim} × ${P.D-P.hoodT-20}`,st:'ref',t:'Grey vinyl lid behind the hood, with two recessed cups near the rear corners. The aluminium strip on the hood covers the joint at its front edge. Its rear edge is rolled, about 30 mm thick, and overhangs the rear control panel.'},
+  hood:{n:'Upper grille hood (rotor bay)',m:'original',s:`≈ ${P.W-2*P.trim} wide, ${P.hoodF} down the front, ${P.hoodT} onto the top`,st:'ref',t:'Beige basket-weave cloth on an L-shaped frame that wraps over the front-top corner, with three openings on each face, one per rotor. It lifts off by its two recessed cups and takes the aluminium joint strip with it, leaving the rotors open to the room. Three wooden dowels in its lower edge locate it at the split line, and its rear corners rest on a wood block in each upper corner of the bay. A small screw head or hole shows in each rear corner, above those blocks; whether a screw holds it there is not known. Lift it off with Show → Rotor hood.'},
+  hoodSeat:{n:'Hood seats in the rotor bay',m:'original',s:'2 corner blocks ≈ 60 × 26, 2 black plates ≈ 22 × 76',st:'ref',t:'What the hood lands on. A wood block with a black steel angle sits in each upper corner, under the joint between hood and lid. A batten runs down the front edge of each side wall and carries a black plate with two screws about halfway up, where the side of the hood closes against it. Sizes are scaled from two photos, so they are approximate.'},
+  lid:{n:'Top lid',m:'original',s:`≈ ${P.W-2*P.trim} × ${P.D-P.hoodT-20}`,st:'ref',t:'Grey vinyl lid behind the hood, with two recessed cups near the rear corners, each a cast flange about 82 × 60 on four screws. A small aluminium clip on each side trim, about a third of the way back, holds it down. The aluminium strip on the hood covers the joint at its front edge. Its rear edge is rolled, about 30 mm thick, and overhangs the rear control panel.'},
   grilleBottom:{n:'Lower grille (4×12)',m:'original',s:`≈ ${P.W-2*P.trim} × ${P.H-P.hoodF-P.caster-50}`,st:'ref',t:'Dark teal cloth with fine blue double pinstripes and the YAMAHA badge at top left, between two aluminium strips. The badge is a metal plate about 160 × 46: a bright frame, a black field, the three-tuning-fork emblem in a ring and raised letters.'},
   panel:{n:'Rear control panel',m:'original',s:`≈ ${P.W-2*P.side} × ${P.panelH}, recessed ≈ ${P.panelInset}`,st:'ref',t:'Seen from behind, left to right: caution label, EXT. SPEAKER (8-pin octal), INPUT HIGH and LOW, VOLUME, BASS, TREBLE, REVERB., TREMOLO SPEED, a small blanked window held by two screws, REMOTE (footswitch), red pilot lamp, POWER (on / off / on). The knobs have a flared black skirt and a brushed aluminium cap. The tremolo, remote and power legends are slanted; the others are upright. The window is probably the blanked AC-outlet position: the RA-50 has an outlet there, and the RA-100 schematic says only general-market models got one. The two ON positions swap the mains polarity; the service sheet says to use the one that hums less. Nameplate: RA-200R, 117 V 50–60 Hz, 300 W, Nippon Gakki, Hamamatsu.'},
   preamp:{n:'Preamp chassis',m:'original',s:'≈ 690 × 150 × 95',st:'ref',t:'Steel chassis behind the control panel: preamp, tone and reverb circuit, and the Voice and Tremolo/Chorus relays. Gilmour bypassed it with an Alembic F-2B.'},
@@ -559,6 +560,7 @@ const M = {
   aluDark:{color:0x6d7275,metalness:0.6,roughness:0.5},
   chrome:{color:0xe6e8ea,metalness:0.6,roughness:0.18},
   black:{color:0x0e0f10,roughness:0.55},
+  cupIn:{color:0x26292b,metalness:0.2,roughness:0.85},
   blackSheet:{color:0x121314,metalness:0.1,roughness:0.6},
   castGrey:{color:0x55595b,metalness:0.2,roughness:0.75},
   wood:{color:0x9a6a3c,roughness:0.85},
@@ -787,10 +789,11 @@ function dim(parent,a,b,txt,est){
   const el=document.createElement('div'); el.className='dl'+(est?' est':''); el.textContent=txt; $('labels').append(el);
   dims.push({l,el,mid:a.clone().add(b).multiplyScalar(0.5),parent});
 }
-/** Recessed cup handle on a horizontal surface. */
+/** Recessed cup handle on a horizontal surface: a cast flange about 82 × 60 held by four screws, around a scooped pocket (rotors-front-3-hood-seats, cabinet-top-3-from-rear). */
 function cup(g,x,y,z,part,layer,ex){
-  box(g,112,5,82,'castGrey',x,y+1,z,part,layer,ex);
-  box(g,74,6,46,'black',x,y+1.2,z,part,layer,ex);
+  box(g,82,5,60,'castGrey',x,y+1,z,part,layer,ex);
+  box(g,56,6,36,'cupIn',x,y+1.2,z,part,layer,ex);
+  for(const a of [-1,1]) for(const b of [-1,1]) cyl(g,2.2,2.2,1.2,'zinc',x+a*34,y+3.6,z+b*23,'y',part,layer,ex,false,8);
 }
 
 /** ---------- Original RA-200R ---------- */
@@ -809,16 +812,29 @@ const orig = new THREE.Group(); scene.add(orig);
     const ring=rrShape(D+4,bodyH+4,cornerR+2,0,yc); ring.holes.push(rrShape(D-20,bodyH-20,cornerR-10,0,yc));
     ext(g,ring,trim,'alu',sx>0?W/2+2:-W/2+trim-2,0,0,'cabinet','shell',EX,'x');
     /** Dark groove along the visible edges of the extrusion. */
-    box(g,5,bodyH-90,1,'aluDark',sx*(W/2-trim/2+1),yc,D/2+2.2,'cabinet','shell',EX);
-    box(g,5,1,D-90,'aluDark',sx*(W/2-trim/2+1),H+2.2,0,'cabinet','shell',EX);
-    box(g,5,bodyH-90,1,'aluDark',sx*(W/2-trim/2+1),yc,-D/2-2.2,'cabinet','shell',EX);
+    box(g,8,bodyH-90,1,'aluDark',sx*(W/2-trim/2+1),yc,D/2+2.2,'cabinet','shell',EX);
+    box(g,8,1,D-90,'aluDark',sx*(W/2-trim/2+1),H+2.2,0,'cabinet','shell',EX);
+    box(g,8,bodyH-90,1,'aluDark',sx*(W/2-trim/2+1),yc,-D/2-2.2,'cabinet','shell',EX);
     /** Recessed side handle with a chrome bar. */
     const dish=rrShape(160,200,16,0,P.handleY); dish.holes.push(rrShape(112,150,10,0,P.handleY));
     ext(g,dish,4,'black',sx>0?W/2+3:-W/2+1,0,0,'handle','shell',EX,'x');
     box(g,50,150,112,'pocket',sx*(W/2-25),P.handleY,0,'handle','shell',EX);
     cyl(g,8,8,112,'chrome',sx*(W/2-13),P.handleY-12,0,'z','handle','shell',EX);
-    /** Clips on the top edge where the lid meets the hood. */
-    box(g,trim-6,2,22,'alu',sx*(W/2-trim/2+1),H+3,zf-hoodT-24,'lid','shell',EX);
+    /** Clip across the top of the trim that holds the lid down, with its screw in the lid. It sits about a third of the lid back from the joint strip, not at the strip (cabinet-top-1 and cabinet-top-3-from-rear agree: 34 to 37 %). */
+    box(g,trim-6,2,22,'alu',sx*(W/2-trim/2+1),H+3,zf-hoodT-130,'lid','shell',EX);
+    cyl(g,3,3,1.2,'zinc',sx*(gw/2-9),H-2.6,zf-hoodT-130,'y','lid','shell',EXU,false,10);
+    /**
+     * What the hood lands on, seen with the hood off (rotors-front-3-hood-seats, cabinet-top-open). A wood block in each upper corner,
+     * under the joint between hood and lid, with a black steel angle on its outer end; a batten down the front edge of the side wall;
+     * and on the batten a black plate held by two screws.
+     */
+    const bx=sx*(iw/2-30), blz=zf-hoodT+16, bty=H-3-lid, by0=H-hoodF+2, bh=bty-26-by0;
+    box(g,60,26,44,'wood',bx,bty-13,blz,'hoodSeat','shell',EX);
+    box(g,36,26,2,'black',sx*(iw/2-18),bty-13,blz+23,'hoodSeat','shell',EX);
+    cyl(g,2.4,2.4,1.4,'zinc',sx*(iw/2-24),bty-13,blz+24.4,'z','hoodSeat','shell',EX,false,8);
+    box(g,20,bh,20,'wood',sx*(iw/2-10),by0+bh/2,zf-38,'hoodSeat','shell',EX);
+    box(g,22,76,4,'black',sx*(iw/2-11),bty-86,zf-26,'hoodSeat','shell',EX);
+    for(const sy of [-1,1]) cyl(g,2.6,2.6,1.4,'zinc',sx*(iw/2-11),bty-86+sy*21,zf-23.6,'z','hoodSeat','shell',EX,false,8);
   }
   box(g,iw,side,D-24,'woodDark',0,y0+side/2,0,'cabinet');
 
@@ -830,8 +846,15 @@ const orig = new THREE.Group(); scene.add(orig);
   box(g,gw,hfh,6,texMat(hoodTex(gw,hfh,frontWins)),0,(hf0+hf1)/2,zf-3,'hood','hood',EXH);
   const corner=add(g,new THREE.CylinderGeometry(hoodR,hoodR,gw,14,1,true,0,PI/2),texMat(TILE.beige,5,gw/10,{side:THREE.DoubleSide}),0,top-hoodR,zf-hoodR,'hood','hood',EXH); corner.rotation.z=PI/2;
   box(g,gw,6,topD,texMat(hoodTex(gw,topD,topWins)),0,top-3,zf-hoodR-topD/2,'hood','hood',EXH);
-  box(g,gw,26,6,'woodDark',0,top-19,zf-hoodT+3,'hood','hood',EXH);
-  for(const sx of [-1,1]) cup(g,sx*(gw/2-72),top,zf-hoodT+46,'hood','hood',EXH);
+  box(g,gw,lid-6,6,'woodDark',0,top-6-(lid-6)/2,zf-hoodT+3,'hood','hood',EXH);
+  /** Cups: centred about 62 from each end, 26 clear of the joint strip (rotors-front-3-hood-seats). A small screw head sits in each rear corner, over the corner blocks. */
+  for(const sx of [-1,1]){
+    cup(g,sx*(gw/2-62),top,zf-hoodT+56,'hood','hood',EXH);
+    cyl(g,3,3,1.2,'zinc',sx*(gw/2-12),top+0.5,zf-hoodT+18,'y','hood','hood',EXH,false,10);
+  }
+  /** Bottom rail of the hood, about 22 thick, with three wooden dowels Ø 10 in its lower edge: one about 40 from each end and one in the middle (hood-lifted-rear-dowels). They drop into the rail behind the split strip; the holes there are inferred, no photo shows them. */
+  box(g,gw-2,20,20,'wood',0,hf0+10,zf-16,'hood','hood',EXH);
+  for(const k of [-1,0,1]) cyl(g,5,5,16,'birch',k*(gw/2-40),hf0-6,zf-16,'y','hood','hood',EXH,false,14);
   /** Lid, and the aluminium strip over its joint with the hood. */
   const lz0=zf-hoodT, lz1=zr+3;
   /** The lid's rear edge is not square: the vinyl wraps a rolled edge about 30 thick that hangs just behind the top of the control panel (cabinet-rear-3, cabinet-top-2-from-rear, control-panel-and-connectors). */
@@ -841,11 +864,14 @@ const orig = new THREE.Group(); scene.add(orig);
   ext(g,lidS,gw,texMat(M.lidVinyl.map,1/60,1/60,{roughness:0.9}),gw/2,0,0,'lid','shell',EXU,'x');
   /** The strip comes off with the hood: with the hood lifted, the lid shows a plain vinyl edge (rotors-hood-off-faces, cabinet-top-open-2-hood-lifted). */
   box(g,gw,4,12,'alu',0,top+1.5,lz0,'hood','hood',EXH);
-  for(const sx of [-1,1]) cup(g,sx*(gw/2-72),top,zr+62,'lid','shell',EXU);
+  for(const sx of [-1,1]) cup(g,sx*(gw/2-62),top,zr+74,'lid','shell',EXU);
 
   /** Front: split strip, teal pinstripe grille, badge, bottom strip and kick rail. */
   const ty0=y0+44, ty1=split-6;
   box(g,gw,12,10,'alu',0,split,zf-3,'grilleBottom','grille',EXF);
+  box(g,gw,20,20,'wood',0,split-6,zf-18,'grilleBottom','grille',EXF);
+  box(g,gw,2,20,'alu',0,split+5,zf-18,'grilleBottom','grille',EXF);
+  for(const k of [-1,0,1]) cyl(g,5.8,5.8,0.6,'hole',k*(gw/2-40),split+6.1,zf-16,'y','grilleBottom','grille',EXF,false,14);
   box(g,gw,ty1-ty0,6,texMat(pinTex,gw/38,1),0,(ty0+ty1)/2,zf-5,'grilleBottom','grille',EXF);
   box(g,160,46,3,new THREE.MeshStandardMaterial({map:badgeTex,roughness:0.4,metalness:0.35}),-gw/2+38+80,ty1-36-23,zf-0.5,'grilleBottom','grille',EXF);
   box(g,gw,14,10,'alu',0,y0+37,zf-3,'grilleBottom','grille',EXF);
