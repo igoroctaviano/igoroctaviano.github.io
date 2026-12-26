@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locked</title>
+<meta name="robots" content="noindex, nofollow">
+<style>:root{--ink:#e6e6ee;--dim:#a9a9bd;--link:#6fd3ff;--seen:#c79bff;--face:#2b2b3a;--hi:#6d6d86;--lo:#0b0b12;--warm:#ffb347}
+*{box-sizing:border-box}
+html{background:#000;color-scheme:dark}
+body{margin:0;color:var(--ink);font:18px/1.5 "Times New Roman",Times,serif;background:#000}
+a{color:var(--link)}a:visited{color:var(--seen)}a:hover{color:#fff}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px dashed var(--warm);outline-offset:2px}
+.page{max-width:920px;margin:0 auto;padding:12px 14px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 18px;padding:0;list-style:none}
+.btn,.bar a{display:block;padding:7px 16px;background:var(--face);border:3px outset var(--hi);color:#fff;font:bold 14px/1.3 Arial,Helvetica,sans-serif;text-decoration:none;cursor:pointer}
+.bar a:visited{color:#fff}.bar a:hover,.btn:hover{background:#3c3c52}.bar a:active,.btn:active,.bar a[aria-current]{border-style:inset;background:#191922}
+.hero{display:block;width:100%;height:auto}
+h1,h2,h3{font-weight:bold;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,46px);margin:10px 0 8px;text-align:center}
+h2{font-size:27px;margin:30px 0 10px;color:var(--warm)}
+h3{font-size:21px;margin:22px 0 6px}
+.home h2{text-align:center}
+.lead{max-width:36em;margin:0 auto 8px;text-align:center;font-size:20px}
+.rule{height:4px;border:0;margin:26px 0;background:linear-gradient(90deg,#e4002b,#ff7a00,#ffe600,#00a651,#0072ce,#6a1b9a)}
+.led{display:inline-block;width:13px;height:13px;border-radius:50%;background:#ff1a1a;box-shadow:0 0 10px 3px #ff1a1a99;vertical-align:middle;margin-right:8px;animation:led 1.2s steps(1) infinite}
+@keyframes led{50%{background:#4a0808;box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.led{animation:none}}
+.models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.models a{display:block;text-align:center;font-size:21px;font-weight:bold}
+.models img{display:block;width:100%;height:auto;border:4px outset var(--hi);margin-bottom:8px}
+.models a:active img{border-style:inset}
+.models p{margin:4px 0 0;text-align:center;font-size:17px;color:var(--dim)}
+.box{background:#0a0a14;border:3px ridge var(--hi);padding:4px 20px 18px}
+.shelves{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.shelves h3{margin-top:14px}
+.list{margin:8px 0 0;padding:0 0 0 22px}.list li{margin:0 0 9px;list-style:square}.list small{display:block;font-size:16px;color:var(--dim)}
+article{background:#0a0a14;border:3px ridge var(--hi);padding:10px 28px 26px}
+article h1{text-align:left;font-size:clamp(28px,5vw,38px)}
+article>p,article>ul,article>ol{max-width:40em}
+article li{margin:0 0 5px}
+.sum{color:var(--dim);font-style:italic;font-size:20px;margin:0 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:2px;border:2px outset var(--hi);margin:12px 0;background:#15151f;font-size:17px}
+th,td{border:1px inset var(--hi);padding:5px 10px;text-align:left;vertical-align:top}
+th{background:#24243a;font:bold 14px/1.4 Arial,Helvetica,sans-serif}
+.src{margin-top:26px;border:2px inset var(--hi);background:#000;padding:4px 18px 14px;font-size:17px}
+.src h2{font-size:21px;margin:12px 0 6px;color:var(--ink)}
+.src ul{padding-left:20px;margin:0 0 8px}.src p{margin:6px 0 0;color:var(--dim)}
+footer{margin-top:28px;text-align:center;color:var(--dim);font-size:16px}
+footer p{margin:6px 0}
+.count{display:inline-block;background:#000;border:2px inset var(--hi);color:#39ff6a;font:bold 18px/1 "Courier New",Courier,monospace;padding:4px 7px;letter-spacing:3px}
+.gate{max-width:460px;margin:0 auto;text-align:center}
+.gate input{font:20px "Courier New",Courier,monospace;width:100%;padding:8px;background:#000;color:#39ff6a;border:3px inset var(--hi);margin:6px 0 12px}
+.gate .btn{margin:0 auto}
+.gate label{font-size:19px}
+#msg{min-height:1.5em;color:var(--warm)}
+@media (max-width:640px){.models,.shelves{grid-template-columns:1fr}.models{gap:26px}article{padding:6px 14px 18px}}
+</style>
+</head>
+<body>
+<div class="page gate">
+  <svg class="hero" viewBox="0 0 920 360" role="img" aria-label="A round screen ringed with lamps over a dark stage"><defs><radialGradient id="art-screen"><stop offset="0" stop-color="#5b4bd6"/><stop offset=".6" stop-color="#23135f"/><stop offset="1" stop-color="#07031c"/></radialGradient><linearGradient id="art-low" x1="0" y1="0" x2="0" y2="1"><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="art-side"><stop offset="0" stop-color="#000"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient></defs><path d="M550.4 145.2L973.9 207.5L967.1 243.3Z" fill="#8e44ec" opacity=".62"/><path d="M546.4 159.6L954.2 289.7L941.7 323.8Z" fill="#8e44ec" opacity=".62"/><path d="M540.1 173.2L921.5 367.5L903.7 399.2Z" fill="#8e44ec" opacity=".62"/><path d="M531.7 185.6L876.7 439.1L853.9 467.5Z" fill="#1e90ff" opacity=".62"/><path d="M521.5 196.4L820.8 502.5L793.7 526.8Z" fill="#1e90ff" opacity=".62"/><path d="M509.6 205.5L755.4 555.9L724.8 575.6Z" fill="#1e90ff" opacity=".62"/><path d="M496.4 212.5L682.2 598.1L648.8 612.5Z" fill="#00c853" opacity=".62"/><path d="M482.2 217.3L603.2 627.9L567.9 636.7Z" fill="#00c853" opacity=".62"/><path d="M467.5 219.7L520.3 644.5L484.1 647.4Z" fill="#00c853" opacity=".62"/><path d="M452.5 219.7L435.9 647.4L399.7 644.5Z" fill="#ffe600" opacity=".62"/><path d="M437.8 217.3L352.1 636.7L316.8 627.9Z" fill="#ffe600" opacity=".62"/><path d="M423.6 212.5L271.2 612.5L237.8 598.1Z" fill="#ffe600" opacity=".62"/><path d="M410.4 205.5L195.2 575.6L164.6 555.9Z" fill="#ff7a00" opacity=".62"/><path d="M398.5 196.4L126.3 526.8L99.2 502.5Z" fill="#ff7a00" opacity=".62"/><path d="M388.3 185.6L66.1 467.5L43.3 439.1Z" fill="#ff7a00" opacity=".62"/><path d="M379.9 173.2L16.3 399.2L-1.5 367.5Z" fill="#e4002b" opacity=".62"/><path d="M373.6 159.6L-21.7 323.8L-34.2 289.7Z" fill="#e4002b" opacity=".62"/><path d="M369.6 145.2L-47.1 243.3L-53.9 207.5Z" fill="#e4002b" opacity=".62"/><rect width="920" height="360" fill="url(#art-low)"/><rect width="920" height="360" fill="url(#art-side)"/><circle cx="460" cy="128" r="92" fill="url(#art-screen)" stroke="#888" stroke-width="3"/><path d="M382 128h34l8-16 9 40 11-78 13 104 11-66 8 16h54" fill="none" stroke="#ff2a2a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="552.0" cy="128.0" r="3.6" fill="#fff8dc"/><circle cx="550.9" cy="142.4" r="3.6" fill="#fff8dc"/><circle cx="547.5" cy="156.4" r="3.6" fill="#fff8dc"/><circle cx="542.0" cy="169.8" r="3.6" fill="#fff8dc"/><circle cx="534.4" cy="182.1" r="3.6" fill="#fff8dc"/><circle cx="525.1" cy="193.1" r="3.6" fill="#fff8dc"/><circle cx="514.1" cy="202.4" r="3.6" fill="#fff8dc"/><circle cx="501.8" cy="210.0" r="3.6" fill="#fff8dc"/><circle cx="488.4" cy="215.5" r="3.6" fill="#fff8dc"/><circle cx="474.4" cy="218.9" r="3.6" fill="#fff8dc"/><circle cx="460.0" cy="220.0" r="3.6" fill="#fff8dc"/><circle cx="445.6" cy="218.9" r="3.6" fill="#fff8dc"/><circle cx="431.6" cy="215.5" r="3.6" fill="#fff8dc"/><circle cx="418.2" cy="210.0" r="3.6" fill="#fff8dc"/><circle cx="405.9" cy="202.4" r="3.6" fill="#fff8dc"/><circle cx="394.9" cy="193.1" r="3.6" fill="#fff8dc"/><circle cx="385.6" cy="182.1" r="3.6" fill="#fff8dc"/><circle cx="378.0" cy="169.8" r="3.6" fill="#fff8dc"/><circle cx="372.5" cy="156.4" r="3.6" fill="#fff8dc"/><circle cx="369.1" cy="142.4" r="3.6" fill="#fff8dc"/><circle cx="368.0" cy="128.0" r="3.6" fill="#fff8dc"/><circle cx="369.1" cy="113.6" r="3.6" fill="#fff8dc"/><circle cx="372.5" cy="99.6" r="3.6" fill="#fff8dc"/><circle cx="378.0" cy="86.2" r="3.6" fill="#fff8dc"/><circle cx="385.6" cy="73.9" r="3.6" fill="#fff8dc"/><circle cx="394.9" cy="62.9" r="3.6" fill="#fff8dc"/><circle cx="405.9" cy="53.6" r="3.6" fill="#fff8dc"/><circle cx="418.2" cy="46.0" r="3.6" fill="#fff8dc"/><circle cx="431.6" cy="40.5" r="3.6" fill="#fff8dc"/><circle cx="445.6" cy="37.1" r="3.6" fill="#fff8dc"/><circle cx="460.0" cy="36.0" r="3.6" fill="#fff8dc"/><circle cx="474.4" cy="37.1" r="3.6" fill="#fff8dc"/><circle cx="488.4" cy="40.5" r="3.6" fill="#fff8dc"/><circle cx="501.8" cy="46.0" r="3.6" fill="#fff8dc"/><circle cx="514.1" cy="53.6" r="3.6" fill="#fff8dc"/><circle cx="525.1" cy="62.9" r="3.6" fill="#fff8dc"/><circle cx="534.4" cy="73.9" r="3.6" fill="#fff8dc"/><circle cx="542.0" cy="86.2" r="3.6" fill="#fff8dc"/><circle cx="547.5" cy="99.6" r="3.6" fill="#fff8dc"/><circle cx="550.9" cy="113.6" r="3.6" fill="#fff8dc"/><g fill="#000"><rect y="352" width="920" height="8"/><circle cx="0" cy="351" r="11"/><circle cx="23" cy="358" r="11"/><circle cx="46" cy="356" r="11"/><circle cx="60" cy="354" r="11"/><circle cx="83" cy="352" r="11"/><circle cx="106" cy="359" r="11"/><circle cx="120" cy="357" r="11"/><circle cx="143" cy="355" r="11"/><circle cx="166" cy="353" r="11"/><circle cx="180" cy="351" r="11"/><circle cx="203" cy="358" r="11"/><circle cx="226" cy="356" r="11"/><circle cx="240" cy="354" r="11"/><circle cx="263" cy="352" r="11"/><circle cx="286" cy="359" r="11"/><circle cx="300" cy="357" r="11"/><circle cx="323" cy="355" r="11"/><circle cx="346" cy="353" r="11"/><circle cx="360" cy="351" r="11"/><circle cx="383" cy="358" r="11"/><circle cx="406" cy="356" r="11"/><circle cx="420" cy="354" r="11"/><circle cx="443" cy="352" r="11"/><circle cx="466" cy="359" r="11"/><circle cx="480" cy="357" r="11"/><circle cx="503" cy="355" r="11"/><circle cx="526" cy="353" r="11"/><circle cx="540" cy="351" r="11"/><circle cx="563" cy="358" r="11"/><circle cx="586" cy="356" r="11"/><circle cx="600" cy="354" r="11"/><circle cx="623" cy="352" r="11"/><circle cx="646" cy="359" r="11"/><circle cx="660" cy="357" r="11"/><circle cx="683" cy="355" r="11"/><circle cx="706" cy="353" r="11"/><circle cx="720" cy="351" r="11"/><circle cx="743" cy="358" r="11"/><circle cx="766" cy="356" r="11"/><circle cx="780" cy="354" r="11"/><circle cx="803" cy="352" r="11"/><circle cx="826" cy="359" r="11"/><circle cx="840" cy="357" r="11"/><circle cx="863" cy="355" r="11"/><circle cx="886" cy="353" r="11"/><circle cx="900" cy="351" r="11"/><circle cx="923" cy="358" r="11"/></g></svg>
+  <form id="f" hidden>
+    <p><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required></p>
+    <button class="btn">Enter</button>
+  </form>
+  <p id="msg" role="status">One moment.</p>
+  <noscript><p>This page needs JavaScript.</p></noscript>
+</div>
+<script>
+{
+const ROOT = '../../', LOCK = {"salt":"cHVsc2UtcmlnLCAxOTk0IA==","rounds":600000,"check":"WBqHxroGiSaorcX/9g+J6F4xiFsqiJ9+GZmvKBKPeq0="};
+const $ = id => document.getElementById(id), say = t => { $('msg').textContent = t; };
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const store = (mode, run) => new Promise((ok, no) => {
+  const open = indexedDB.open('pulse-rig', 1);
+  open.onupgradeneeded = () => open.result.createObjectStore('keys');
+  open.onerror = () => no(open.error);
+  open.onsuccess = () => { const tx = open.result.transaction('keys', mode), r = run(tx.objectStore('keys')); tx.oncomplete = () => { open.result.close(); ok(r.result); }; tx.onerror = () => no(tx.error); };
+});
+async function unlock(password){
+  const clean = password.trim().toLowerCase().split(/[\s-]+/).join(' ');
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(clean), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:bytes(LOCK.salt), iterations:LOCK.rounds}, base, 512);
+  const enc = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['decrypt']);
+  const mac = await crypto.subtle.importKey('raw', bits.slice(32), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+  const c = bytes(LOCK.check);
+  await crypto.subtle.decrypt({name:'AES-GCM', iv:c.slice(0, 12), additionalData:new TextEncoder().encode('check')}, enc, c.slice(12));
+  return {enc, mac};
+}
+async function open(){
+  await navigator.serviceWorker.register(ROOT + 'sw.js', {scope: ROOT, updateViaCache: 'none'});
+  await navigator.serviceWorker.ready;
+  location.reload();
+}
+const ask = t => { $('f').hidden = false; say(t); $('p').focus(); };
+$('f').addEventListener('submit', async e => {
+  e.preventDefault(); say('Checking.');
+  let keys; try { keys = await unlock($('p').value); } catch { say('Wrong password. Try again.'); $('p').select(); return; }
+  try { await store('readwrite', s => s.put(keys, 'keys')); sessionStorage.removeItem('tries'); await open(); }
+  catch { say('This browser blocks the storage the page needs. Try a normal window, not a private one.'); }
+});
+(async () => {
+  if (!('serviceWorker' in navigator) || !window.isSecureContext) return say('This browser cannot open the page. Try a normal window, not a private one.');
+  const keys = await store('readonly', s => s.get('keys')).catch(() => null), tries = +sessionStorage.getItem('tries') || 0;
+  /** A forced reload skips the worker and lands here with the keys still stored: go round once more by itself. */
+  if (keys && tries < 2){ sessionStorage.setItem('tries', tries + 1); return open().catch(() => ask('')); }
+  ask('');
+})();
+}
+</script>
+</body>
+</html>
