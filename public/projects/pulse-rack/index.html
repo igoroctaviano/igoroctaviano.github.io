@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PULSE rack slant board in 3D</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0ee,#101619);--panel:light-dark(#ffffff,#172024);--ink:light-dark(#14201f,#e9e4d8);--mute:light-dark(#55615f,#9aa6a4);--line:light-dark(#d5dbd9,#26343a);--beige:#c9a978;--teal:#1f4450;--accent:#e0592a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100vh;height:100dvh}
+#view{position:relative;background:radial-gradient(120% 90% at 40% 30%,#2a3a40 0%,#121a1d 70%);overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.dl{position:absolute;transform:translate(-50%,-50%);background:#0d1416e6;color:#f3e7cf;border:1px solid var(--beige);padding:1px 7px;border-radius:4px;font:600 13px/1.4 Barlow,sans-serif;white-space:nowrap}
+.dl.est{border-style:dashed}
+.dl.pn{min-width:24px;text-align:center;border-radius:99px;background:#e0592a;border-color:#fff;color:#fff;padding:0 6px}
+#title{position:absolute;left:20px;top:16px;right:20px;color:#f3e7cf;pointer-events:none}
+#title h1{font:700 clamp(30px,4vw,46px)/1.05 'Barlow Condensed',sans-serif;margin:0}
+#title p{margin:6px 0 0;color:#c7c0b0;max-width:56ch;font-size:15px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:#c7c0b0}
+#hint{position:absolute;left:20px;bottom:14px;color:#9aa6a4;font-size:13px;pointer-events:none}
+#tip{position:absolute;pointer-events:none;transform:translate(14px,16px);background:#0d1416f2;color:#f3e7cf;border:1px solid var(--accent);border-radius:4px;padding:3px 9px;font:600 13px/1.4 Barlow,sans-serif;max-width:300px}
+#tip small{display:block;font-weight:400;color:#c7c0b0}
+#tip[hidden],#step[hidden],#title[hidden]{display:none}
+#step{position:absolute;left:20px;top:16px;width:min(400px,calc(100% - 40px));max-height:calc(100% - 60px);overflow-y:auto;background:#0d1416e6;border:1px solid #f3e7cf44;border-radius:10px;padding:12px 14px 14px;color:#f3e7cf}
+#step .nav{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+#step .nav span{margin-left:auto;font-size:13px;color:#c7c0b0}
+#step button{min-height:40px;min-width:40px;padding:0 12px;border:1px solid #f3e7cf66;border-radius:8px;background:transparent;color:#f3e7cf;font:600 15px Barlow,sans-serif;cursor:pointer}
+#step button:hover{background:#f3e7cf22}
+#step button:disabled{opacity:.35;cursor:default}
+#step h2{margin:0;font:700 26px/1.1 'Barlow Condensed',sans-serif;color:#f3e7cf}
+#step h2 b{display:inline-block;min-width:34px;margin-right:8px;padding:0 8px;border-radius:99px;background:#e0592a;color:#fff;text-align:center}
+#step ol{margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.4}
+#step li{margin-top:4px}
+#step .chk{border-left:3px solid #e0592a;padding-left:9px;margin:10px 0 0;font-size:14px}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px 18px 28px}
+h2{font:700 20px/1.1 'Barlow Condensed',sans-serif;margin:22px 0 8px}
+aside h2:first-child{margin-top:0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.seg.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.seg.six button{padding-left:4px;padding-right:4px}
+.seg button{font:600 15px Barlow,sans-serif;min-height:44px;border:0;background:transparent;color:var(--ink);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.tg label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
+.tg input{width:20px;height:20px;accent-color:var(--teal)}
+.meas{display:grid;grid-template-columns:1fr 104px;gap:8px 10px;align-items:center}
+.meas input{width:100%;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:600 16px Barlow,sans-serif;text-align:right}
+.btn{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:700 14px 'Barlow Condensed',sans-serif;color:var(--mute)}
+td.n{font-weight:600;white-space:nowrap}
+td b.no{display:inline-block;min-width:22px;padding:0 6px;border-radius:99px;background:var(--accent);color:#fff;text-align:center;font-size:13px}
+.fit{margin:10px 0 0;padding:8px 10px;border-radius:8px;font-size:14px;background:color-mix(in srgb,#2f8f6b 18%,transparent)}
+.fit.bad{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.note{color:var(--mute);font-size:13px;margin-top:14px}
+.note code{font-size:12px}
+@media(max-width:860px){main{grid-template-columns:1fr;height:auto}#view{height:68vh;height:68dvh}aside{border-left:0;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="view" aria-label="3D view">
+  <div id="loading">Loading the 3D engine…</div>
+  <div id="labels"></div>
+  <div id="title"><h1 id="vt"></h1><p id="vs"></p></div>
+  <div id="hint">Drag to orbit · scroll or pinch to zoom · hover a part for its name</div>
+  <div id="tip" hidden></div>
+  <div id="step" hidden>
+    <div class="nav"><button type="button" id="st-back">← Whole rack</button><button type="button" id="st-prev" aria-label="Previous step">‹</button><button type="button" id="st-next" aria-label="Next step">›</button><span id="st-n"></span></div>
+    <h2 id="st-t"></h2><ol id="st-d"></ol><p class="chk" id="st-c"></p>
+  </div>
+</section>
+<aside>
+  <h2>View</h2>
+  <div class="seg" id="mode">
+    <button data-v="original" aria-pressed="false">Gilmour 1994</button>
+    <button data-v="mine" aria-pressed="false">My rack</button>
+    <button data-v="both" aria-pressed="true">Both</button>
+  </div>
+  <h2>Camera</h2>
+  <div class="seg six" id="cam">
+    <button data-v="iso">3/4</button>
+    <button data-v="front">Front</button>
+    <button data-v="side">Side</button>
+    <button data-v="top">Top</button>
+    <button data-v="rear">Rear</button>
+    <button data-v="pedals">Pedals</button>
+  </div>
+  <h2>Show</h2>
+  <div class="tg">
+    <label><input type="checkbox" id="t-pedals" checked> Pedals</label>
+    <label><input type="checkbox" id="t-cables" checked> Cables</label>
+    <label><input type="checkbox" id="t-dims" checked> Dimensions</label>
+    <label><input type="checkbox" id="t-racks" checked> Racks</label>
+    <label><input type="checkbox" id="t-explode"> Board exploded</label>
+    <label><input type="checkbox" id="t-nums"> Piece numbers</label>
+    <label><input type="checkbox" id="t-steps"> Build steps</label>
+  </div>
+  <h2>My rack, as measured</h2>
+  <div class="meas">
+    <label for="i-W">Top width, edge to edge (mm)</label><input id="i-W" type="number" inputmode="numeric" min="400" max="800" step="1">
+    <label for="i-D">Top depth, front to back (mm)</label><input id="i-D" type="number" inputmode="numeric" min="300" max="900" step="1">
+    <label for="i-a">Board angle (degrees)</label><input id="i-a" type="number" inputmode="decimal" min="10" max="35" step="0.5">
+    <label for="i-t">Board plywood (mm)</label><input id="i-t" type="number" inputmode="numeric" min="9" max="18" step="1">
+  </div>
+  <div class="row"><button class="btn" id="reset" type="button">Back to the photo estimates</button></div>
+  <p class="note" id="measNote"></p>
+  <h2>Cut list for my board</h2>
+  <table id="cut"><thead><tr><th>No.</th><th>Piece</th><th>Size (mm)</th></tr></thead><tbody></tbody></table>
+  <p class="fit" id="fit"></p>
+  <p class="note">Sizes in mm. Solid labels are worked out from numbers you can change above; dashed labels (≈) are estimated from photos. Gilmour's rack and boards are scaled from the 1994 photos in <code>reference/gilmour-1994-rack/</code> against the 19 inch panels and the Boss pedals. How each number was found: <code>docs/dimensions.md</code>. The build, step by step: <code>docs/build-guide.md</code>.</p>
+  <p class="note">The Boss pedals are adapted from <a href="https://sketchfab.com/3d-models/guitar-pedal-boss-hm2-845e6c0cdde94ceeb7c694c80d3af427" style="color:inherit">Guitar Pedal Boss HM2</a> by axeldelval31, <a href="https://creativecommons.org/licenses/by/4.0/" style="color:inherit">CC BY 4.0</a>: scaled, tops repainted and knobs changed.</p>
+</aside>
+</main>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="params.js"></script>
+<script src="vendor/boss-hm2/boss-hm2.js"></script>
+<script src="pedals.js"></script>
+<script src="cables.js"></script>
+<script src="faces.js"></script>
+<script>
+{
+const P = window.PULSE_PARAMS, U = P.U, PW = P.panelW;
+const rad = d => d * Math.PI / 180;
+const $ = id => document.getElementById(id);
+const KEY = 'pulse-rack-measured';
+
+/** The four numbers the user can change; the rest of the board follows from them. */
+const EST = { W: P.mine.rack.W, D: P.mine.rack.D, a: P.mine.board.angle, t: P.mine.board.t };
+let meas = Object.assign({}, EST);
+try { Object.assign(meas, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /** Keep the estimates. */ }
+
+/** Sizes of my board, worked out from the top of the rack. Same formulas as cad/make_drawings.py. */
+function derive(m) {
+  const B = P.mine.board, a = rad(m.a);
+  const W = m.W - 2 * B.sideMargin;
+  const run = m.D - B.frontSetback - B.rearMargin;
+  const L = Math.round(run / Math.cos(a));
+  const rise = L * Math.sin(a);
+  return {
+    W, L, t: m.t, a, deg: m.a, run: L * Math.cos(a), rise,
+    top: rise + m.t * Math.cos(a),
+    cheekBase: Math.round(L * Math.cos(a) - B.nose), cheekRear: Math.round(rise), cheekFront: Math.round(B.nose * Math.tan(a)),
+    cleat: B.cleat, cleatBack: B.cleatBack, cleatL: Math.floor((L - B.nose / Math.cos(a) - B.cleatBack - B.cleatFront) / 10) * 10,
+    cheekT: B.cheekT, inset: B.cheekInset, nose: B.nose, lip: B.lip
+  };
+}
+
+/** ---------- three.js basics ---------- */
+const view = $('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setClearColor(0x000000, 0);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+view.insertBefore(renderer.domElement, view.firstChild);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 20, 30000);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .08; controls.maxPolarAngle = Math.PI * .52;
+scene.add(new THREE.HemisphereLight(0xdfe8ee, 0x30363a, .5));
+const sun = new THREE.DirectionalLight(0xffffff, .62); sun.position.set(1800, 3200, 2600); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xbfd0ff, .22); fill.position.set(-2200, 1200, -1800); scene.add(fill);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(4200, 64), new THREE.MeshStandardMaterial({ color: 0x0a0f11, roughness: 1 }));
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+
+const mat = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .8 }, o || {}));
+const M = {
+  carpet: mat(0x1d1e21, { roughness: 1 }), dark: mat(0x08080a), paint: mat(0x161618, { roughness: .7 }),
+  ply: mat(0xcaa56e, { roughness: .85 }), alu: mat(0xb9bcc0, { metalness: .65, roughness: .4 }),
+  lam: mat(0x111113, { roughness: .55 }), rubber: mat(0x0b0b0c, { roughness: 1 }), steel: mat(0x777a80, { metalness: .7, roughness: .45 })
+};
+const box = (w, h, d, m) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+
+/** A repeating surface drawn once: n pixels square, strokes placed by a fixed sequence so it never changes. */
+function tileTex(n, base, count, stroke) {
+  const c = document.createElement('canvas'); c.width = c.height = n;
+  const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, n, n);
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < count; i++) {
+    const x = rnd() * n, y = rnd() * n, a = rnd() * 6.283, l = stroke(g, rnd);
+    for (const ox of [0, n, -n]) for (const oy of [0, n, -n]) {
+      if (x + ox < -9 || x + ox > n + 9 || y + oy < -9 || y + oy > n + 9) continue;
+      g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l); g.stroke();
+    }
+  }
+  const mk = enc => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = enc; t.anisotropy = 8; return t; };
+  return { map: mk(THREE.sRGBEncoding), bump: mk(THREE.LinearEncoding) };
+}
+/** Gilmour's case: charcoal carpet, short fibres lying every way. */
+const fur = tileTex(512, '#131416', 30000, (g, r) => {
+  const k = r();
+  g.strokeStyle = k < .5 ? 'rgba(0,0,0,' + (.3 + r() * .45) + ')' : 'rgba(' + Math.round(48 + r() * 62) + ',' + Math.round(50 + r() * 62) + ',' + Math.round(56 + r() * 64) + ',' + (.12 + r() * .3) + ')';
+  g.lineWidth = .7 + r() * 1.1; return 2 + r() * 6;
+});
+M.carpet = new THREE.MeshStandardMaterial({ map: fur.map, bumpMap: fur.bump, bumpScale: 1.6, roughness: 1 });
+/** My case: black laminate with a fine pebble grain, and black metal for the edging and fittings. */
+const grain = tileTex(256, '#111113', 5000, (g, r) => { g.strokeStyle = r() < .5 ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.05)'; g.lineWidth = 1 + r(); return .6 + r(); });
+M.lam = new THREE.MeshStandardMaterial({ map: grain.map, bumpMap: grain.bump, bumpScale: .35, roughness: .62 });
+M.edge = mat(0x101012, { metalness: .35, roughness: .45 });
+M.fit = mat(0x0c0c0e, { metalness: .6, roughness: .5 });
+M.chrome = mat(0xc9ccd0, { metalness: .85, roughness: .3 });
+/** A box whose surface repeats every T mm, whatever its size. */
+function tbox(w, h, d, m, T) {
+  const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f * 4 + i; uv.setXY(k, uv.getX(k) * dims[f][0] / T, uv.getY(k) * dims[f][1] / T); }
+  return new THREE.Mesh(g, m);
+}
+const FUR = 170, GRAIN = 90;
+/** A rounded rectangle, centred, as a shape or a hole. */
+function roundRect(sh, w, h, r) {
+  const x = -w / 2, y = -h / 2;
+  sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false); sh.lineTo(x + w, y + h - r); sh.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
+  sh.lineTo(x + r, y + h); sh.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false); sh.lineTo(x, y + r); sh.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false);
+  return sh;
+}
+/** A box with all its edges rounded to r. With T its surface repeats every T mm. */
+function rbox(w, h, d, m, r, T) {
+  r = Math.min(r, w / 2 - .1, h / 2 - .1, d / 2 - .1);
+  const g = new THREE.ExtrudeGeometry(roundRect(new THREE.Shape(), w, h, r), { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelOffset: -r, bevelSegments: 3, curveSegments: 5 });
+  g.translate(0, 0, -d / 2 + r);
+  if (T) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / T, uv.getY(i) / T); }
+  return new THREE.Mesh(g, m);
+}
+/** The shell of a case in one piece: outside W × H rounded to r, walls w thick, D deep, the long edges and both rims rounded. */
+function shellRing(W, H, D, w, r, m, T) {
+  const sh = roundRect(new THREE.Shape(), W, H, r), hole = new THREE.Path(), x = W / 2 - w, y = H / 2 - w;
+  hole.moveTo(-x, -y); hole.lineTo(-x, y); hole.lineTo(x, y); hole.lineTo(x, -y); hole.closePath(); sh.holes.push(hole);
+  const b = 3, g = new THREE.ExtrudeGeometry(sh, { depth: D - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 2, curveSegments: 6 });
+  g.translate(0, 0, -D / 2 + b);
+  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / T, uv.getY(i) / T);
+  return new THREE.Mesh(g, m);
+}
+/**
+ * A board W × L × t with eased edges and rounded corners. Origin: middle of its front edge, underside; it runs to -z.
+ * Materials: [faces, edges]. The face texture covers the board once; the edge texture repeats every 40 mm along and once over the thickness.
+ */
+function slab(W, L, t, mats, r) {
+  const sh = roundRect(new THREE.Shape(), W, L, r || 3), b = Math.min(1.2, t / 4);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: t - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 2, curveSegments: 4 });
+  const uv = g.attributes.uv, pos = g.attributes.position, capEnd = g.groups[0].start + g.groups[0].count;
+  for (let i = 0; i < uv.count; i++) {
+    if (i < capEnd) uv.setXY(i, pos.getX(i) / W + .5, pos.getY(i) / L + .5);
+    else uv.setXY(i, (Math.abs(pos.getX(i)) > W / 2 - 2 ? pos.getY(i) : pos.getX(i)) / 40, (pos.getZ(i) + b) / t);
+  }
+  g.translate(0, L / 2, b); g.rotateX(-Math.PI / 2);
+  return new THREE.Mesh(g, mats);
+}
+/** Gilmour's boards: black paint, scuffed, rubbed through to the wood along the edges and at the corners. */
+function wornTex(W, L) {
+  return canvasTex(Math.round(W * 2), Math.round(L * 2), (g, w, h) => {
+    g.fillStyle = '#161618'; g.fillRect(0, 0, w, h);
+    let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < 900; i++) { g.strokeStyle = 'rgba(255,255,255,' + (.015 + rnd() * .04) + ')'; g.lineWidth = .6 + rnd() * 1.4; const x = rnd() * w, y = rnd() * h, a = rnd() * 6.3, l = 6 + rnd() * 50; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    /** Bare wood: short rubs along all four edges, more at the corners. */
+    for (let i = 0; i < 300; i++) {
+      const side = Math.floor(rnd() * 4), along = rnd(), corner = Math.pow(Math.abs(along - .5) * 2, 3), depth = (.6 + rnd() * 3.2) * (1 + corner * 2.5), len = 6 + rnd() * 40;
+      g.fillStyle = 'rgba(' + Math.round(150 + rnd() * 50) + ',' + Math.round(118 + rnd() * 40) + ',' + Math.round(70 + rnd() * 30) + ',' + (.25 + rnd() * .5) + ')';
+      if (side === 0) g.fillRect(along * w, 0, len, depth); else if (side === 1) g.fillRect(along * w, h - depth, len, depth); else if (side === 2) g.fillRect(0, along * h, depth, len); else g.fillRect(w - depth, along * h, depth, len);
+    }
+  });
+}
+function stripeTex(draw) { const t = canvasTex(64, 64, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+/** The edge of plywood: its plies, light and dark in turn. */
+M.plyEdge = new THREE.MeshStandardMaterial({ roughness: .85, map: stripeTex((g, w, h) => { const n = 7; for (let i = 0; i < n; i++) { g.fillStyle = i % 2 ? '#8f6d3f' : '#d9b983'; g.fillRect(0, i * h / n, w, h / n + 1); } g.fillStyle = 'rgba(60,40,15,.18)'; for (let i = 0; i < 40; i++) g.fillRect((i * 37) % w, (i * 23) % h, 3 + i % 5, 1); }) });
+/** The edge of Gilmour's painted boards: black, the wood showing where it is knocked. */
+M.wornEdge = new THREE.MeshStandardMaterial({ roughness: .8, map: stripeTex((g, w, h) => { g.fillStyle = '#18181a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { g.fillStyle = 'rgba(' + (150 + (i * 13) % 50) + ',' + (115 + (i * 7) % 40) + ',75,' + (.3 + (i % 5) * .1) + ')'; g.fillRect((i * 29) % w, (i * 17) % h, 2 + (i * 5) % 9, 2 + i % 4); } }) });
+/** The same worn paint on a cheek: scuffs on its face, rubbed through to the wood along its outline. pts: the outline in mm (distance back, height). */
+function wornCheekTex(pts, uMax, vMax) {
+  const S = 2;
+  return canvasTex(Math.round(uMax * S), Math.round(vMax * S), (g, w, h) => {
+    g.fillStyle = '#161618'; g.fillRect(0, 0, w, h);
+    let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < Math.round(w * h / 420); i++) { g.strokeStyle = 'rgba(255,255,255,' + (.015 + rnd() * .04) + ')'; g.lineWidth = .6 + rnd() * 1.4; const x = rnd() * w, y = rnd() * h, a = rnd() * 6.3, l = 6 + rnd() * 50; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    const lens = pts.map((p, k) => { const q = pts[(k + 1) % pts.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]); }), total = lens.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < Math.round(total / 9); i++) {
+      let pick = rnd() * total, k = 0; while (pick > lens[k] && k < pts.length - 1) pick -= lens[k++];
+      const p = pts[k], q = pts[(k + 1) % pts.length], t = rnd(), corner = Math.pow(Math.abs(t - .5) * 2, 3), t2 = Math.min(1, t + (3 + rnd() * 20) / lens[k]);
+      g.strokeStyle = 'rgba(' + Math.round(150 + rnd() * 50) + ',' + Math.round(118 + rnd() * 40) + ',' + Math.round(70 + rnd() * 30) + ',' + (.25 + rnd() * .5) + ')';
+      g.lineWidth = 2 * (.6 + rnd() * 3.2) * (1 + corner * 2.5);
+      g.beginPath(); g.moveTo((p[0] + (q[0] - p[0]) * t) * S, h - (p[1] + (q[1] - p[1]) * t) * S); g.lineTo((p[0] + (q[0] - p[0]) * t2) * S, h - (p[1] + (q[1] - p[1]) * t2) * S); g.stroke();
+    }
+  });
+}
+/** A box for a strip in worn paint: the knocked-edge texture repeats every 40 × 14 mm on each face. */
+function stripGeo(w, h, d) {
+  const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f * 4 + i; uv.setXY(k, uv.getX(k) * dims[f][0] / 40, uv.getY(k) * dims[f][1] / 14); }
+  return g;
+}
+function put(g, mesh, x, y, z, info) { mesh.position.set(x, y, z); if (info) mesh.userData.info = info; g.add(mesh); return mesh; }
+
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t;
+}
+const FONT = '"Helvetica Neue",Arial,sans-serif';
+
+/** A column of rack units, top down, each with its drawn face and standing parts (model/faces.js). Returns the height used. */
+const sideMats = {};
+function addBay(g, list, cx, yTop, zFront, opt) {
+  let y = yTop;
+  for (const u of list) {
+    const h = u.u * U, H = h - .8, f = RackFaces.build(u, PW, H, opt);
+    const side = sideMats[u.c] || (sideMats[u.c] = mat(u.c)), info = { t: u.n, s: u.u + 'U' + (u.note ? ' · ' + u.note : '') };
+    const zf = u.f === 'empty' ? zFront - 45 : zFront;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(PW, H, 3), [side, side, side, side, f.mat, side]);
+    put(g, m, cx, y - h / 2, zf - 1.5, info); m.userData.unit = true;
+    f.parts.position.set(cx, y - h / 2, zf); f.parts.traverse(o => { if (o.isMesh) o.userData.info = info; }); g.add(f.parts);
+    if (!u.vent) { const body = put(g, box(432, h - 6, 220, M.dark), cx, y - h / 2, zf - 113); body.userData.unit = true; }
+    y -= h;
+  }
+  return yTop - y;
+}
+/** A flat drawn panel of any size, for the fittings in the base of the 1994 case. */
+function facePanel(g, key, w, h, x, y, z, info) {
+  const f = RackFaces.build({ f: key, u: 0 }, w, h), side = M.dark;
+  const m = put(g, new THREE.Mesh(new THREE.BoxGeometry(w, h, 6), [side, side, side, side, f.mat, side]), x, y, z - 3, info);
+  f.parts.position.set(x, y, z); g.add(f.parts); return m;
+}
+/** A recessed case handle on a side wall. sx: which side. */
+function sideHandle(g, sx, x, y, z, w, h) {
+  const info = { t: 'Recessed handle', s: '' };
+  put(g, rbox(5, h, w, M.fit, 2), x + sx * 1.5, y, z, info);
+  put(g, box(5, h - 26, w - 30, M.dark), x + sx * 2.2, y, z, info);
+  put(g, box(14, 16, w - 54, M.fit), x + sx * 6, y - h * .12, z, info);
+  for (const s of [-1, 1]) for (const t of [-1, 1]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 3, 10), M.edge); r.rotation.z = Math.PI / 2; put(g, r, x + sx * 4.4, y + t * (h / 2 - 9), z + s * (w / 2 - 9)); }
+}
+
+/**
+ * A slant board on its two cheeks. Origin: middle of the board's front edge, on the deck.
+ * rear 'square' = Gilmour's cheek, rear edge at right angles to the board; 'plumb' = rear edge vertical.
+ */
+function buildWedge(o) {
+  const g = new THREE.Group(), pc = {};
+  const a = o.a, cosA = Math.cos(a), sinA = Math.sin(a);
+  const fin = o.wood ? 'wood' : 'paint';
+  /** Finishes: bare plywood showing its plies at the edge, plain paint, or worn black paint, as [faces, edges]. */
+  const finish = { wood: [M.ply, M.plyEdge], paint: o.worn ? [new THREE.MeshStandardMaterial({ map: wornTex(o.W, o.L), roughness: .62 }), M.wornEdge] : [M.paint, M.paint] };
+  const board = slab(o.W, o.L, o.t, finish[fin], 3); board.userData.mat = finish;
+  board.rotation.x = a; board.userData.info = { t: o.boardName || 'Board', s: Math.round(o.W) + ' × ' + Math.round(o.L) + ' × ' + o.t + ' mm' }; g.add(board); pc.board = board;
+  /** Cheek outline in (distance back, height). */
+  const uTop = o.L * cosA, vTop = o.L * sinA, n = o.nose, uMax = o.rear === 'square' ? o.L / cosA : uTop;
+  const pts = [[n, 0], [uMax, 0], [uTop, vTop], [n, n * Math.tan(a)]];
+  const sh = new THREE.Shape();
+  sh.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < 4; i++) sh.lineTo(pts[i][0], pts[i][1]); sh.closePath();
+  /** Eased edges, 1 mm, as sanded plywood has. The face texture covers the cheek once; the edge texture repeats every 40 mm along. */
+  const cg = new THREE.ExtrudeGeometry(sh, { depth: o.cheekT - 2, bevelEnabled: true, bevelThickness: 1, bevelSize: 1, bevelOffset: -1, bevelSegments: 2 }).translate(0, 0, 1);
+  {
+    const uv = cg.attributes.uv, pos = cg.attributes.position, capEnd = cg.groups[0].start + cg.groups[0].count;
+    for (let i = 0; i < uv.count; i++) {
+      if (i < capEnd) uv.setXY(i, pos.getX(i) / uMax, pos.getY(i) / vTop);
+      else uv.setXY(i, (pos.getX(i) + pos.getY(i)) / 40, pos.getZ(i) / o.cheekT);
+    }
+  }
+  const cheekFin = { wood: [M.ply, M.plyEdge], paint: o.worn ? [new THREE.MeshStandardMaterial({ map: wornCheekTex(pts, uMax, vTop), roughness: .62 }), M.wornEdge] : [M.paint, M.paint] };
+  const stripFin = { wood: M.ply, paint: o.worn ? M.wornEdge : M.paint };
+  for (const sgn of [-1, 1]) {
+    const c = new THREE.Mesh(cg, cheekFin[fin]); c.rotation.y = Math.PI / 2; c.userData.mat = cheekFin;
+    c.position.x = sgn < 0 ? -o.W / 2 + o.inset : o.W / 2 - o.inset - o.cheekT;
+    c.userData.info = { t: 'Cheek', s: o.cheekInfo || '' }; c.userData.side = sgn; g.add(c); pc[sgn < 0 ? 'cheekL' : 'cheekR'] = c;
+  }
+  if (o.cleat) {
+    /** A square strip in the corner between each cheek and the board, on the inside, stopping short of the back so the back stays open. */
+    for (const sgn of [-1, 1]) {
+      const c = new THREE.Mesh(stripGeo(o.cleat, o.cleat, o.cleatL).translate(sgn * (o.W / 2 - o.inset - o.cheekT - o.cleat / 2), -o.cleat / 2, -(o.L - o.cleatBack - o.cleatL / 2)), stripFin[fin]); c.userData.mat = stripFin;
+      c.rotation.x = a; c.userData.info = { t: 'Cleat', s: o.cleatL + ' × ' + o.cleat + ' × ' + o.cleat + ' mm, glued and screwed to the cheek and the board' }; g.add(c); pc[sgn < 0 ? 'cleatL' : 'cleatR'] = c;
+    }
+  }
+  if (o.lip) {
+    const l = new THREE.Mesh(stripGeo(o.W, o.lip, o.lip).translate(0, o.t + o.lip / 2, -o.lip / 2), stripFin[fin]); l.userData.mat = stripFin;
+    l.rotation.x = a; l.userData.info = { t: 'Front lip (optional)', s: Math.round(o.W) + ' × ' + o.lip + ' × ' + o.lip + ' mm' }; g.add(l); pc.lip = l;
+  }
+  /** Pedals sit in this frame: x across, y off the board, -z up the slope. */
+  const surf = new THREE.Group(); surf.rotation.x = a; surf.position.set(0, o.t * cosA, o.t * sinA); g.add(surf);
+  g.userData = { pc, surf, o, cosA, sinA, uTop, vTop };
+  return g;
+}
+
+function addPedals(w, list) {
+  const { surf, o } = w.userData, grp = new THREE.Group(); grp.userData.pedals = true;
+  for (const it of list) { const d = P.pedals[it.p], m = PedalKit.build(P, it.p, Object.assign({ label: it.label }, it.o)); m.position.set(it.x - o.W / 2 + d.w / 2, 0, -(it.s + d.l / 2)); grp.add(m); }
+  surf.add(grp); return grp;
+}
+
+/** ---------- dimension labels ---------- */
+const dims = [], labelBox = $('labels');
+function label(parent, x, y, z, text, cls) {
+  const o = new THREE.Object3D(); o.position.set(x, y, z); parent.add(o);
+  const el = document.createElement('div'); el.className = 'dl ' + (cls || ''); el.textContent = text; labelBox.appendChild(el);
+  const d = { o, el, kind: cls === 'pn' ? 'num' : 'dim' }; dims.push(d); return d;
+}
+const lineMat = new THREE.LineBasicMaterial({ color: 0xc9a978 });
+function dim(parent, a, b, text, est) {
+  const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...b)]), lineMat);
+  ln.userData.dim = true; parent.add(ln);
+  const d = label(parent, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, text, est ? 'est' : ''); d.line = ln; return d;
+}
+function clearDims(root) {
+  for (let i = dims.length - 1; i >= 0; i--) { let p = dims[i].o, hit = false; while (p) { if (p === root) { hit = true; break; } p = p.parent; } if (hit) { dims[i].el.remove(); dims.splice(i, 1); } }
+}
+
+/** ---------- Gilmour's 1994 rack ---------- */
+const gG = new THREE.Group(); scene.add(gG);
+{
+  const R = P.gilmour.rack, B = P.gilmour.board, W = R.W, H = R.H, D = R.D, w = R.wall;
+  const shell = new THREE.Group(); shell.userData.rack = true; gG.add(shell);
+  const ci = { t: 'Double rack case', s: 'About ' + W + ' × ' + H + ' × ' + D + ' mm, covered in charcoal carpet. Depth is a rough estimate.' };
+  const fr = { t: 'Rack frame', s: 'Black painted wood inside the carpet shell' };
+  /** The carpet goes round the long edges in one piece, so they are soft, not square. */
+  put(shell, shellRing(W, H, D, w, 11, M.carpet, FUR), 0, H / 2, 0, ci);
+  put(shell, box(W - 2 * w, H - 2 * w, 12, M.dark), 0, H / 2, -D / 2 + 6);
+  const zF = D / 2 - 55, yTop = H - w - 18, bayW = (W - 2 * w - R.divider) / 2, cx = R.divider / 2 + bayW / 2;
+  const used = addBay(shell, P.gilmour.leftBay, -cx, yTop, zF); addBay(shell, P.gilmour.rightBay, cx, yTop, zF);
+  const yS = yTop - used - 10;
+  /** Black frame round the two bays: head rail, centre post, the strips beside the panels. */
+  put(shell, box(W - 2 * w, 18, D - 70, M.paint), 0, H - w - 9, -20, fr);
+  put(shell, box(R.divider, used, D - 70, M.paint), 0, yTop - used / 2, -20, fr);
+  for (const s of [-1, 1]) put(shell, box(8, used, D - 70, M.paint), s * (W / 2 - w - 4), yTop - used / 2, -20, fr);
+  /** Lid seat: a black strip set into the front edge of the carpet. */
+  for (const s of [-1, 1]) put(shell, box(7, H - 30, 3, M.paint), s * (W / 2 - w / 2), H / 2, D / 2 + .6);
+  for (const yy of [H - w / 2, w / 2]) put(shell, box(W - 30, 7, 3, M.paint), 0, yy, D / 2 + .6);
+  /** Carpet shelf under the bays, then the pedal power panel and the drawer. */
+  put(shell, tbox(W - 2 * w, 20, D - 60, M.carpet, FUR), 0, yS, -30, ci);
+  const zone = yS - 10 - w, yZ = w + zone / 2;
+  put(shell, tbox(W - 2 * w, zone, 30, M.carpet, FUR), 0, yZ, zF - 40, ci);
+  facePanel(shell, 'pcma', 312, zone - 22, -W / 2 + w + 176, yZ + 6, zF - 18, { t: 'Pedal power panel', s: 'PCMA, s/n 262, Feb 1994: outputs A to L, +18 V and +9 V rows' });
+  facePanel(shell, 'gdrawer', 660, zone - 8, W / 2 - w - 340, yZ, zF - 6, { t: 'Drawer', s: 'Spares and leads' });
+  /** Lid catches on the front edge, steel corners, a recessed handle on each side. */
+  for (const s of [-1, 1]) { put(shell, rbox(44, 16, 5, M.chrome, 2), s * 410, H - 12, D / 2 + 2, { t: 'Lid catch', s: 'The front lid hooks here for travel' }); put(shell, box(20, 9, 8, M.chrome), s * 410, H - 12, D / 2 + 4); }
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(shell, rbox(27, 27, 27, M.steel, 7), sx * (W / 2 - 11.5), H - 11.5, sz * (D / 2 - 11.5), { t: 'Corner', s: 'Pressed steel corner on the carpet' });
+  for (const s of [-1, 1]) sideHandle(shell, s, s * W / 2, H * .42, 40, 230, 150);
+
+  const zB = D / 2 - B.setback, a = rad(B.angle), loomEnds = [];
+  const names = ['Left board: compressors, RAT, Tube Driver #1', 'Right board: Soft Sustain, Big Muff, Tube Driver #2, graphic EQs'];
+  [-1, 1].forEach((s, i) => {
+    const wd = buildWedge({ W: B.W, L: B.L, t: B.t, a, cheekT: B.cheekT, inset: B.cheekInset, nose: B.nose, rear: 'square', worn: true, boardName: names[i], cheekInfo: 'Right angle under the back edge of the board; open at the back' });
+    wd.position.set(s * (B.gap / 2 + B.W / 2), H, zB); gG.add(wd);
+    const list = s < 0 ? P.gilmour.leftBoard : P.gilmour.rightBoard, pg = addPedals(wd, list);
+    /** Plugs and cables; the loom leaves each board at its inner back corner, into the gap between the boards. */
+    const cb = CableKit.board({ P, W: B.W, L: B.L, items: list, goal: 'loom', exit: -s });
+    pg.add(cb.group);
+    loomEnds.push(cb.end.clone().applyAxisAngle(new THREE.Vector3(1, 0, 0), a).add(wd.userData.surf.position).add(wd.position));
+  });
+  /**
+   * Between the boards the two looms join and drop to the top of the rack as one wrapped bundle,
+   * then run back over the rear edge and down behind the rack.
+   */
+  {
+    const off = new THREE.Group(); off.userData.cables = true; off.userData.withPedals = true; gG.add(off);
+    const V = (x, y, z) => new THREE.Vector3(x, y, z), zc = zB - B.L * Math.cos(a), yc = loomEnds[0].y;
+    const join = V(0, yc - 26, zc - 12), note = { name: 'Main loom', note: 'Both boards’ cables, wrapped, down between the boards and off the back of the rack to the routing units' };
+    loomEnds.forEach((e, i) => off.add(CableKit.bundle([e, V(e.x * .55, yc - 3, e.z - 3), V(e.x * .15, yc - 14, zc - 9), join], 12, { ties: 0 })));
+    off.add(CableKit.bundle([V(0, yc - 16, zc - 11), join, V(0, H + (yc - H) * .45, zc - 16), V(0, H + 34, zc - 18), V(0, H + 19, zc - 60), V(0, H + 19, -D / 2 + 40), V(0, H + 8, -D / 2 - 14), V(0, H - 60, -D / 2 - 22), V(0, H - 340, -D / 2 - 22)], 19, Object.assign({ ties: 110 }, note)));
+  }
+  /** Dimensions. */
+  const xr = B.gap / 2 + B.W, rise = B.L * Math.sin(a), run = B.L * Math.cos(a);
+  dim(gG, [-W / 2, H + 6, D / 2 + 30], [W / 2, H + 6, D / 2 + 30], '≈ ' + W + ' wide', true);
+  dim(gG, [-W / 2 - 40, 0, D / 2], [-W / 2 - 40, H, D / 2], '≈ ' + H + ' high', true);
+  dim(gG, [W / 2 + 40, 6, D / 2], [W / 2 + 40, 6, -D / 2], '≈ ' + D + ' deep (rough)', true);
+  dim(gG, [B.gap / 2, H + rise + 60, zB - run], [xr, H + rise + 60, zB - run], '≈ ' + B.W + ' (19″)', true);
+  dim(gG, [xr + 40, H, zB], [xr + 40, H + rise, zB - run], '≈ ' + B.L + ' (15″) at ≈ ' + B.angle + '°', true);
+  dim(gG, [xr + 40, H, zB - run], [xr + 40, H + rise, zB - run], '≈ ' + Math.round(rise) + ' rise', true);
+  dim(gG, [-B.gap / 2, H + 4, zB + 20], [B.gap / 2, H + 4, zB + 20], '≈ ' + B.gap + ' gap', true);
+}
+
+/** ---------- my rack ---------- */
+const gM = new THREE.Group(); scene.add(gM);
+let myShell = null, myWedge = null, myPedals = null, myCables = null, myLoom = null, D0 = null, boardHome = true;
+const pieceNums = [];
+
+/** The stickers on the left side of my case, drawn plainly. */
+function stickerTex() {
+  return canvasTex(900, 630, (g) => {
+    const T = (t, x, y, sz, c, f) => { g.font = (f || '800 ') + sz + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(t, x, y); };
+    g.fillStyle = '#f2f2ef'; for (let i = 0; i < 4; i++) g.fillRect(40 + i * 38, 40, 26, 190); T('ROCKCOTTON', 110, 252, 20, '#f2f2ef');
+    g.fillStyle = '#e9b23c'; g.fillRect(232, 6, 150, 44); T('Universal Cases', 307, 28, 19, '#1c1c1c');
+    g.fillStyle = '#f2f2ef'; g.fillRect(232, 52, 150, 70); T('PRO AUDIO & DJ CASES', 307, 70, 11, '#333', '600 ');
+    g.fillStyle = '#f2f2ef'; g.fillRect(420, 46, 220, 106); g.fillStyle = '#101012'; g.fillRect(430, 56, 200, 86); T('YETI', 530, 101, 70, '#f2f2ef');
+    g.fillStyle = '#f2f2ef'; g.beginPath(); g.arc(380, 222, 62, 0, 7); g.fill(); T('HB', 380, 226, 60, '#101012');
+    /** A prism with a ray of light. */
+    g.strokeStyle = '#e8e8e4'; g.lineWidth = 4; g.beginPath(); g.moveTo(540, 250); g.lineTo(470, 372); g.lineTo(610, 372); g.closePath(); g.stroke();
+    g.lineWidth = 3; g.beginPath(); g.moveTo(440, 330); g.lineTo(512, 302); g.stroke();
+    ['#e03a2a', '#f08a1c', '#f0d82a', '#3aa84a', '#2a6ad8', '#7a3ab8'].forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 5; g.beginPath(); g.moveTo(566, 300 + i * 2); g.lineTo(690, 322 + i * 9); g.stroke(); });
+    ['#9ad86a', '#f0c84a', '#e86a6a', '#6ab8e8', '#c88ae8', '#f09a4a', '#7ad8c8', '#d8d86a'].forEach((c, i) => { g.fillStyle = '#f2f2ef'; g.fillRect(20 + (i % 3) * 86, 330 + Math.floor(i / 3) * 62, 76, 44); g.fillStyle = c; g.fillRect(26 + (i % 3) * 86, 336 + Math.floor(i / 3) * 62, 64, 32); });
+  });
+}
+
+function layoutRows(d) {
+  /**
+   * Front: zones side by side, each stacking its own rows from the front edge.
+   * Back: one row across the whole board, pushed against the back edge with room for its plugs.
+   * A pedal with its jacks on the back keeps plug room behind it; other rows keep the row gap.
+   * Extras (the lamps) stand at the back edge behind a pedal of the back row, dx off its middle;
+   * that pedal moves forward by the depth of the lamp, so its plugs keep their room.
+   * Returns the placed pedals and what does not fit. Same rules as cad/make_drawings.py.
+   */
+  const Mi = P.mine, out = [], extras = [], bad = [], eps = 1e-6;
+  const gapsOf = row => row.pedals.slice(1).map((_, i) => row.gaps ? row.gaps[i] : row.gap || 0);
+  const rowW = row => row.pedals.reduce((a, k) => a + P.pedals[k].w, 0) + gapsOf(row).reduce((a, b) => a + b, 0);
+  const rowL = row => Math.max.apply(null, row.pedals.map(k => P.pedals[k].l));
+  const rearJacks = row => row.pedals.some(k => P.pedals[k].jacks === 'back');
+  const behind = row => row.after != null ? row.after : rearJacks(row) ? Mi.plugRoom : Mi.rowGap;
+  const place = (row, x, s, opt) => { const gaps = gapsOf(row); row.pedals.forEach((k, i) => { out.push(Object.assign({ p: k, x, s: opt && opt.back ? s - P.pedals[k].l : s, o: (Mi.pedalOpts || {})[k] }, opt)); x += P.pedals[k].w + (gaps[i] || 0); }); };
+
+  const zw = Mi.zones.map(z => Math.max.apply(null, z.rows.map(rowW)));
+  const total = zw.reduce((a, b) => a + b, 0) + Mi.zoneGap * (zw.length - 1);
+  if (total > d.W + eps) bad.push('side by side the pedals are ' + Math.round(total) + ' mm wide, the board ' + Math.round(d.W));
+  let x0 = (d.W - total) / 2, need = 0, spare = d.W - total;
+  /** For each zone: where it starts and ends across the board, and how far up the slope the next thing may begin. */
+  const zones = Mi.zones.map((z, zi) => {
+    let s = Mi.frontMargin, end = s, clear = s;
+    z.rows.forEach(row => { place(row, x0 + (zw[zi] - rowW(row)) / 2, s, { zone: zi }); end = s + rowL(row); clear = end + behind(row); s = clear; });
+    const zn = { x1: x0, x2: x0 + zw[zi], end, clear }; x0 += zw[zi] + Mi.zoneGap; return zn;
+  });
+  const over = (it, w) => zones.filter(z => it.x < z.x2 - eps && it.x + w > z.x1 + eps);
+  if (Mi.back) {
+    const bw = rowW(Mi.back), n0 = out.length;
+    if (bw > d.W + eps) bad.push('the back row is ' + Math.round(bw) + ' mm wide, the board ' + Math.round(d.W));
+    spare = Math.min(spare, d.W - bw);
+    place(Mi.back, (d.W - bw) / 2, d.L - Mi.plugRoom, { back: true });
+    const backRow = out.slice(n0), push = backRow.map(() => 0);
+    (Mi.extras || []).forEach(e => {
+      const b = backRow[e.behind], pb = P.pedals[b.p], pe = P.pedals[e.p];
+      push[e.behind] = Math.max(push[e.behind], pe.l);
+      extras.push({ p: e.p, x: b.x + pb.w / 2 + (e.dx || 0) - pe.w / 2, s: d.L - pe.l, o: e.o });
+    });
+    backRow.forEach((it, i) => { const pd = P.pedals[it.p]; it.s -= push[i]; over(it, pd.w).forEach(z => { need = Math.max(need, z.clear + pd.l + Mi.plugRoom + push[i]); }); });
+  } else zones.forEach(z => { need = Math.max(need, z.end + Mi.plugRoom); });
+  if (need > d.L + eps) bad.push('front to back the pedals need ' + Math.round(need) + ' mm up the slope, the board has ' + d.L);
+  return { out, extras, bad, need, spare };
+}
+
+function buildMine() {
+  clearDims(gM); pieceNums.length = 0;
+  while (gM.children.length) gM.remove(gM.children[0]);
+  const R = P.mine.rack, d = D0 = derive(meas);
+  const W = meas.W, D = meas.D, H = R.units * U + 2 * R.frame, c = R.caster, w = R.wall;
+  const shell = myShell = new THREE.Group(); shell.userData.rack = true; gM.add(shell);
+  const ci = { t: 'My rack case', s: R.units + 'U flight case on casters: black laminate, black metal edging. Top about ' + W + ' × ' + D + ' mm: measure it.' };
+  const ei = { t: 'Edging', s: 'Black aluminium extrusion' };
+  put(shell, tbox(W, w, D, M.lam, GRAIN), 0, c + H - w / 2, 0, ci); put(shell, tbox(W, w, D, M.lam, GRAIN), 0, c + w / 2, 0, ci);
+  for (const s of [-1, 1]) put(shell, tbox(w, H - 2 * w, D, M.lam, GRAIN), s * (W / 2 - w / 2), c + H / 2, 0, ci);
+  put(shell, box(W - 2 * w, H - 2 * w, 8, M.dark), 0, c + H / 2, -D / 2 + 30);
+  /** Black edging on all twelve edges, a wider rim where the lids close, and a ball corner on each corner. */
+  const e = 22, o = 1.2;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(shell, rbox(e, H, e, M.edge, 4), sx * (W / 2 - e / 2 + o), c + H / 2, sz * (D / 2 - e / 2 + o), ei);
+  for (const sy of [0, 1]) for (const sz of [-1, 1]) put(shell, rbox(W, e, e, M.edge, 4), 0, c + (sy ? H - e / 2 + o : e / 2 - o), sz * (D / 2 - e / 2 + o), ei);
+  for (const sy of [0, 1]) for (const sx of [-1, 1]) put(shell, rbox(e, e, D, M.edge, 4), sx * (W / 2 - e / 2 + o), c + (sy ? H - e / 2 + o : e / 2 - o), 0, ei);
+  for (const sz of [-1, 1]) {
+    for (const sx of [-1, 1]) put(shell, box(4, H - 2 * e, 34, M.edge), sx * (W / 2 + .8), c + H / 2, sz * (D / 2 - 17 - e + 4), ei);
+    put(shell, box(W - 2 * e, 4, 34, M.edge), 0, c + H + .8, sz * (D / 2 - 17 - e + 4), ei);
+  }
+  const ball = new THREE.SphereGeometry(27, 14, 10);
+  for (const sx of [-1, 1]) for (const sy of [0, 1]) for (const sz of [-1, 1]) put(shell, new THREE.Mesh(ball, M.fit), sx * (W / 2 - 19), c + (sy ? H - 19 : 19), sz * (D / 2 - 19), { t: 'Ball corner', s: '' });
+  /** Butterfly latches for the two lids, on both sides. */
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const fy of [.2, .82]) {
+    const li = { t: 'Butterfly latch', s: 'Holds the ' + (sz > 0 ? 'front' : 'rear') + ' lid for travel' }, x = sx * W / 2, y = c + H * fy, z = sz * (D / 2 - 62);
+    put(shell, rbox(4, 96, 74, M.fit, 1.5), x + sx * 1.6, y, z, li); put(shell, box(4, 70, 50, M.dark), x + sx * 2.4, y, z, li);
+    const dish = new THREE.Mesh(new THREE.CylinderGeometry(21, 23, 5, 22), M.fit); dish.rotation.z = Math.PI / 2; put(shell, dish, x + sx * 5, y, z, li);
+    const wing = put(shell, box(6, 11, 40, M.edge), x + sx * 9, y, z, li); wing.rotation.x = .5;
+  }
+  /** Two recessed handles a side, staggered as on the case. */
+  for (const sx of [-1, 1]) { sideHandle(shell, sx, sx * W / 2, c + H * .47, -sx * 45, 150, 112); sideHandle(shell, sx, sx * W / 2, c + H * .36, sx * 95, 150, 112); }
+  /** Stickers on the left side. */
+  const st = put(shell, new THREE.Mesh(new THREE.PlaneGeometry(300, 210), new THREE.MeshStandardMaterial({ map: stickerTex(), transparent: true, roughness: .5 })), -W / 2 - .6, c + H - 150, 40, { t: 'Stickers', s: '' });
+  st.rotation.y = -Math.PI / 2;
+  /** Swivel casters under the base. */
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const x = sx * (W / 2 - 62), z = sz * (D / 2 - 66), wi = { t: 'Caster', s: '' };
+    put(shell, box(74, 5, 92, M.steel), x, c - 2.5, z, wi);
+    for (const s of [-1, 1]) put(shell, box(4, 58, 46, M.steel), x + s * 19, c - 32, z - 12, wi);
+    const k = new THREE.Mesh(new THREE.CylinderGeometry(38, 38, 28, 24), M.rubber); k.rotation.z = Math.PI / 2; put(shell, k, x, 38, z - 16, wi);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(13, 13, 31, 16), M.steel); hub.rotation.z = Math.PI / 2; put(shell, hub, x, 38, z - 16, wi);
+  }
+  /** Rack rails beside the units, and the units themselves. */
+  const zU = D / 2 - 26, railH = R.units * U;
+  for (const s of [-1, 1]) put(shell, box((W - 2 * w - PW) / 2, railH, 40, M.edge), s * (PW / 2 + (W - 2 * w - PW) / 4), c + H - R.frame - railH / 2, zU - 22, { t: 'Rack rail', s: '' });
+  for (const yy of [c + H - R.frame / 2 - w / 2, c + R.frame / 2 + w / 2]) put(shell, box(W - 2 * w, R.frame - w, 40, M.edge), 0, yy, zU - 22, ei);
+  addBay(shell, P.mine.bay, 0, c + H - R.frame, zU, { screw: 0xc4c7cb });
+
+  /** The board. */
+  const B = P.mine.board, yD = c + H, zB = D / 2 - B.frontSetback;
+  const wd = myWedge = buildWedge({ W: d.W, L: d.L, t: d.t, a: d.a, cheekT: d.cheekT, inset: d.inset, nose: d.nose, rear: 'plumb', worn: true, cleat: d.cleat, cleatL: d.cleatL, cleatBack: d.cleatBack, lip: d.lip, boardName: 'My slant board', cheekInfo: d.cheekBase + ' long, ' + d.cheekRear + ' high at the back, ' + d.cheekFront + ' at the front, ' + d.cheekT + ' mm plywood' });
+  wd.position.set(0, yD, zB); gM.add(wd);
+  const lay = layoutRows(d);
+  myPedals = addPedals(wd, lay.out.concat(lay.extras));
+  /**
+   * Plugs and cables. With the back open, every cable goes over the back edge of the board and down behind it,
+   * into one loom along the rear edge of the rack top, which drops down the back of the rack from the middle.
+   */
+  {
+    const surf = wd.userData.surf, cA = Math.cos(d.a), sA = Math.sin(d.a);
+    surf.updateMatrix();
+    const inv = surf.matrix.clone().invert(), zb = -d.L * cA, yTop = d.L * sA + d.t * cA, zt = zb + d.t * sA, yC = 14, zC = zb - 14;
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const tail = x => {
+      const X = x - d.W / 2, k = X < 0 ? 1 : -1, m = Math.min(1, Math.abs(X) / 80);
+      return [V(X, yTop - 13, zt - 8), V(X, yTop * .55, zb - 9), V(X + k * 8 * m, 48, zb - 10), V(X + k * 32 * m, 20, zb - 13), V(X + k * 64 * m, yC, zC)].map(p => p.applyMatrix4(inv));
+    };
+    const cb = CableKit.board({ P, W: d.W, L: d.L, items: lay.out.concat(lay.extras), plugs: P.mine.plugs, goal: 'edge', tail });
+    myCables = cb.group; myPedals.add(myCables);
+    myLoom = new THREE.Group(); wd.add(myLoom);
+    const xs = cb.ends.map(x => x - d.W / 2), x1 = Math.min.apply(null, xs), x2 = Math.max.apply(null, xs);
+    const note = { name: 'Loom', note: cb.count + ' cables and leads from the board, tied into one bundle behind it and led down the back of the rack' };
+    myLoom.add(CableKit.bundle([V(x1 + 40, yC, zC), V(x1 / 2, yC, zC), V(0, yC, zC), V(x2 / 2, yC, zC), V(x2 - 40, yC, zC)], 11, note));
+    myLoom.add(CableKit.bundle([V(0, yC, zC), V(0, yC - 8, zC - 14), V(0, -40, zC - 24), V(0, -330, zC - 24)], 15, Object.assign({ ties: 110 }, note)));
+    D0.cables = cb; window.PULSE_CABLES = { patch: cb.patch, count: cb.count, deep: cb.deep, crossed: cb.crossed };
+  }
+  const pc = wd.userData.pc;
+  for (const k in pc) pc[k].userData.home = pc[k].position.clone();
+
+  /** Dimensions. */
+  const x = W / 2 + 46, rise = d.rise, run = d.run;
+  dim(gM, [-W / 2, yD + 4, D / 2 + 34], [W / 2, yD + 4, D / 2 + 34], W + ' top width', meas.W === EST.W);
+  dim(gM, [-W / 2 - 46, yD + 4, D / 2], [-W / 2 - 46, yD + 4, -D / 2], D + ' top depth', meas.D === EST.D);
+  dim(gM, [x, yD, zB], [x, yD + rise, zB - run], d.L + ' board at ' + d.deg + '°').board = true;
+  dim(gM, [x, yD, zB - run], [x, yD + rise, zB - run], Math.round(d.top) + ' high at the back').board = true;
+  dim(gM, [-d.W / 2, yD + d.top + 70, zB - run], [d.W / 2, yD + d.top + 70, zB - run], d.W + ' board width').board = true;
+  dim(gM, [-W / 2 - 46, 0, D / 2], [-W / 2 - 46, yD, D / 2], '≈ ' + Math.round(yD) + ' to the top', true);
+  /** Piece numbers. */
+  const cA = Math.cos(d.a), sA = Math.sin(d.a);
+  pieceNums.push([label(pc.board, 0, d.t + 2, -d.L * .5, '1', 'pn'), pc.board]);
+  pieceNums.push([label(pc.cheekL, d.run * .6, d.rise * .25, -4, '2', 'pn'), pc.cheekL]);
+  pieceNums.push([label(pc.cheekR, d.run * .6, d.rise * .25, d.cheekT + 4, '3', 'pn'), pc.cheekR]);
+  pieceNums.push([label(pc.cleatL, -d.W / 2 + d.inset + d.cheekT + d.cleat + 14, -d.cleat / 2, -(d.L - d.cleatBack - d.cleatL / 2), '4', 'pn'), pc.cleatL]);
+  pieceNums.push([label(pc.lip, 0, d.t + d.lip + 4, -d.lip / 2, '5', 'pn'), pc.lip]);
+
+  /** Side panel: cut list and fit check. */
+  const rows = [
+    ['1', 'Board', d.W + ' × ' + d.L + ' × ' + d.t, '12 mm plywood'],
+    ['2, 3', 'Cheek, two', d.cheekBase + ' long · ' + d.cheekRear + ' high at the back · ' + d.cheekFront + ' at the front', d.cheekT + ' mm plywood. Both come out of one ' + d.cheekBase + ' × ' + (d.cheekRear + d.cheekFront + 4) + ' rectangle with one sloping cut.'],
+    ['4', 'Cleat, two', d.cleatL + ' × ' + d.cleat + ' × ' + d.cleat, 'Square wood strip. One inside each cheek, under the board: it keeps the cheeks upright with the back left open.'],
+    ['5', 'Front lip (optional)', d.W + ' × ' + d.lip + ' × ' + d.lip, 'Hardwood strip']
+  ];
+  $('cut').tBodies[0].innerHTML = rows.map(r => '<tr><td><b class="no">' + r[0] + '</b></td><td class="n">' + r[1] + '</td><td>' + r[2] + '<br><small>' + r[3] + '</small></td></tr>').join('');
+  const fit = $('fit');
+  fit.className = 'fit' + (lay.bad.length ? ' bad' : '');
+  fit.textContent = lay.bad.length ? 'The planned pedal rows do not fit: ' + lay.bad.join('; ') + '.' : 'The ' + lay.out.length + ' planned pedals and the ' + lay.extras.length + ' lamps fit: the SS-2, the Tube Drivers and the Big Muff along the back, two rows of four in front of them, and the P-2 with the RAT on the right. ' + Math.round(lay.need) + ' of ' + d.L + ' mm used up the slope, ' + Math.round(lay.spare) + ' mm spare across. It is very tight: the Boss pedals are 28 mm apart, so they need flat plugs. The lamps stand at the back edge behind the Tube Drivers, which sit ' + P.pedals.lite.l + ' mm further forward to leave room for their plugs. The Talk Box does not fit beside them; see the build guide. Cables: ' + d.cables.patch + ' patch cables and ' + (d.cables.count - d.cables.patch) + ' power leads go over the back edge; where they share a gap they lie up to ' + d.cables.deep + ' deep' + (d.cables.crossed ? ', and ' + d.cables.crossed + ' find no free way round a pedal' : '') + '.';
+  const isEst = meas.W === EST.W && meas.D === EST.D;
+  $('measNote').textContent = isEst ? 'Width and depth are still the estimates taken from the photos (≈ ' + EST.W + ' × ' + EST.D + ' mm). Measure the top of the rack and type the real numbers here before cutting anything.' : 'Using your measurements. They are kept in this browser.';
+  applyState();
+}
+
+/** ---------- state ---------- */
+const S = { mode: 'both', pedals: true, cables: true, dims: true, racks: true, explode: false, nums: false, steps: false, step: 0 };
+const STEPS = [
+  { t: 'Measure the top of the rack', f: { board: 0, cheeks: 0, rail: 0, lip: 0, pedals: 0 }, d: ['Take the pedals off the top.', 'Measure the flat top, edge to edge: width and depth. Measure inside any raised rim.', 'Type both numbers under “My rack, as measured”. Every size below follows from them.'], c: 'Width and depth are typed in and the cut list has updated.' },
+  { t: 'Check the pedals fit, on paper', f: { board: 1, cheeks: 0, rail: 0, lip: 0, pedals: 1, flat: 1 }, d: ['Draw the board at full size on card or brown paper: the width and length of piece 1.', 'Lay the pedals on it with their plugs in. Leave 30 mm behind the back row for plugs.', 'Decide now where the Talk Box lives: it does not fit beside the wired pedals.'], c: 'Every pedal you want on the board fits inside the outline with its plugs.' },
+  { t: 'Cut the pieces', f: { board: 1, cheeks: 1, rail: 1, lip: 1, pedals: 0, explode: 1, wood: 1 }, d: ['Board (1): one rectangle of 12 mm plywood.', 'Cheeks (2, 3): one rectangle of 15 mm plywood, split by a single sloping cut.', 'Cleats (4): two lengths of 20 × 20 mm square strip.', 'Front lip (5): a 10 × 10 mm strip, optional.'], c: 'The two cheeks lie on each other and match.' },
+  { t: 'Fix a cleat to each cheek', f: { board: 0, cheeks: 1, rail: 1, lip: 0, pedals: 0, wood: 1 }, d: ['Lay the cheeks down as a mirrored pair, inside faces up.', 'Glue a cleat along the sloping edge of each, flush with that edge, 40 mm short of the back.', 'Three 4 × 30 mm screws through each cleat into the cheek. Drill pilot holes first.'], c: 'A left and a right cheek, each cleat flush with the sloping edge.' },
+  { t: 'Fit the board', f: { board: 1, cheeks: 1, rail: 1, lip: 0, pedals: 0, wood: 1 }, d: ['Lay the board face down. Run glue along the sloping edge and the cleat of each cheek.', 'Stand the cheeks on it, cleats inside, 30 mm in from each side, back edges level with the back of the board. Check they are square and let the glue grip.', 'Turn it over. Four countersunk 4 × 30 mm screws into each cheek and three into each cleat.'], c: 'The front edge of the board touches the table along its whole length.' },
+  { t: 'Sand, paint and add the feet', f: { board: 1, cheeks: 1, rail: 1, lip: 1, pedals: 0 }, d: ['Fill the screw heads, sand, round the edges a little.', 'Glue the front lip on if you want one.', 'Two coats of matt black. Gilmour’s boards are plain black paint on plywood.', 'Stick a rubber foot under each end of both cheeks and a strip of felt under the front edge.'], c: 'Dry, black, and it does not slide on the rack top.' },
+  { t: 'Seat it on the rack and fit the pedals', f: { board: 1, cheeks: 1, rail: 1, lip: 1, pedals: 1 }, d: ['Stand the board on the rack, front edge about 15 mm back from the front.', 'Hold it down with two strips of hook-and-loop tape under the cheeks. No holes in the case.', 'Fix each pedal with hook-and-loop tape: at 22° they slide if left loose.', 'Wire the pedals and lead the cables off the back edge in one bundle.'], c: 'Nothing moves when you press a footswitch by hand.' }
+];
+
+function applyState() {
+  gG.visible = S.mode !== 'mine' && !S.steps; gM.visible = S.mode !== 'original';
+  const st = S.steps ? STEPS[S.step].f : null;
+  scene.traverse(o => { if (o.userData.pedals) o.visible = S.pedals; if (o.userData.rack) o.visible = S.racks; if (o.userData.cables) o.visible = S.cables && (!o.userData.withPedals || S.pedals); });
+  if (myWedge) {
+    const pc = myWedge.userData.pc, d = D0, ex = st ? !!st.explode : S.explode, wood = st && st.wood;
+    const show = { board: !st || st.board, cheekL: !st || st.cheeks, cheekR: !st || st.cheeks, cleatL: !st || st.rail, cleatR: !st || st.rail, lip: !st || st.lip };
+    for (const k in pc) { pc[k].visible = !!show[k]; pc[k].position.copy(pc[k].userData.home); pc[k].material = pc[k].userData.mat ? pc[k].userData.mat[wood ? 'wood' : 'paint'] : (wood ? M.ply : M.paint); }
+    if (ex) {
+      pc.board.position.y += 190; pc.board.position.z += 60; pc.lip.position.y += 250; pc.lip.position.z += 150;
+      pc.cheekL.position.x -= 150; pc.cheekR.position.x += 150; pc.cleatL.position.x -= 70; pc.cleatR.position.x += 70;
+    }
+    myPedals.visible = S.pedals && !ex && (!st || !!st.pedals);
+    /** The cables are drawn for the tilted board, so they stay out of the step that lays it flat. */
+    myCables.visible = S.cables && !(st && st.flat); myLoom.visible = myCables.visible && myPedals.visible;
+    boardHome = !!show.board && !ex && !(st && st.flat);
+    myWedge.userData.surf.rotation.x = st && st.flat ? 0 : d.a;
+    pc.board.rotation.x = st && st.flat ? 0 : d.a;
+    myWedge.userData.surf.position.set(0, st && st.flat ? d.t : d.t * Math.cos(d.a), st && st.flat ? 0 : d.t * Math.sin(d.a));
+  }
+  $('step').hidden = !S.steps; $('title').hidden = S.steps;
+  if (S.steps) {
+    const s = STEPS[S.step];
+    $('st-t').innerHTML = '<b>' + (S.step + 1) + '</b>' + s.t; $('st-n').textContent = 'Step ' + (S.step + 1) + ' of ' + STEPS.length;
+    $('st-d').innerHTML = s.d.map(x => '<li>' + x + '</li>').join(''); $('st-c').textContent = 'Done when: ' + s.c;
+    $('st-prev').disabled = S.step === 0; $('st-next').disabled = S.step === STEPS.length - 1;
+  }
+  $('vt').textContent = S.mode === 'original' ? 'Gilmour’s 1994 rack' : S.mode === 'mine' ? 'My rack with the slant board' : 'PULSE rack slant board';
+  $('vs').textContent = S.mode === 'original' ? 'Two plywood boards, each about 19 × 15 inches, tilted about 22° on triangular cheeks, on top of a double rack.' : S.mode === 'mine' ? 'One board the size of the rack top, at the same 22°, on two cheeks, open at the back.' : 'Left: David Gilmour’s 1994 rack with its two pedal boards, scaled from photos. Right: my single rack with one board at the same angle.';
+  for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.v === S.mode);
+}
+
+/** ---------- camera ---------- */
+const GX = -720, MX = 560;
+gG.position.x = GX; gM.position.x = MX;
+let camGoal = null;
+function setCam(v) {
+  const yG = P.gilmour.rack.H, yM = P.mine.rack.caster + P.mine.rack.units * U + 2 * P.mine.rack.frame;
+  const t = S.mode === 'original' ? new THREE.Vector3(GX, yG * .62, 0) : S.mode === 'mine' ? new THREE.Vector3(MX, yM * .62, 0) : new THREE.Vector3((GX + MX) / 2 - 60, yG * .6, 0);
+  if (S.steps) t.set(MX, yM + 60, 0);
+  const r = (S.steps ? 1900 : S.mode === 'both' ? 4700 : S.mode === 'original' ? 3500 : 3100) / Math.min(1, camera.aspect / 1.25);
+  const p = { iso: [.55, .42, .78], front: [0, .12, 1], side: [1, .1, .02], top: [0, 1, .02], rear: [-.25, .3, -1], pedals: [.06, 1, .52] }[v];
+  let n = new THREE.Vector3(...p).normalize().multiplyScalar(r);
+  if (v === 'pedals') {
+    /** Close on the boards: Gilmour's two, mine, or mine alone when both racks show. */
+    const g = S.mode === 'original' && !S.steps;
+    t.set(g ? GX : MX, (g ? yG : yM) + 80, g ? 70 : 20);
+    n = new THREE.Vector3(...p).normalize().multiplyScalar((g ? 1750 : 1180) / Math.min(1, camera.aspect / 1.25));
+  }
+  camGoal = { p: t.clone().add(n), t, k: 0, p0: camera.position.clone(), t0: controls.target.clone() };
+}
+
+/** ---------- controls ---------- */
+$('mode').onclick = e => { const v = e.target.dataset.v; if (!v) return; S.mode = v; applyState(); setCam('iso'); };
+$('cam').onclick = e => { const v = e.target.dataset.v; if (v) setCam(v); };
+for (const k of ['pedals', 'cables', 'dims', 'racks', 'explode', 'nums', 'steps']) $('t-' + k).onchange = e => {
+  S[k] = e.target.checked;
+  if (k === 'steps') { S.step = 0; if (S.steps && S.mode === 'original') S.mode = 'mine'; setCam('iso'); }
+  applyState();
+};
+$('st-back').onclick = () => { S.steps = false; $('t-steps').checked = false; applyState(); setCam('iso'); };
+$('st-prev').onclick = () => { S.step = Math.max(0, S.step - 1); applyState(); };
+$('st-next').onclick = () => { S.step = Math.min(STEPS.length - 1, S.step + 1); applyState(); };
+const inputs = { W: $('i-W'), D: $('i-D'), a: $('i-a'), t: $('i-t') };
+function fillInputs() { for (const k in inputs) inputs[k].value = meas[k]; }
+for (const k in inputs) inputs[k].onchange = () => {
+  const v = parseFloat(inputs[k].value), lo = +inputs[k].min, hi = +inputs[k].max;
+  if (!isFinite(v)) { fillInputs(); return; }
+  meas[k] = Math.min(hi, Math.max(lo, v)); fillInputs();
+  try { localStorage.setItem(KEY, JSON.stringify(meas)); } catch (e) { /** Private mode: nothing to keep. */ }
+  buildMine();
+};
+$('reset').onclick = () => { meas = Object.assign({}, EST); try { localStorage.removeItem(KEY); } catch (e) { /** Nothing kept. */ } fillInputs(); buildMine(); };
+
+/** Hover names. */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('tip');
+view.addEventListener('pointermove', e => {
+  const r = view.getBoundingClientRect(); mouse.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(scene.children, true).find(h => { let o = h.object; if (!o.userData.info) return false; while (o) { if (!o.visible) return false; o = o.parent; } return true; });
+  if (!hit) { tip.hidden = true; return; }
+  const i = hit.object.userData.info; tip.hidden = false; tip.innerHTML = ''; tip.append(i.t);
+  if (i.s) { const s = document.createElement('small'); s.textContent = i.s; tip.append(s); }
+  tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px';
+});
+view.addEventListener('pointerleave', () => { tip.hidden = true; });
+
+/** ---------- frame loop ---------- */
+function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize);
+const v3 = new THREE.Vector3();
+function frame() {
+  requestAnimationFrame(frame);
+  if (camGoal) {
+    camGoal.k = Math.min(1, camGoal.k + .06); const k = 1 - Math.pow(1 - camGoal.k, 3);
+    camera.position.lerpVectors(camGoal.p0, camGoal.p, k); controls.target.lerpVectors(camGoal.t0, camGoal.t, k);
+    if (camGoal.k >= 1) camGoal = null;
+  }
+  controls.update(); renderer.render(scene, camera);
+  const w = view.clientWidth, h = view.clientHeight;
+  for (const d of dims) {
+    let on = d.kind === 'num' ? S.nums : S.dims, o = d.o;
+    while (on && o) { if (!o.visible) on = false; o = o.parent; }
+    if (d.board && !boardHome) on = false;
+    if (d.line) d.line.visible = S.dims && !(d.board && !boardHome);
+    if (on) { d.o.getWorldPosition(v3).project(camera); on = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05; }
+    d.el.style.display = on ? '' : 'none';
+    if (on) { d.el.style.left = ((v3.x + 1) / 2 * w) + 'px'; d.el.style.top = ((1 - v3.y) / 2 * h) + 'px'; }
+  }
+}
+
+fillInputs(); buildMine(); resize();
+setCam('iso'); camera.position.copy(camGoal.p); controls.target.copy(camGoal.t); camGoal = null;
+$('loading').remove();
+frame();
+}
+</script>
+</body>
+</html>

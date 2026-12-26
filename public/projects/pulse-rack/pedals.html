@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PULSE rack pedals, close up</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #2b3338; color: #e9e4d8; font: 14px/1.4 "Helvetica Neue", Arial, sans-serif; overflow: hidden; }
+  canvas { display: block; }
+  #bar { position: fixed; left: 12px; top: 10px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+  #bar a { color: #e9e4d8; text-decoration: none; padding: 3px 9px; border: 1px solid #4b565c; border-radius: 4px; background: #1d2428; }
+  #bar a.on { background: #24404f; border-color: #5e8ea6; }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="params.js"></script>
+<script src="vendor/boss-hm2/boss-hm2.js"></script>
+<script src="pedals.js"></script>
+<script>
+{
+  /** One pedal close up, for checking it against the photos. ?p=rat picks the pedal; with nothing, all of them stand in a row. */
+  const P = window.PULSE_PARAMS, q = new URLSearchParams(location.search), pick = q.get('p');
+  const keys = Object.keys(P.pedals).filter(k => !P.pedals[k].fix);
+  const bar = document.getElementById('bar');
+  [['', 'All']].concat(keys.map(k => [k, P.pedals[k].sn || P.pedals[k].n])).forEach(([k, n]) => {
+    const a = document.createElement('a'); a.href = k ? '?p=' + k : '?'; a.textContent = n; if ((pick || '') === k) a.className = 'on'; bar.appendChild(a);
+  });
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setClearColor(0x2b3338); renderer.outputEncoding = THREE.sRGBEncoding;
+  document.body.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xdfe8ee, 0x30363a, .5));
+  const sun = new THREE.DirectionalLight(0xffffff, .62); sun.position.set(1800, 3200, 2600); scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xbfd0ff, .22); fill.position.set(-2200, 1200, -1800); scene.add(fill);
+
+  const show = pick && P.pedals[pick] ? [pick] : keys;
+  let x = 0, deep = 0;
+  for (const k of show) {
+    const d = P.pedals[k], m = PedalKit.build(P, k, (P.mine.pedalOpts || {})[k] || {});
+    m.position.set(x + d.w / 2, 0, 0); scene.add(m); x += d.w + 25; deep = Math.max(deep, d.l);
+  }
+  const wide = x - 25;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(wide + 400, deep + 400), new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: .9 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(wide / 2, -.2, 0); scene.add(floor);
+
+  const cam = new THREE.PerspectiveCamera(32, 1, 1, 20000);
+  const ctl = new THREE.OrbitControls(cam, renderer.domElement);
+  ctl.target.set(wide / 2, 25, 0);
+  const far = Math.max(wide * 1.25, deep * 2.4);
+  cam.position.set(wide / 2, far * .8, far * .62);
+  function size() { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+  addEventListener('resize', size); size();
+  (function tick() { ctl.update(); renderer.render(scene, cam); requestAnimationFrame(tick); })();
+}
+</script>
+</body>
+</html>
