@@ -17,6 +17,19 @@
 .topnav a:not(.brand):hover{color:var(--ink);background:var(--raise)}
 .topnav a[aria-current]{color:var(--ink)}
 @media (max-width:860px){.topnav .wrap{gap:0;padding:0 20px}.topnav .m{display:none}}
+.player{position:fixed;z-index:15;right:20px;bottom:20px;font:16px/1.4 var(--body);color:var(--ink)}
+.p-card{width:min(320px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 16px 50px #000a}
+.p-video{height:200px;background:#000}.p-video iframe{display:block;width:100%;height:100%;border:0}
+.p-row{display:flex;align-items:center;gap:6px;padding:10px 12px 0}.p-row p{flex:1;margin:0}.p-row b{display:block;font-weight:600}.p-row span{color:var(--dim)}
+.p-keys{padding:8px 12px 12px;justify-content:space-between}
+.player button{min-height:44px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--raise);color:var(--ink);font:500 16px var(--body);cursor:pointer}
+.player button:hover{border-color:var(--dim)}
+.player .p-play{min-width:66px;background:var(--ink);border-color:var(--ink);color:#10121c;font-weight:600}
+.player ol{list-style:none;margin:0;padding:6px;max-height:210px;overflow-y:auto;border-top:1px solid var(--line)}
+.player ol button{display:block;width:100%;min-height:40px;border-color:transparent;background:none;text-align:left}.player ol button:hover{background:var(--raise)}.player ol [aria-current]{color:var(--accent);font-weight:600}
+.player .p-open{background:var(--panel);box-shadow:0 8px 30px #0008}
+.player [hidden]{display:none}
+@media (max-width:860px){.player{right:12px;bottom:12px}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 var(--body);-webkit-font-smoothing:antialiased}
@@ -101,17 +114,16 @@ footer p{margin:0;max-width:60em}
 .gate .stage{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
 .gate::before{content:"";position:fixed;z-index:1;inset:auto 0 0;height:52%;background:linear-gradient(transparent,#05060bcc 60%,#05060b)}
 .gate form,.gate .msgbox{position:relative;z-index:2;width:min(460px,100%);margin-bottom:min(8vh,76px);text-align:center}
-.gate label{display:block;margin-bottom:14px;font:15px/1.4 var(--wide)}
-.field{display:flex;align-items:center;gap:4px;padding:6px;border-radius:99px;border:1px solid #ffffff38;background:#0b0c14a6;backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 18px 60px #000a,inset 0 1px #ffffff1f;transition:border-color .2s,box-shadow .2s}
-.field:focus-within{border-color:var(--accent);box-shadow:0 18px 60px #000a,0 0 0 4px #ffb45433}
-.field input{flex:1;height:50px;padding:0 8px 0 20px;border:0;background:none;color:var(--ink);font:18px var(--body);outline:0}
-.field button{flex:none;height:50px;min-width:50px;padding:0 14px;border:0;border-radius:99px;background:none;color:#d9d6cc;font:600 16px var(--body);cursor:pointer}
-.field button:hover{color:#fff}
-.field .go{padding:0 26px;background:linear-gradient(#ffc777,#ff9d3c);color:#1d1002;transition:filter .18s}
-.field .go:hover{filter:brightness(1.1);color:#1d1002}
-.gate form.no .field{border-color:var(--led);animation:no .32s}
-@keyframes no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-#msg{margin:14px 0 0;min-height:1.6em}
+.gate form{text-align:left}
+.gate label{display:block;margin:0 0 8px 2px;font-size:18px;font-weight:500;text-shadow:0 1px 8px #000}
+.field{display:flex;gap:10px}
+.field>div{position:relative;flex:1}
+.field input{width:100%;height:52px;padding:0 74px 0 16px;border:1px solid #0006;border-radius:8px;background:#f4efe3;color:#1c1712;font:18px var(--body)}
+.field button{height:52px;border:0;border-radius:8px;font:600 17px var(--body);cursor:pointer}
+#eye{position:absolute;right:0;top:0;padding:0 16px;background:none;color:#6a5138;font-size:16px}#eye:hover{color:#1c1712}
+.field .go{padding:0 26px;background:#e39a3f;color:#1c1208}.field .go:hover{background:#f0ab54}
+.gate form.no input{border-color:var(--led);box-shadow:0 0 0 2px var(--led)}
+#msg{margin:12px 0 0 2px;min-height:1.6em}
 [hidden]{display:none!important}
 @media (max-width:860px){.wrap{padding:0 20px}.models,.discs,.big a{grid-template-columns:1fr}.discs{gap:44px}.big .pic img{aspect-ratio:1000/840}.models div+div,.big div+div{padding:20px 22px 24px}.hero .wrap{padding-bottom:36px}.hero p{font-size:19px;margin:16px 0 22px}.sec{padding-top:64px}.head{padding-top:40px}.read{grid-template-columns:1fr;gap:44px;padding-top:36px}.toc{display:none}.side>div{position:static}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -122,49 +134,17 @@ footer p{margin:0;max-width:60em}
 </head>
 <body>
 <div class="gate">
-  <canvas class="stage" id="show" aria-hidden="true"></canvas>
+  <img class="stage" src="../../stage.webp" alt="">
   <form id="f" hidden>
     <label for="p">Password</label>
-    <div class="field"><input id="p" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button type="button" id="eye" aria-pressed="false" aria-controls="p">Show</button><button class="go">Enter</button></div>
+    <div class="field"><div><input id="p" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button type="button" id="eye" aria-pressed="false" aria-controls="p">Show</button></div><button class="go">Enter</button></div>
     <p id="msg" role="status"></p>
   </form>
   <noscript><p class="msgbox">This page needs JavaScript.</p></noscript>
 </div>
-<script>/** The light show: a round screen ringed with lamps, their beams sweeping in the amber and red of the 1994 stage. Drawn here, not taken from any artwork. */
-{
-const cv = document.getElementById('show'), g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
-const bump = v => Math.exp(-v * v), LAMPS = 32, TAU = Math.PI * 2;
-let w = 0, h = 0, seen = true, run = 0;
-function size(){ const d = Math.min(devicePixelRatio || 1, 2); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * d; cv.height = h * d; g.setTransform(d, 0, 0, d, 0, 0); }
-function draw(ms){
-  const t = ms / 1000, R = Math.min(w * .27, h * .22), x = w * .5, y = h * .36, far = Math.hypot(w, h);
-  g.globalCompositeOperation = 'source-over'; g.fillStyle = '#090a12'; g.fillRect(0, 0, w, h);
-  g.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < LAMPS; i++){
-    const a = i / LAMPS * TAU, px = x + Math.cos(a) * R, py = y + Math.sin(a) * R, aim = a + Math.sin(t * .32 + i * .55) * .34, wide = .028 + .014 * Math.sin(t * .5 + i);
-    const hue = 14 + 26 * (.5 + .5 * Math.sin(i * 1.3 + t * .3)), on = .26 + .2 * Math.sin(t * .7 + i * 1.9), b = g.createRadialGradient(px, py, 0, px, py, far * .75);
-    b.addColorStop(0, `hsla(${hue},95%,64%,${on + .22})`); b.addColorStop(.3, `hsla(${hue},95%,52%,${on * .5})`); b.addColorStop(1, `hsla(${hue},95%,45%,0)`);
-    g.fillStyle = b; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(aim - wide) * far, py + Math.sin(aim - wide) * far); g.lineTo(px + Math.cos(aim + wide) * far, py + Math.sin(aim + wide) * far); g.fill();
-  }
-  g.globalCompositeOperation = 'source-over';
-  const s = g.createRadialGradient(x - R * .3, y - R * .35, R * .05, x, y, R); s.addColorStop(0, '#c98a7a'); s.addColorStop(.45, '#6b3240'); s.addColorStop(1, '#1a0d18');
-  g.fillStyle = s; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
-  /** The heartbeat across the screen: a slow trace, one beat every two seconds. */
-  g.save(); g.beginPath(); g.arc(x, y, R * .97, 0, TAU); g.clip(); g.beginPath();
-  for (let i = 0; i <= 120; i++){ const u = i / 120, q = ((u * 2 - t * .5) % 1 + 1) % 1, d = q - .5, beat = bump(d * 34) - bump((d - .045) * 38) * .55 + bump((d + .13) * 22) * .12; g.lineTo(x - R + u * R * 2, y - beat * R * .55); }
-  g.strokeStyle = '#ff4b3e'; g.lineWidth = Math.max(2, R * .018); g.lineJoin = 'round'; g.shadowColor = '#ff4b3e'; g.shadowBlur = 16; g.stroke(); g.restore();
-  for (let i = 0; i < LAMPS; i++){ const a = i / LAMPS * TAU; g.fillStyle = '#fff6df'; g.beginPath(); g.arc(x + Math.cos(a) * R, y + Math.sin(a) * R, Math.max(2, R * .024), 0, TAU); g.fill(); }
-}
-const loop = ms => { run = 0; draw(ms); if (seen && !still.matches && !document.hidden) run = requestAnimationFrame(loop); };
-const wake = () => { if (!run) run = requestAnimationFrame(still.matches ? () => { run = 0; draw(4200); } : loop); };
-new ResizeObserver(() => { size(); wake(); }).observe(cv);
-new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) wake(); }).observe(cv);
-document.addEventListener('visibilitychange', wake); still.addEventListener('change', wake);
-}
-</script>
 <script>
 {
-const ROOT = '../../', LOCK = {"salt":"cHVsc2UtcmlnLCAxOTk0IA==","rounds":600000,"check":"WBqHxroGiSaorcX/9g+J6F4xiFsqiJ9+GZmvKBKPeq0="};
+const ROOT = '../../', LOCK = {"salt":"cHVsc2UtcmlnLCAxOTk0IA==","rounds":600000,"check":"rn0vECbQhzRj1B8KfrMMjv/omHLcGXhfPZF3G9XNEsM="};
 const $ = id => document.getElementById(id), say = t => { $('msg').textContent = t; };
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const store = (mode, run) => new Promise((ok, no) => {
@@ -174,7 +154,7 @@ const store = (mode, run) => new Promise((ok, no) => {
   open.onsuccess = () => { const tx = open.result.transaction('keys', mode), r = run(tx.objectStore('keys')); tx.oncomplete = () => { open.result.close(); ok(r.result); }; tx.onerror = () => no(tx.error); };
 });
 async function unlock(password){
-  const clean = password.trim().toLowerCase().split(/[\s-]+/).join(' ');
+  const clean = password.trim().toLowerCase().split(/[\s-]+/).join('');
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(clean), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:bytes(LOCK.salt), iterations:LOCK.rounds}, base, 512);
   const enc = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['decrypt']);
@@ -193,7 +173,7 @@ $('eye').addEventListener('click', () => { const show = $('p').type === 'passwor
 $('f').addEventListener('submit', async e => {
   e.preventDefault(); $('f').classList.remove('no'); say('Checking.');
   let keys; try { keys = await unlock($('p').value); } catch { say('Wrong password. Try again.'); $('f').classList.add('no'); $('p').select(); return; }
-  try { await store('readwrite', s => s.put(keys, 'keys')); sessionStorage.removeItem('tries'); await open(); }
+  try { await store('readwrite', s => s.put(keys, 'keys')); sessionStorage.removeItem('tries'); sessionStorage.removeItem('music'); await open(); }
   catch { say('This browser blocks the storage the page needs. Try a normal window, not a private one.'); }
 });
 (async () => {
