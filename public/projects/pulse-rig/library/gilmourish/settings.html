@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pulseworks: password</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&family=EB+Garamond&family=Marcellus&display=swap" rel="stylesheet">
 <style>/** Colours, type and the top bar: used by every page of the site, the 3D models included. */
 :root{color-scheme:dark;--bg:#090a12;--panel:#12141f;--raise:#1b1e2d;--line:#2a2e42;--ink:#f1efe8;--dim:#a8abbd;--led:#ff4b3e;--accent:#ffb454;--display:Marcellus,Optima,"Palatino Linotype",serif;--body:Cabin,"Gill Sans",system-ui,sans-serif}
 .topnav{position:sticky;top:0;z-index:5;background:#090a12d9;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
@@ -38,7 +38,7 @@
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+body{position:relative;isolation:isolate;overflow-x:clip;margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 var(--body);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 h1,h2,h3{text-wrap:balance;margin:0}
@@ -135,6 +135,13 @@ footer p{margin:0;max-width:60em}
 .from{margin:-4px 0 0;color:var(--dim);font-size:16px}.from a{color:var(--accent);text-underline-offset:3px}
 .src{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--line)}.src li{padding:16px 0;border-bottom:1px solid var(--line)}.src b{font-weight:600}.src p{margin:4px 0 0;color:var(--dim);font-size:17px}.src a{color:var(--accent);text-underline-offset:3px}
 .src+h2,.srcs h2{font:28px/1.25 var(--display);margin-top:52px}
+/** The ticket's symbol: faint, behind the text and half off the right edge. */
+.fig{position:absolute;z-index:-1;top:65px;right:0;width:min(470px,60vw);aspect-ratio:1/2;overflow:hidden;opacity:.16;color:var(--ink);pointer-events:none}
+.fig .symbol{display:block;width:200%}
+.sec .fig{top:0;right:calc(50% - 50vw);width:min(560px,60vw)}
+body:has(.read) .fig{opacity:.09}
+.embed .fig{display:none}
+@media (max-width:860px){.fig{opacity:.11}}
 </style>
 </head>
 <body>
