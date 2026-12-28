@@ -149,6 +149,10 @@ mark{background:#ffb45433;color:var(--accent);border-radius:3px}
 @media (max-width:1000px){.topics{grid-template-columns:1fr 1fr}}
 @media (max-width:860px){.stacks{display:block;margin-top:24px}#index{position:static;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:40px}#index a{margin:0;padding:9px 14px;border:1px solid var(--line);border-radius:99px;gap:8px}#index [aria-current]{background:none;color:var(--dim)}#shelves .cards{grid-template-columns:1fr}.by{gap:20px}}
 @media (max-width:560px){.topics{grid-template-columns:1fr}}
+/** Pictures and drawings inside a text. Drawings carry white paper for use outside the site; here they take the page's colours. */
+.text figure{margin:24px 0 28px}.text figure img{display:block;width:100%;height:auto;border-radius:12px}
+figcaption{margin-top:10px;color:var(--dim);font-size:16px;line-height:1.45}
+.drawing{overflow-x:auto;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.drawing svg{display:block;width:100%;min-width:620px;height:auto;color:var(--ink)}.drawing .paper{display:none}
 /** The photos page. */
 .shots .by{justify-content:space-between}.shots .by>div{display:flex;gap:26px}.shots .sizes{gap:2px!important}
 .sizes button{display:grid;place-items:center;width:44px}.shots .sizes button[aria-pressed]{border-color:transparent}
